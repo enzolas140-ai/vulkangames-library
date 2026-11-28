@@ -671,7 +671,7 @@ export default {
       if (path === "/api/logout" && request.method === "POST") return logout(request, env);
       if (path === "/api/catalog" && request.method === "GET") return catalog(request, env);
       if (path === "/api/leaderboard" && request.method === "GET") return leaderboard(request, env);
-      const wsMatch = path.match(/^\\/ws\\/room\\/([A-Z2-9]{6})$/);
+      const wsMatch = path.match(/^\/ws\/room\/([A-Z2-9]{6})$/);
       if (wsMatch && request.method === "GET" && request.headers.get("Upgrade") === "websocket") {
         const player = await consumeWebSocketTicket(request, env, new URL(request.url).searchParams.get("ticket"));
         if (!player) return respond(request, env, { error: "WS_TICKET_INVALID_OR_EXPIRED" }, 401);
