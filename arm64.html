@@ -280,7 +280,7 @@ async function bootRuntime() {
   // Constructed synchronously from the Start button gesture to unlock browser audio.
   audio = new WebAudio(sys);
   await fs.addTar(new URL('./arm64/rootfs/busybox.tar', location.href));
-  await fs.addTar(new URL('./arm64/rootfs/glibc-runtime.tar', location.href));
+  await fs.addTar(new URL('./arm64/rootfs/glibc-runtime.tar.zst', location.href));
   const graphics = await readGuestGraphics();
   if (Object.keys(graphics).length) await fs.addFiles(graphics);
   if (imported) await fs.addFiles(imported.files);
