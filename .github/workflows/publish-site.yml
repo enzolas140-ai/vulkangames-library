@@ -49,6 +49,8 @@ jobs:
       - name: Test site pages
         run: |
           node --test
+          node --check --input-type=module < vulkanfps/game.js
+          node --check --input-type=module < vulkanfps/worker.js
           node - <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');

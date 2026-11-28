@@ -221,6 +221,14 @@
       "url": "./serverbuild/index.html",
       "description": "Port WebGL de ULTRAKILL, versão 1.7a.",
       "cover": "https://cdn.akamai.steamstatic.com/steam/apps/1229490/library_600x900.jpg"
+    },
+    {
+      "title": "VulkanFPS: Arena de Lava",
+      "type": "html",
+      "system": "html",
+      "url": "./vulkanfps/index.html",
+      "description": "FPS 3D original com três arenas vulcânicas, armas e partidas online.",
+      "cover": "./vulkanfps/cover.svg"
     }
   ]
 }
