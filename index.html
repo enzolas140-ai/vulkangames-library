@@ -25,7 +25,32 @@ button,.btn,select,input{font:inherit}button,.btn{display:inline-flex;align-item
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}.game{background:linear-gradient(155deg,#211820,#11141b);border:1px solid #49232f;border-radius:11px;overflow:hidden;box-shadow:0 8px 22px #0008;position:relative}.cover{width:100%;aspect-ratio:1/1;height:auto;background:linear-gradient(135deg,#3e1723,#15161d);display:grid;place-items:center;font-size:42px;overflow:hidden;position:relative;border-bottom:2px solid #8f273b}.cover img{width:100%;height:100%;object-fit:cover;display:block}.gamebody{padding:13px}
 #game iframe.game-frame{display:block;width:100%;height:100%;min-height:390px;border:0;background:#05070b}
 #game iframe.embedded-ps2{height:min(86vh,950px);min-height:620px}.game h3{margin:0 0 5px;font-size:16px}.tag{font-size:11px;color:#e85c70;text-transform:uppercase;letter-spacing:.09em;font-weight:800}.game p{color:var(--muted);font-size:13px;min-height:40px}
-#playerWrap{display:none;margin-top:24px;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden}#playerHead{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#game{width:100%;height:min(72vh,720px);min-height:390px}#game canvas{max-width:100%;max-height:100%}
+#playerWrap{display:none;position:relative;margin-top:24px;background:#05070b;border:1px solid var(--line);border-radius:16px;overflow:hidden;flex-direction:column}
+#playerWrap.is-open{display:flex}
+#playerHead{min-height:54px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap;position:relative;z-index:20}
+#playing{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-tools{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto}
+.player-tools button{min-height:38px;padding:7px 11px}
+#game{position:relative;width:100%;height:min(80vh,850px);min-height:480px;flex:0 0 auto;overflow:hidden;background:#05070b;touch-action:none;overscroll-behavior:contain}
+#game iframe.game-frame{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;border:0;background:#05070b}
+#game iframe.embedded-ps2{height:100%;min-height:0}
+#game canvas{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;image-rendering:auto}
+#playerWrap:fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;background:#05070b}
+#playerWrap:fullscreen #game{width:100%;height:auto!important;min-height:0!important;flex:1 1 auto}
+#playerWrap:fullscreen #game iframe.game-frame{height:100%;min-height:0}
+#touchControls{display:none;position:absolute;z-index:12;inset:54px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}
+#touchControls.enabled{display:block}
+.touch-pad{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:150px;height:150px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;pointer-events:none}
+.touch-button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:100%;height:100%;padding:0;border:1px solid #ffffff75;border-radius:14px;background:#101722c9;color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 14px #0008;backdrop-filter:blur(5px);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch-button:active,.touch-button.pressed{background:#a92b43e8;border-color:#ff8799}
+.touch-pad [data-dir="up"]{grid-column:2;grid-row:1}.touch-pad [data-dir="left"]{grid-column:1;grid-row:2}.touch-pad [data-dir="right"]{grid-column:3;grid-row:2}.touch-pad [data-dir="down"]{grid-column:2;grid-row:3}
+.touch-actions{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);grid-auto-rows:54px;gap:8px;pointer-events:none}
+.touch-actions .touch-button{border-radius:50%;font-size:13px;letter-spacing:.01em}
+.touch-look{display:none;position:absolute;right:8px;top:10px;width:43%;height:45%;align-items:flex-start;justify-content:flex-end;padding:9px 12px;color:#ffffffa8;border:1px dashed #ffffff55;border-radius:16px;background:#070b1280;font-size:11px;font-weight:800;letter-spacing:.08em;pointer-events:auto;touch-action:none}
+#touchControls[data-look="true"] .touch-look{display:flex}
+#playerWrap:fullscreen #touchControls{inset:54px 0 0}
+@media(max-width:600px){#playerWrap{margin-top:14px}#playerHead{min-height:54px;padding:7px 9px;gap:6px}#playing{font-size:13px}#game{height:78vh;height:78dvh;min-height:400px}#game iframe.game-frame{min-height:0}#touchControls{inset:54px 0 0}.touch-pad{width:132px;height:132px}.touch-actions{grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:6px}.touch-button{font-size:17px}.touch-actions .touch-button{font-size:11px}}
+@media(max-width:380px){.player-tools{gap:4px}.player-tools button{padding:6px 8px;font-size:12px}.touch-pad{width:116px;height:116px}.touch-actions{grid-template-columns:repeat(3,44px);grid-auto-rows:44px;gap:5px}}
 .panel{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#121825}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row label{color:var(--muted);font-size:14px}.row input[type=file]{max-width:100%}
 .notice{margin-top:18px;padding:14px 16px;border:1px solid #59432e;background:#261d16;border-radius:12px;color:#ebc9a9;font-size:14px}footer{max-width:1180px;margin:32px auto;padding:0 18px 28px;color:var(--muted);font-size:13px}
 @media(max-width:600px){.hero{padding:19px}#game{min-height:300px;height:62dvh;height:62vh}.toolbar input,.toolbar select{flex:1;min-width:0;width:100%}.toolbar button{flex:1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gamebody{padding:11px}.game h3{font-size:15px}.game p{font-size:13px;min-height:56px}.cover{aspect-ratio:1/1;height:auto}.cover img{height:100%}#game iframe.game-frame{min-height:300px}#game iframe.embedded-ps2{height:78vh;min-height:520px}main{padding-left:12px;padding-right:12px}.panel{padding:12px}button,.btn{min-height:44px}}
@@ -91,7 +116,7 @@ button,.btn,select,input{touch-action:manipulation}
 <section class="hero"><div><h1>Biblioteca de jogos</h1><div class="muted">Escolha um jogo e jogue diretamente no navegador.</div></div></section>
 <div class="toolbar"><input id="search" placeholder="Buscar jogo…"><span class="active-category" id="activeCategory">Todos os jogos</span><button class="secondary" id="refresh">Atualizar catálogo</button></div>
 <div id="status" class="muted" role="status">Carregando catálogo…</div><section id="games" class="grid"></section>
-<section id="playerWrap"><div id="playerHead"><strong id="playing">Emulador</strong><button class="secondary" id="close">Fechar jogo</button></div><div id="game"></div></section>
+<section id="playerWrap"><div id="playerHead"><strong id="playing">Jogo</strong><div class="player-tools"><button class="secondary" id="toggleTouchControls" type="button" aria-label="Mostrar controles mobile" aria-pressed="false" title="Controles mobile">🎮</button><button class="secondary" id="fullscreenGame" type="button" aria-label="Tela cheia" title="Tela cheia">⛶</button><button class="secondary" id="close" type="button">Fechar</button></div></div><div id="game"></div><div id="touchControls" aria-label="Controles por toque"><div class="touch-look" id="touchLook">ARRASTE PARA OLHAR</div><div class="touch-pad"><button class="touch-button" data-dir="up" aria-label="Cima">▲</button><button class="touch-button" data-dir="left" aria-label="Esquerda">◀</button><button class="touch-button" data-dir="right" aria-label="Direita">▶</button><button class="touch-button" data-dir="down" aria-label="Baixo">▼</button></div><div class="touch-actions"></div></div></section>
 <section class="panel"><strong>Diagnóstico do navegador</strong><div class="row" id="diagnostics"></div><div class="row" style="margin-top:10px"><button class="secondary" id="scanGamepad" type="button">Detectar controle</button><span id="gamepadStatus" class="muted">Nenhum teste de controle executado.</span><button class="secondary" id="testAudio" type="button">Testar áudio</button><span id="audioStatus" class="muted">Nenhum teste de áudio executado.</span></div><p class="muted">Estes testes verificam recursos do navegador; não substituem iniciar um jogo real em cada núcleo.</p></section><section class="panel"><strong>Configuração de BIOS</strong><p class="muted">Se um núcleo exigir BIOS, selecione um arquivo que você tenha direito de usar. Ele fica somente na memória desta sessão e não é enviado ao site.</p><div class="row"><input id="biosFile" type="file" accept=".bin,.rom,.bios,.zip" multiple><span id="biosStatus" class="muted">Nenhuma BIOS selecionada</span><button class="secondary" id="clearBios" type="button">Limpar BIOS</button></div></section>
 <div class="notice"><strong>Compatibilidade:</strong> EmulatorJS oferece menu próprio para controles, gamepads, volume, tela cheia e salvamento. O navegador pode bloquear áudio até o primeiro clique. ZIP comum é extraído no navegador; discos PS1 com vários arquivos dependem da estrutura CUE/BIN e do núcleo. Jogos e BIOS comerciais não são fornecidos aqui.</div>
 </div>
@@ -150,21 +175,146 @@ async function loadCatalog(){
   render();
  }catch(error){$('status').textContent='Erro ao carregar o catálogo: '+error.message}
 }
-function configureAndLoad(gameUrl,system,title){if(!CORE[system])throw Error('Sistema não suportado ou não identificado.');if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){console.warn('Falha ao encerrar emulador anterior',e)}}if(loaderScript){loaderScript.remove();loaderScript=null}$('game').replaceChildren();$('playerWrap').style.display='block';$('playing').textContent=title||'Jogo';$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
+let activeGameFrame=null,activePlayerKind='',heldTouchKeys=new Map(),heldTouchMouse=new Map(),touchPointerState=new Map(),lookPointer=null;
+const TOUCH_KEY_INFO={
+ KeyW:['w','KeyW'],KeyA:['a','KeyA'],KeyS:['s','KeyS'],KeyD:['d','KeyD'],
+ ArrowUp:['ArrowUp','ArrowUp'],ArrowLeft:['ArrowLeft','ArrowLeft'],ArrowDown:['ArrowDown','ArrowDown'],ArrowRight:['ArrowRight','ArrowRight'],
+ Space:[' ','Space'],Enter:['Enter','Enter'],ShiftLeft:['Shift','ShiftLeft'],KeyE:['e','KeyE'],KeyF:['f','KeyF'],KeyQ:['q','KeyQ'],Escape:['Escape','Escape']
+};
+function touchInputContext(){
+ try{
+  if(activeGameFrame&&activeGameFrame.contentWindow&&activeGameFrame.contentDocument){
+   const w=activeGameFrame.contentWindow,d=activeGameFrame.contentDocument;
+   return {win:w,doc:d,target:d.querySelector('canvas')||d.activeElement||d.body||d.documentElement};
+  }
+ }catch(error){console.warn('O jogo dentro do quadro não permite receber controles externos.',error)}
+  const d=document,w=window;
+  return {win:w,doc:d,target:d.querySelector('#game canvas')||d.activeElement||d.body};
+}
+function dispatchTouchKey(type,code){
+ const info=TOUCH_KEY_INFO[code];if(!info)return;
+ const ctx=touchInputContext();if(!ctx.target)return;
+ try{
+  const event=new ctx.win.KeyboardEvent(type,{key:info[0],code:info[1],bubbles:true,cancelable:true,composed:true});
+  ctx.target.dispatchEvent(event);
+ }catch(error){console.warn('Falha ao enviar tecla virtual',code,error)}
+}
+function holdTouchKey(code){
+ const count=heldTouchKeys.get(code)||0;heldTouchKeys.set(code,count+1);
+ if(count===0)dispatchTouchKey('keydown',code);
+}
+function releaseTouchKey(code){
+ const count=heldTouchKeys.get(code)||0;if(count<=1){heldTouchKeys.delete(code);if(count)dispatchTouchKey('keyup',code)}else heldTouchKeys.set(code,count-1);
+}
+function dispatchTouchMouse(type,button){
+ const ctx=touchInputContext();if(!ctx.target)return;
+ const buttons=type==='mouseup'?0:(button===2?2:1);
+ try{ctx.target.dispatchEvent(new ctx.win.MouseEvent(type,{button,buttons,bubbles:true,cancelable:true,view:ctx.win}))}catch(error){console.warn('Falha ao enviar clique virtual',error)}
+}
+function holdTouchMouse(button){const count=heldTouchMouse.get(button)||0;heldTouchMouse.set(button,count+1);if(count===0)dispatchTouchMouse('mousedown',button)}
+function releaseTouchMouse(button){const count=heldTouchMouse.get(button)||0;if(count<=1){heldTouchMouse.delete(button);if(count)dispatchTouchMouse('mouseup',button)}else heldTouchMouse.set(button,count-1)}
+function releaseAllTouchInputs(){
+ for(const code of [...heldTouchKeys.keys()]){heldTouchKeys.set(code,1);releaseTouchKey(code)}
+ for(const button of [...heldTouchMouse.keys()]){heldTouchMouse.set(button,1);releaseTouchMouse(button)}
+ for(const button of document.querySelectorAll('#touchControls .pressed'))button.classList.remove('pressed');
+ touchPointerState.clear();lookPointer=null;
+}
+function sendTouchMouseMove(dx,dy){
+ const ctx=touchInputContext();if(!ctx.target)return;
+ try{
+  const event=new ctx.win.MouseEvent('mousemove',{bubbles:true,cancelable:true,clientX:0,clientY:0,view:ctx.win});
+  Object.defineProperty(event,'movementX',{value:dx});Object.defineProperty(event,'movementY',{value:dy});
+  ctx.target.dispatchEvent(event);
+ }catch(error){console.warn('Falha ao enviar movimento virtual',error)}
+}
+function setTouchControls(enabled){
+ const overlay=$('touchControls'),button=$('toggleTouchControls');if(!overlay||!button)return;
+ overlay.classList.toggle('enabled',!!enabled);button.setAttribute('aria-pressed',enabled?'true':'false');button.title=enabled?'Ocultar controles mobile':'Mostrar controles mobile';
+ if(!enabled)releaseAllTouchInputs();
+}
+function configureTouchControls(kind,title){
+ activePlayerKind=kind||'';activeGameFrame=null;releaseAllTouchInputs();
+ const actions=$('touchControls').querySelector('.touch-actions');actions.replaceChildren();
+ const ultra=/ultrakill/i.test(title||'');
+ const specs=ultra?[
+  ['PULAR','Space'],['DESLIZAR','ShiftLeft'],['SOCO','KeyF'],['USAR','KeyE'],['ARMA','KeyQ'],['TIRO','mouse:0'],['ALT','mouse:2']
+ ]:[
+  ['A','Space'],['B','Enter'],['X','ShiftLeft'],['Y','KeyE'],['L','KeyQ'],['R','KeyF'],['CLICK','mouse:0']
+ ];
+ for(const [label,binding] of specs){
+  const button=document.createElement('button');button.type='button';button.className='touch-button';button.textContent=label;button.setAttribute('aria-label',label);
+  if(binding.startsWith('mouse:'))button.dataset.mouse=binding.split(':')[1];else button.dataset.key=binding;
+  actions.append(button);
+  button.addEventListener('pointerdown',event=>onTouchButtonDown(event,button));
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>onTouchButtonUp(event,button));
+ }
+ const overlay=$('touchControls');overlay.dataset.look=ultra?'true':'false';
+ const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+ setTouchControls(coarse&&kind!=='emulator');
+}
+function onTouchButtonDown(event,button){
+ if(!$('touchControls').classList.contains('enabled'))return;
+ event.preventDefault();try{button.setPointerCapture(event.pointerId)}catch{}
+ button.classList.add('pressed');
+ const keys=button.dataset.key?button.dataset.key.split(',').filter(Boolean):[];
+ const mouse=button.dataset.mouse===undefined?null:Number(button.dataset.mouse);
+ for(const key of keys)holdTouchKey(key);if(mouse!==null)holdTouchMouse(mouse);
+ touchPointerState.set(event.pointerId,{button,keys,mouse});
+}
+function onTouchButtonUp(event,button){
+ const state=touchPointerState.get(event.pointerId);if(!state)return;
+ for(const key of state.keys)releaseTouchKey(key);if(state.mouse!==null)releaseTouchMouse(state.mouse);
+ state.button.classList.remove('pressed');touchPointerState.delete(event.pointerId);
+}
+$('touchControls').querySelectorAll('.touch-button').forEach(button=>{
+ const direction=button.dataset.dir;
+ if(direction){
+  const codes={up:'KeyW,ArrowUp',down:'KeyS,ArrowDown',left:'KeyA,ArrowLeft',right:'KeyD,ArrowRight'};
+  button.dataset.key=codes[direction];
+ }
+ button.addEventListener('pointerdown',event=>onTouchButtonDown(event,button));
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>onTouchButtonUp(event,button));
+});
+$('touchLook').addEventListener('pointerdown',event=>{
+ if(!$('touchControls').classList.contains('enabled'))return;
+ event.preventDefault();lookPointer={id:event.pointerId,x:event.clientX,y:event.clientY};try{event.currentTarget.setPointerCapture(event.pointerId)}catch{}
+});
+$('touchLook').addEventListener('pointermove',event=>{
+ if(!lookPointer||lookPointer.id!==event.pointerId)return;
+ event.preventDefault();const dx=event.clientX-lookPointer.x,dy=event.clientY-lookPointer.y;lookPointer={id:event.pointerId,x:event.clientX,y:event.clientY};sendTouchMouseMove(dx*1.6,dy*1.6);
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])$('touchLook').addEventListener(name,()=>{lookPointer=null});
+$('toggleTouchControls').addEventListener('click',()=>setTouchControls(!$('touchControls').classList.contains('enabled')));
+$('fullscreenGame').addEventListener('click',async()=>{
+ try{
+  if(document.fullscreenElement){await document.exitFullscreen();return}
+  const player=$('playerWrap');if(!player.requestFullscreen)throw new Error('Tela cheia não é suportada neste navegador.');
+  await player.requestFullscreen({navigationUI:'hide'});
+  if(screen.orientation&&screen.orientation.lock){try{await screen.orientation.lock('landscape')}catch{}}
+ }catch(error){$('status').textContent='Não foi possível abrir a tela cheia: '+error.message}
+});
+document.addEventListener('fullscreenchange',()=>{
+ const button=$('fullscreenGame');if(button){const active=!!document.fullscreenElement;button.textContent=active?'⤢':'⛶';button.title=active?'Sair da tela cheia':'Tela cheia';button.setAttribute('aria-label',button.title)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllTouchInputs()});
+function configureAndLoad(gameUrl,system,title){if(!CORE[system])throw Error('Sistema não suportado ou não identificado.');if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){console.warn('Falha ao encerrar emulador anterior',e)}}if(loaderScript){loaderScript.remove();loaderScript=null}$('game').replaceChildren();$('playerWrap').classList.add('is-open');$('playerWrap').style.display='flex';$('playing').textContent=title||'Jogo';configureTouchControls('emulator',title);$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
 const titleExt=ext(title||'');const format=EXT[titleExt]?titleExt:ext(gameUrl);const selectedCore=system==='psx'&&format==='chd'?'mednafen_psx_hw':CORE[system];if(selectedCore==='mednafen_psx_hw'&&!document.createElement('canvas').getContext('webgl2'))throw Error('O núcleo CHD do PlayStation exige WebGL 2 neste pacote. Use CUE/BIN com o núcleo padrão ou outro navegador/dispositivo.');window.EJS_player='#game';window.EJS_core=selectedCore;window.EJS_gameUrl=gameUrl;window.EJS_biosUrl=biosUrl;window.EJS_gameName=title||'VulkanGames';window.EJS_gameID=stableGameId(system,title);window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_volume=0.8;window.EJS_color='#ff6b35';window.EJS_startOnLoaded=true;window.EJS_fullscreenOnLoaded=false;window.EJS_askBeforeExit=true;window.EJS_browserMode=('ontouchstart' in window||navigator.maxTouchPoints>0||matchMedia('(max-width: 800px)').matches)?'mobile':'desktop';window.EJS_onExit=()=>{if(loaderScript){loaderScript.remove();loaderScript=null}};
 loaderScript=document.createElement('script');loaderScript.src=window.EJS_pathtodata+'loader.js';loaderScript.onload=()=>console.info('EmulatorJS loader carregado; aguarde a inicialização do núcleo.');loaderScript.onerror=()=>alert('Não foi possível carregar EmulatorJS. Confira a conexão e tente novamente.');document.body.append(loaderScript)}
 function openEmbeddedFrame(url,title,kind){
  if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(error){console.warn(error)}}
  if(loaderScript){loaderScript.remove();loaderScript=null}
  $('game').replaceChildren();
- $('playerWrap').style.display='block';
+ $('playerWrap').classList.add('is-open');
+ $('playerWrap').style.display='flex';
  $('playing').textContent=title||'Jogo';
- $('game').style.height=kind==='embedded-ps2'?'min(86vh,950px)':'min(72vh,720px)';
- $('game').style.minHeight=kind==='embedded-ps2'?'620px':'390px';
+ $('game').style.height=kind==='embedded-ps2'?'min(86vh,950px)':'min(80vh,850px)';
+ $('game').style.minHeight=kind==='embedded-ps2'?'480px':'480px';
+ configureTouchControls(kind,title);
  const frame=document.createElement('iframe');
+ activeGameFrame=frame;
  frame.className='game-frame '+kind;
  frame.title=title||'VulkanGames';
- frame.allow='fullscreen; autoplay; gamepad';
+ frame.allow='fullscreen; autoplay; gamepad; pointer-lock';
  frame.setAttribute('allowfullscreen','');
  frame.loading='eager';
  frame.src=url;
@@ -210,6 +360,6 @@ if(['cue','ccd','m3u'].includes(ext(name))){await ensureJSZip();const type=ext(n
 if(!system){system=prompt('Escolha o sistema do arquivo: gb, gbc, gba, nes, snes, megadrive, psx ou nds')||''}if(!CORE[system])throw Error('Sistema não reconhecido ou não suportado.');const url=blobUrl(chosen);configureAndLoad(url,system,name)}
 $('biosFile').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;if(biosUrl)URL.revokeObjectURL(biosUrl);let f=files[0];if(files.length>1){try{await ensureJSZip()}catch(err){alert(err.message);return}const zip=new JSZip();files.forEach(x=>zip.file(x.name,x));f=await zip.generateAsync({type:'blob'})}biosUrl=URL.createObjectURL(f);$('biosStatus').textContent=files.map(x=>x.name).join(', ')+' (somente nesta sessão)'});
 $('clearBios').onclick=()=>{if(biosUrl)URL.revokeObjectURL(biosUrl);biosUrl='';$('biosFile').value='';$('biosStatus').textContent='Nenhuma BIOS selecionada'};
-$('search').addEventListener('input',render);$('refresh').onclick=loadCatalog;$('close').onclick=()=>{if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){}}if(loaderScript)loaderScript.remove();$('game').replaceChildren();$('game').style.height='';$('game').style.minHeight='';$('playerWrap').style.display='none';cleanUrls()};
+$('search').addEventListener('input',render);$('refresh').onclick=loadCatalog;$('close').onclick=()=>{releaseAllTouchInputs();activeGameFrame=null;activePlayerKind='';if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){}}if(loaderScript)loaderScript.remove();$('game').replaceChildren();$('game').style.height='';$('game').style.minHeight='';$('playerWrap').classList.remove('is-open');$('playerWrap').style.display='none';setTouchControls(false);cleanUrls()};
 $('scanGamepad').onclick=scanGamepads;$('testAudio').onclick=testAudio;loadCatalog();diagnostics();resumePs2Launch();
 </script></body></html>

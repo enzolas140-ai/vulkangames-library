@@ -37,6 +37,25 @@ test('homepage exposes the game catalog without a local ROM upload control', () 
   assert.doesNotMatch(html, /CARREGAR PORTS|Abrir ROM \/ ZIP|Cadastrar jogos autorizados/);
 });
 
+test('ULTRAKILL canvas scales responsively while preserving its 16:9 aspect ratio', () => {
+  const unity = fs.readFileSync('serverbuild/index.html', 'utf8');
+  assert.match(unity, /name="viewport"/);
+  assert.match(unity, /width:min\(100vw,177\.7778vh\)/);
+  assert.match(unity, /height:min\(100vh,56\.25vw\)/);
+  assert.match(unity, /matchWebGLToCanvasSize: true/);
+});
+
+test('player has fullscreen and universal touch controls for embedded and emulator games', () => {
+  assert.match(html, /id="fullscreenGame"/);
+  assert.match(html, /id="toggleTouchControls"/);
+  assert.match(html, /id="touchControls"/);
+  assert.match(inline, /function configureTouchControls\(kind,title\)/);
+  assert.match(inline, /requestFullscreen/);
+  assert.match(inline, /button\.dataset\.key=binding/);
+  assert.ok(inline.includes("button.dataset.mouse=binding.split(':')[1]"));
+  assert.match(inline, /window\.EJS_browserMode=.*?'mobile':'desktop'/);
+});
+
 test('PlayStation CHD selects the CHD-capable core and checks WebGL 2', () => {
   assert.match(inline, /format==='chd'\?'mednafen_psx_hw':CORE\[system\]/);
   assert.match(inline, /WebGL 2 neste pacote/);
