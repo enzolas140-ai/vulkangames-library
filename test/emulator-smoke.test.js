@@ -54,6 +54,8 @@ test('player has fullscreen and universal touch controls for embedded and emulat
   assert.match(inline, /button\.dataset\.key=binding/);
   assert.ok(inline.includes("button.dataset.mouse=binding.split(':')[1]"));
   assert.match(inline, /window\.EJS_browserMode=.*?'mobile':'desktop'/);
+  assert.match(inline, /ownMobileControls/);
+  assert.match(inline, /setTouchControls\(coarse&&kind!=='emulator'&&!ownMobileControls\)/);
 });
 
 test('PlayStation CHD selects the CHD-capable core and checks WebGL 2', () => {

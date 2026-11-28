@@ -250,7 +250,8 @@ function configureTouchControls(kind,title){
  }
  const overlay=$('touchControls');overlay.dataset.look=ultra?'true':'false';
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
- setTouchControls(coarse&&kind!=='emulator');
+ const ownMobileControls=/vulkanfps/i.test(title||'');
+ setTouchControls(coarse&&kind!=='emulator'&&!ownMobileControls);
 }
 function onTouchButtonDown(event,button){
  if(!$('touchControls').classList.contains('enabled'))return;
