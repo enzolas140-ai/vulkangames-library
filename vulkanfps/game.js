@@ -1062,14 +1062,14 @@ function bindControls() {
   const joy = $('joystick');
   joy.addEventListener('pointerdown', event => {
     event.preventDefault(); state.joystickPointer = event.pointerId;
-    joy.setPointerCapture(event.pointerId); updateJoystick(event);
+    try { joy.setPointerCapture(event.pointerId); } catch {} updateJoystick(event);
   });
   joy.addEventListener('pointermove', event => { if (state.joystickPointer === event.pointerId) updateJoystick(event); });
   const stopJoy = event => { if (state.joystickPointer === event.pointerId) { state.joystickPointer = null; state.touchMove = { x: 0, y: 0 }; $('joystick-knob').style.transform = 'translate(0,0)'; } };
   for (const ev of ['pointerup','pointercancel','lostpointercapture']) joy.addEventListener(ev, stopJoy);
   const look = $('look-zone');
   let last = null;
-  look.addEventListener('pointerdown', event => { if (!state.running) return; event.preventDefault(); last = { id: event.pointerId, x: event.clientX, y: event.clientY }; look.setPointerCapture(event.pointerId); });
+  look.addEventListener('pointerdown', event => { if (!state.running) return; event.preventDefault(); last = { id: event.pointerId, x: event.clientX, y: event.clientY }; try { look.setPointerCapture(event.pointerId); } catch {} });
   look.addEventListener('pointermove', event => {
     if (!last || last.id !== event.pointerId) return;
     const dx = event.clientX - last.x, dy = event.clientY - last.y;

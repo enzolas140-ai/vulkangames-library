@@ -64,6 +64,13 @@ test('VulkanFPS records lava hazard zones and selects map-specific safe spawn po
   assert.match(gameJs, /if \(!inLava && !collisionAt\(point\.x, point\.z, 0\.8\)\)/);
 });
 
+test('VulkanFPS tolerates pointer-capture fallback while preserving touch movement and look', () => {
+  assert.match(gameJs, /try \{ joy\.setPointerCapture\(event\.pointerId\); \} catch \{\} updateJoystick\(event\)/);
+  assert.match(gameJs, /try \{ look\.setPointerCapture\(event\.pointerId\); \} catch \{\}/);
+  assert.match(gameJs, /state\.fireHeld = true/);
+  assert.match(gameJs, /state\.jumpHeld = true/);
+});
+
 test('VulkanFPS mobile HUD keeps labels apart and hides mouse-lock hint on touch devices', () => {
   assert.match(gameHtml, /#player-name-label\{display:none!important\}/);
   assert.match(gameHtml, /#score-toggle\{top:calc\(100px \+ env\(safe-area-inset-top\)\)!important/);
