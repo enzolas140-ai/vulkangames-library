@@ -576,7 +576,7 @@ function createMonster() {
 }
 function addBot(index) {
   const closeSpawns = [
-    {x:-4,z:-12},{x:10,z:-18},{x:18,z:-25},{x:-10,z:6},{x:28,z:-6},{x:-28,z:8}
+    {x:0,z:-12},{x:10,z:-18},{x:-10,z:-20},{x:-10,z:6},{x:28,z:-6},{x:-28,z:8}
   ];
   const p = closeSpawns[index % closeSpawns.length] || spawnPoint(index + 3);
   const mesh = createMonster();
