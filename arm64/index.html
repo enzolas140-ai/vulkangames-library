@@ -22,13 +22,13 @@ footer{max-width:1100px;margin:26px auto;padding:0 18px 30px;color:var(--muted);
   <script src="./coi-serviceworker.js"></script>
 </head>
 <body>
-<header><div class="brand">VULKAN<span>GAMES</span> <small style="font-size:13px;color:#a8b2c5">/ ARM64</small></div><p>Carregue a pasta de um jogo e escolha o script que inicia o port.</p><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html">Jogos</a><a class="active" aria-current="page" href="./">CARREGAR PORTS</a></nav></header>
+<header><div class="brand">VULKAN<span>GAMES</span> <small style="font-size:13px;color:#a8b2c5">/ ARM64</small></div><p>Carregue a pasta de um jogo e escolha o script que inicia o port.</p><nav class="site-nav" aria-label="Navegação principal"><a href="../index.html">Jogos</a><a class="active" aria-current="page" href="./arm64.html">CARREGAR PORTS</a></nav></header>
 <main>
 <section class="hero">
   <span class="tag">Experimental · Linux AArch64</span>
   <h1>CARREGAR PORTS</h1>
   <p class="muted">Selecione a pasta do jogo, escolha o arquivo .sh que inicia o port e execute-o no runtime Linux ARM64. Os arquivos permanecem nesta sessão do navegador.</p>
-  <div class="row"><a class="btn secondary" href="../index.html">← Voltar à biblioteca</a><a class="btn secondary" href="https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491" target="_blank" rel="noopener">Código-fonte GEX</a></div>
+  <div class="row"><a class="btn secondary" href="./index.html">← Voltar à biblioteca</a><a class="btn secondary" href="https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491" target="_blank" rel="noopener">Código-fonte GEX</a></div>
 </section>
 
 <section class="panel">
@@ -307,10 +307,7 @@ async function readGuestGraphics() {
 async function bootRuntime() {
   if (initialized) return;
   if (!navigator.gpu) throw new Error('Este navegador não expõe WebGPU. Use uma versão atual do Chrome ou Edge com aceleração gráfica ativada.');
-  // Keep the package's generated asset manifest: Vite hashes the kernel,
-  // shim and seed filenames, so overriding baseUrl would point at nonexistent
-  // un-hashed /gex/*.wasm paths.
-  sys = new System({ arch: 'aarch64', xcache: true });
+  sys = new System({ arch: 'aarch64', baseUrl: new URL('./runtime/', location.href).href, xcache: true });
   systemCreated = true;
   fs = new MemoryFilesystem(sys, { max: MAX_UPLOAD + 64 * 1024 * 1024 });
   $('screen').style.display = 'block';
