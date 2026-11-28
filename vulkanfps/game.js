@@ -364,7 +364,6 @@ function buildArena(mapId) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.2;
   group.add(floor);
-  addStonePavement(group);
 
   // Layered volcanic caldera: broad rings create the amphitheatre seen in the reference.
   addTerrace(group, 6, 10, 0.02, 0x393641);
@@ -381,6 +380,7 @@ function buildArena(mapId) {
   addLavaPool(group, -27, 19, 3.0);
   addLavaPool(group, 29, -25, 2.3);
   addLavaPool(group, 4, -43, 2.1);
+  addStonePavement(group);
 
   // Bright fissures spread across the arena floor like glowing seams between slabs.
   const fissures = [
@@ -573,7 +573,7 @@ function createMonster() {
 }
 function addBot(index) {
   const closeSpawns = [
-    {x:-2,z:-5},{x:7,z:-12},{x:-8,z:-17},{x:15,z:-23},{x:25,z:3},{x:-25,z:5}
+    {x:-2,z:-5},{x:7,z:-12},{x:16,z:-18},{x:-15,z:3},{x:25,z:-5},{x:-25,z:5}
   ];
   const p = closeSpawns[index % closeSpawns.length] || spawnPoint(index + 3);
   const mesh = createMonster();
