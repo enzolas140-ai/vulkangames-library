@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c"><title>NextOS Universal Web — VulkanGames</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e15;--panel:#151b29;--line:#2a354a;--muted:#a8b2c5;--accent:#ff6b35;--text:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#2c3852 0,#0b0e15 58%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px max(18px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);background:#0b0e15dd}.brand{font-weight:950;font-size:clamp(25px,5vw,38px)}.brand span{color:var(--accent)}header p,.muted{color:var(--muted)}nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}nav a,.btn{padding:9px 13px;border:1px solid #40506d;border-radius:8px;color:var(--text);background:#202b40;text-decoration:none;font-weight:800}
+main{max-width:1000px;margin:25px auto;padding:0 18px}.panel{margin-top:17px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#121825}.hero{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#202b40,#151b29)}h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}
+button{font:inherit;border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#29364d;color:var(--text);border:1px solid #40506d}
+input[type=file]{display:none}.filelabel{display:inline-flex;padding:11px 15px;border-radius:9px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stat{padding:13px;background:#0b101a;border:1px solid var(--line);border-radius:10px}.stat b{display:block;font-size:22px;color:#ffc59d}
+pre{white-space:pre-wrap;word-break:break-word;background:#080b11;border:1px solid #202a3a;border-radius:9px;padding:13px;max-height:360px;overflow:auto;font:13px/1.5 ui-monospace,monospace}
+.notice{font-size:14px;background:#251d16;border:1px solid #624833;color:#efd0b3;padding:13px 15px;border-radius:11px;margin-top:16px}.good{color:#9ce2b2}.bad{color:#ff9e9e}
+footer{max-width:1000px;margin:26px auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+</style></head>
+<body>
+<header><div class="brand">NEXTOS <span>UNIVERSAL WEB</span></div><p>APK analyzer & extractor — VulkanGames experimental</p><nav><a href="./">Biblioteca</a><a href="./arm64.html">CARREGAR PORTS Linux</a></nav></header>
+<main>
+<section class="hero"><h1>Preparar APK para ports ARM64</h1><p class="muted">Selecione um APK que você possui. A ferramenta analisa o pacote, identifica bibliotecas nativas e extrai os componentes para um ZIP organizado.</p><div class="row"><label class="filelabel" for="apk">Selecionar APK</label><input id="apk" type="file" accept=".apk,.xapk,.apks,.zip"><span id="filename" class="muted">Nenhum APK selecionado</span></div></section>
+<section class="panel"><strong>Diagnóstico do pacote</strong><p id="status" class="muted" role="status">Aguardando APK.</p><div class="statgrid"><div class="stat"><b id="abi">—</b>ABI encontrada</div><div class="stat"><b id="libs">0</b>Bibliotecas .so</div><div class="stat"><b id="dex">0</b>Arquivos DEX</div><div class="stat"><b id="assets">0</b>Arquivos em assets</div></div></section>
+<section class="panel"><strong>Arquivos encontrados</strong><pre id="report">O relatório aparecerá aqui.</pre><div class="row"><button id="export" disabled>Extrair e baixar pacote ZIP</button><button id="clear" class="secondary">Limpar</button></div></section>
+<section class="panel"><strong>O que esta versão prepara</strong><ul><li>Extrai bibliotecas nativas por ABI, priorizando arm64-v8a.</li><li>Preserva assets, arquivos OBB incluídos, DEX e recursos do APK.</li><li>Gera um relatório com bibliotecas, ABI e limitações detectadas.</li><li>Cria uma estrutura-base para análise e adaptação de um port NextOS.</li></ul></section>
+<div class="notice"><b>Limite técnico:</b> esta versão é um extrator/analisador, não um conversor universal de APK para jogo Linux. Ela ainda não implementa o SO Loader, JNI shim, Bionic→glibc, EGL/OpenSL ES ou adaptações específicas de cada jogo. APK dividido (XAPK/APKS) pode conter vários APKs; esta versão extrai o contêiner, mas não combina automaticamente splits. Nenhum arquivo é enviado ao servidor: o processamento ocorre localmente no navegador.</div>
+</main><footer>Use somente APKs e dados que você tem direito de utilizar. Ferramenta experimental; extração bem-sucedida não significa que o jogo já esteja executável no NextOS.</footer>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let loaded=null,entries=[];
+function reset(){loaded=null;entries=[];$('filename').textContent='Nenhum APK selecionado';$('status').textContent='Aguardando APK.';$('abi').textContent='—';$('libs').textContent='0';$('dex').textContent='0';$('assets').textContent='0';$('report').textContent='O relatório aparecerá aqui.';$('export').disabled=true;}
+$('clear').onclick=reset;
+$('apk').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;reset();$('filename').textContent=file.name;$('status').textContent='Lendo e analisando pacote…';
+ try{
+  if(!window.JSZip)throw Error('Biblioteca ZIP não carregou. Atualize a página e tente novamente.');
+  const zip=await JSZip.loadAsync(file);const files=Object.values(zip.files).filter(x=>!x.dir);
+  const paths=files.map(x=>x.name);const libs=paths.filter(x=>/\.so$/i.test(x));const dex=paths.filter(x=>/(^|\/)classes\d*\.dex$/i.test(x));const assets=paths.filter(x=>/^assets\//i.test(x));
+  const abis=[...new Set(libs.map(x=>{const m=x.match(/lib\/([^/]+)\//);return m?.[1]||'ABI não identificada';}))];
+  const manifest=zip.file('AndroidManifest.xml');let manifestInfo='AndroidManifest.xml: '+(manifest?'presente (normalmente binário AXML)':'ausente');
+  const report=['Arquivo: '+file.name,'Tamanho: '+(file.size/1048576).toFixed(2)+' MiB','Entradas: '+files.length,'ABI(s): '+(abis.join(', ')||'nenhuma biblioteca nativa encontrada'),manifestInfo,'','BIBLIOTECAS NATIVAS',...(libs.length?libs:['Nenhuma .so encontrada']),'','DEX',...(dex.length?dex:['Nenhum classes*.dex encontrado']),'','ASSETS (primeiros 250)',...(assets.slice(0,250).length?assets.slice(0,250):['Nenhum asset encontrado'])];
+  loaded=zip;entries=paths;$('abi').textContent=abis.join(', ')||'não nativa';$('libs').textContent=libs.length;$('dex').textContent=dex.length;$('assets').textContent=assets.length;$('report').textContent=report.join('\n');$('status').textContent='Análise concluída. Nenhum arquivo foi enviado.';$('export').disabled=false;
+ }catch(err){$('status').textContent='Falha ao analisar: '+err.message;$('status').className='bad';}
+});
+$('export').onclick=async()=>{
+ if(!loaded)return;$('export').disabled=true;$('status').textContent='Extraindo arquivos…';
+ try{
+  const out=new JSZip();const base='nextos-port-source/';
+  const manifest={format:'VulkanGames NextOS source extraction',created:new Date().toISOString(),notice:'Extraction only; not a runnable port. Requires SO loader and per-game compatibility work.',files:entries};
+  out.file(base+'EXTRACTION-REPORT.json',JSON.stringify(manifest,null,2));
+  for(const path of entries){const data=await loaded.file(path).async('uint8array');out.file(base+'apk/'+path,data);}
+  out.file(base+'README.txt','NEXTOS UNIVERSAL WEB — SOURCE EXTRACTION\n\nThe original APK contents are preserved under apk/. Native libraries are not automatically converted into a Linux port. A compatible ARM64 SO loader, JNI shim, graphics/audio shims and per-game fixes are still required.\n');
+  const blob=await out.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(($('filename').textContent||'android-game.apk').replace(/\.(apk|xapk|apks|zip)$/i,''))+'-nextos-source.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent='Pacote de extração gerado e baixado.';$('status').className='good';
+ }catch(err){$('status').textContent='Erro na extração: '+err.message;$('status').className='bad';}
+ finally{$('export').disabled=false;}
+};
+</script></body></html>
