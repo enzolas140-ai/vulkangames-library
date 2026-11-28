@@ -68,6 +68,8 @@
 	const PREF_HINTED = 'pcsx2web.firstBootHint';
 
 	const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';
+	const STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';
+	const DEFAULT_BIOS_URL = STORAGE_ORIGIN + '/bios/scph77001-us.bin';
 	const DUMP_URL = 'https://pcsx2.net/docs/setup/bios/';
 	const SVG_NS = 'http://www.w3.org/2000/svg';
 	const icon = (name) => versioned('icons.svg') + '#i-' + name;
@@ -1856,7 +1858,7 @@
 		idbDelete();
 	}
 
-	async function loadBiosFromUrl(param) {
+	async function loadBiosFromUrl(param, autoBoot = true) {
 		let url;
 		try {
 			url = new URL(param, location.href);
@@ -1865,7 +1867,7 @@
 			render();
 			return;
 		}
-		if (url.origin !== location.origin) {
+		if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/bios/'))) {
 			showError(COPY.otherOrigin);
 			pageLog(`Refusing to fetch a BIOS from another origin: ${url.href}`, 'warn');
 			render();
@@ -1881,12 +1883,12 @@
 		const op = ++page.biosOp;
 		// ?bios= starts queued: it boots as soon as the runtime is ready, unless cancelled.
 		page.urlBiosName = name;
-		page.autoBoot = true;
+		page.autoBoot = !!autoBoot;
 		render();
 		pageLog(`Fetching BIOS from ${url.pathname}`);
 		let bytes;
 		try {
-			const response = await fetch(url.href, { credentials: 'same-origin', cache: 'no-store' });
+			const response = await fetch(url.href, { credentials: url.origin === location.origin ? 'same-origin' : 'omit', cache: 'no-store' });
 			if (!response.ok)
 				throw httpError(response.status, response.statusText, url.pathname);
 			bytes = new Uint8Array(await response.arrayBuffer());
@@ -2672,7 +2674,7 @@
 			discError(DISC_COPY.fetchFailed(param, 'not a valid address'));
 			return;
 		}
-		if (url.origin !== location.origin) {
+		if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/file/'))) {
 			disc.urlPending = false;
 			page.autoBoot = false;
 			discError(DISC_COPY.otherOrigin);
@@ -11267,7 +11269,7 @@
 			pageLog('A service worker (coi-serviceworker.js) serves this page and adds the cross-origin isolation headers.');
 		loadCardLibrary();
 
-		const biosParam = params.get('bios');
+		const biosParam = params.get('bios') || DEFAULT_BIOS_URL;
 		const discParam = params.get('disc');
 		const elfParam = params.get('elf');
 		const stateParam = params.get('state');
@@ -11280,7 +11282,7 @@
 		render();
 
 		if (biosParam)
-			loadBiosFromUrl(biosParam);
+			loadBiosFromUrl(biosParam, params.has('bios') || !!discParam);
 		else
 			restoreRememberedBios();
 		if (discParam)

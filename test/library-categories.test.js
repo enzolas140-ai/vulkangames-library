@@ -10,7 +10,9 @@ test('library exposes a platform sidebar with separate console and HTML filters'
     assert.match(page, new RegExp('data-system="' + system + '"'));
   }
   assert.match(page, /class="platform-sidebar"/);
-  assert.match(page, /href="\.\/emulators\/ps2\/">/);
+  assert.match(page, /data-system="ps2"/);
+  assert.match(page, /openEmbeddedFrame\('\.\/emulators\/ps2\/\?embedPs2=1/);
+  assert.match(page, /href="\.\/arm64\.html">CARREGAR PORTS<\/a>/);
   assert.doesNotMatch(page, /id="system"/);
   assert.match(page, /function setCategory\(system\)/);
 });

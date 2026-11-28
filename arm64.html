@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0e15;--panel:#151b29;--line:#2a354a;--muted:#a8b2c5;--accent:#ff6b35;--text:#f5f7fb}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#2c3852 0,#0b0e15 58%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
-header{padding:23px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b0e15dd}.brand{font-weight:950;letter-spacing:.04em;font-size:clamp(25px,5vw,39px)}.brand span{color:var(--accent)}header p{margin:3px 0 0;color:var(--muted)}
+header{padding:23px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b0e15dd}.brand{font-weight:950;letter-spacing:.04em;font-size:clamp(25px,5vw,39px)}.brand span{color:var(--accent)}header p{margin:3px 0 0;color:var(--muted)}.site-nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.site-nav a{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid #40506d;border-radius:8px;color:var(--text);background:#202b40;text-decoration:none;font-weight:800;font-size:13px}.site-nav a.active,.site-nav a:hover{background:#3b1b27;border-color:var(--accent)}
 main{max-width:1100px;margin:25px auto;padding:0 18px}.hero{padding:23px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(120deg,#202b40,#151b29)}h1{font-size:clamp(24px,4vw,34px);margin:0 0 5px}.muted{color:var(--muted)}.tag{display:inline-block;font-size:12px;color:#ffc59d;letter-spacing:.08em;text-transform:uppercase;border:1px solid #76513e;border-radius:100px;padding:3px 8px;margin-bottom:10px}
 .panel{margin-top:17px;padding:17px;border:1px solid var(--line);border-radius:14px;background:#121825}.row{display:flex;gap:11px;align-items:center;flex-wrap:wrap}.field{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:9px;font:inherit}.field.small{max-width:340px}label{font-size:14px;color:#c3ccdb;display:block;margin:10px 0 5px}
 button,.btn{font:inherit;display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#1a0e09;font-weight:800;cursor:pointer;text-decoration:none}button.secondary,.btn.secondary{background:#29364d;color:var(--text);border:1px solid #40506d}button:disabled{opacity:.48;cursor:not-allowed}
@@ -20,22 +20,27 @@ footer{max-width:1100px;margin:26px auto;padding:0 18px 30px;color:var(--muted);
 </style>
 </head>
 <body>
-<header><div class="brand">VULKAN<span>GAMES</span> <small style="font-size:13px;color:#a8b2c5">/ ARM64</small></div><p>Execução experimental de programas Linux AArch64 no navegador.</p></header>
+<header><div class="brand">VULKAN<span>GAMES</span> <small style="font-size:13px;color:#a8b2c5">/ ARM64</small></div><p>Carregue a pasta de um jogo e escolha o script que inicia o port.</p><nav class="site-nav" aria-label="Navegação principal"><a href="./index.html">Jogos</a><a class="active" aria-current="page" href="./arm64.html">CARREGAR PORTS</a></nav></header>
 <main>
 <section class="hero">
   <span class="tag">Experimental · Linux AArch64</span>
-  <h1>Launcher de ports ARM64</h1>
-  <p class="muted">Carregue uma pasta ou ZIP de um port Linux ARM64, escolha o executável e inicie-o no runtime GEX. Os arquivos do jogo permanecem nesta sessão do navegador.</p>
+  <h1>CARREGAR PORTS</h1>
+  <p class="muted">Selecione a pasta do jogo, escolha o arquivo .sh que inicia o port e execute-o no runtime Linux ARM64. Os arquivos permanecem nesta sessão do navegador.</p>
   <div class="row"><a class="btn secondary" href="./index.html">← Voltar à biblioteca</a><a class="btn secondary" href="https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491" target="_blank" rel="noopener">Código-fonte GEX</a></div>
 </section>
 
 <section class="panel">
-  <strong>1. Importar o port</strong>
-  <p class="muted">Selecione um ZIP ou a pasta descompactada. Procure um executável ELF de 64 bits para ARM64. APK/XAPK Android não é um port Linux.</p>
+  <strong>1. Selecionar a pasta do jogo</strong>
+  <p class="muted">Escolha a pasta descompactada do port ou um ZIP. Depois de importar, os scripts .sh encontrados aparecem para seleção. O pacote deve conter arquivos Linux ARM64; APK/XAPK Android não é um port Linux.</p>
   <div class="row">
     <label class="btn" for="zipFile">Abrir ZIP</label><input id="zipFile" type="file" accept=".zip" hidden>
-    <label class="btn secondary" for="folderFile">Abrir pasta</label><input id="folderFile" type="file" webkitdirectory directory multiple hidden>
+    <label class="btn secondary" for="folderFile">Selecionar pasta do jogo</label><input id="folderFile" type="file" webkitdirectory directory multiple hidden>
     <span id="filesStatus" class="muted">Nenhum pacote carregado.</span>
+  </div>
+  <div id="scriptPickerWrap" style="display:none">
+    <label for="scriptPicker">2. Escolher o script .sh</label>
+    <select id="scriptPicker" class="field"><option value="">Selecione um script .sh</option></select>
+    <p class="muted">O script escolhido será iniciado pelo /bin/sh dentro do Linux ARM64.</p>
   </div>
   <label for="entry">Executável ou script de inicialização (caminho dentro do Linux)</label>
   <input class="field" id="entry" placeholder="/home/user/port/pasta-do-jogo/loader">
@@ -87,6 +92,7 @@ import { WebAudio } from './arm64/runtime/audio.mjs';
 const $ = (id) => document.getElementById(id);
 const MAX_UPLOAD = 480 * 1024 * 1024;
 let imported = null;
+let autoEntry = '';
 let guestRoot = '/home/user/port';
 let sys = null, fs = null, display = null, gl = null, pads = null, audio = null, processHandle = null;
 let initialized = false;
@@ -170,28 +176,50 @@ function parseEnv(raw) {
 async function importFiles(fileRows, label) {
   let total = 0;
   const map = {};
-  let firstRoot = '';
   for (const row of fileRows) {
     const relative = safePath(row.path);
     if (!relative || row.file.size === 0) continue;
     total += row.file.size;
     if (total > MAX_UPLOAD) throw new Error('Pacote maior que 480 MiB. Divida o pacote ou remova arquivos desnecessários.');
-    if (firstRoot === '') firstRoot = relative.split('/')[0];
     const path = guestRoot + '/' + relative;
     map[path] = await row.read();
   }
   if (!Object.keys(map).length) throw new Error('Nenhum arquivo válido foi encontrado.');
   imported = { files: map, label };
   const detected = detectEntry(map);
+  autoEntry = detected?.path || '';
   if (detected) {
     $('entry').value = detected.path;
     if (detected.abi === 'musl') $('abi').value = 'musl';
     else if (detected.abi === 'glibc') $('abi').value = 'glibc';
     else if (detected.abi === 'android') $('abi').value = 'auto';
+  } else {
+    $('entry').value = '';
+  }
+  const scripts = Object.keys(map).filter(path => /\.sh$/i.test(path)).sort((a, b) => a.localeCompare(b));
+  const picker = $('scriptPicker');
+  picker.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = scripts.length ? 'Selecione um script .sh' : 'Nenhum script .sh encontrado';
+  picker.append(placeholder);
+  for (const path of scripts) {
+    const option = document.createElement('option');
+    option.value = path;
+    option.textContent = path.startsWith(guestRoot + '/') ? path.slice(guestRoot.length + 1) : path;
+    picker.append(option);
+  }
+  $('scriptPickerWrap').style.display = scripts.length ? 'block' : 'none';
+  if (scripts.length === 1) {
+    picker.value = scripts[0];
+    $('entry').value = scripts[0];
+    log('Único script .sh detectado e selecionado: ' + scripts[0]);
   }
   const zombieLoader = Object.keys(map).find(path => /\/zombie-tsunami\/bin\/zombie-tsunami-loader$/i.test(path));
   if (zombieLoader) {
     const gameDir = zombieLoader.replace(/\/bin\/zombie-tsunami-loader$/i, '');
+    autoEntry = zombieLoader;
+    $('scriptPicker').value = '';
     $('entry').value = zombieLoader;
     $('abi').value = 'glibc';
     $('env').value = [
@@ -203,11 +231,12 @@ async function importFiles(fileRows, label) {
       'SDL_VIDEODRIVER=x11',
       'SDL_VIDEO_X11_NODIRECTCOLOR=1',
       'LD_LIBRARY_PATH=' + gameDir + '/lib:' + gameDir + '/payload:/usr/lib/gex-glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib:/lib'
-    ].join('\\n');
+    ].join('\n');
     log('Perfil Zombie Tsunami detectado: ABI glibc, SDL2/X11→WebGPU e diretórios do port configurados.');
   }
-  $('filesStatus').textContent = Object.keys(map).length + ' arquivos · ' + (total / 1048576).toFixed(1) + ' MiB · ' + label;
-  $('run').disabled = !initialized || !detected;
+  if (initialized && fs) await fs.addFiles(map);
+  $('filesStatus').textContent = Object.keys(map).length + ' arquivos · ' + (total / 1048576).toFixed(1) + ' MiB · ' + label + (scripts.length ? ' · ' + scripts.length + ' script(s) .sh' : '');
+  $('run').disabled = !initialized || !$('entry').value.trim();
   log('Pacote importado: ' + label + ' (' + Object.keys(map).length + ' arquivos).');
   if (detected?.abi === 'android') log('Aviso: ELF identificado como Android/Bionic. Este runtime não implementa o ambiente Android.');
   else if (detected) log('ELF AArch64 encontrado: ' + detected.path + ' · ABI: ' + (detected.abi || 'não identificada'));
@@ -241,9 +270,15 @@ $('folderFile').addEventListener('change', async e => {
       read: () => file.arrayBuffer().then(b => new Uint8Array(b))
     }));
     await importFiles(rows, files[0].webkitRelativePath?.split('/')[0] || 'pasta local');
-    setStatus('Pasta importada e pronta.');
+    setStatus('Pasta importada. Escolha o .sh quando houver mais de um.');
   } catch (err) { setStatus(err.message, 'error'); log('ERRO: ' + err.message); }
   finally { e.target.value = ''; }
+});
+$('scriptPicker').addEventListener('change', () => {
+  const selected = $('scriptPicker').value;
+  $('entry').value = selected || autoEntry;
+  $('run').disabled = !initialized || !imported || !$('entry').value.trim();
+  if (selected) log('Script selecionado: ' + selected + ' · execução por /bin/sh.');
 });
 
 async function fetchBytes(url, label) {
@@ -287,7 +322,7 @@ async function bootRuntime() {
   await sys.boot();
   initialized = true;
   $('screen').style.display = 'block';
-  $('run').disabled = !imported;
+  $('run').disabled = !imported || !$('entry').value.trim();
   $('smoke').disabled = false;
   $('start').disabled = true;
   $('stop').disabled = true;
@@ -304,7 +339,8 @@ async function start() {
     setStatus('Preparando runtime Linux ARM64…');
     await bootRuntime();
     log('Runtime GEX pronto. OpenGL/OpenGL ES será iniciado sob demanda.');
-    if (imported) await runPort();
+    if (imported && $('entry').value.trim()) await runPort();
+    else if (imported) log('Selecione um executável ou script .sh antes de executar o port.');
   } catch (err) {
     setStatus('Falha ao iniciar: ' + err.message, 'error');
     log('ERRO DE INICIALIZAÇÃO: ' + (err.stack || err.message));
@@ -334,8 +370,9 @@ async function runPort() {
   };
   await fs.chmod(entry, 0o755).catch(() => {});
   const cwd = customEnv.ZT_GAMEDIR || entry.slice(0, entry.lastIndexOf('/')) || '/';
-  log('Executando: ' + [entry, ...args].join(' ') + ' · cwd=' + cwd);
-  processHandle = sys.spawn([entry, ...args], { env, cwd, pty: { cols: 120, rows: 40, encoding: 'utf-8' } });
+  const command = /\.sh$/i.test(entry) ? ['/bin/sh', entry, ...args] : [entry, ...args];
+  log('Executando: ' + command.join(' ') + ' · cwd=' + cwd);
+  processHandle = sys.spawn(command, { env, cwd, pty: { cols: 120, rows: 40, encoding: 'utf-8' } });
   processHandle.pty.addEventListener('data', event => log(event.data));
   processHandle.addEventListener('error', event => log('Falha ao criar processo: ' + event.error?.message));
   $('stop').disabled = false;
@@ -355,7 +392,7 @@ $('start').addEventListener('click', start);
 $('run').addEventListener('click', async () => {
   $('run').disabled = true;
   try { await runPort(); } catch (e) { log('ERRO: ' + e.message); }
-  finally { $('run').disabled = !initialized || !imported; }
+  finally { $('run').disabled = !initialized || !imported || !$('entry').value.trim(); }
 });
 $('stop').addEventListener('click', () => { processHandle?.kill('SIGTERM'); $('stop').disabled = true; });
 $('smoke').addEventListener('click', async () => {
