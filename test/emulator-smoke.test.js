@@ -52,7 +52,7 @@ test('player has fullscreen and universal touch controls for embedded and emulat
   assert.match(inline, /function configureTouchControls\(kind,title\)/);
   assert.match(inline, /requestFullscreen/);
   assert.match(inline, /button\.dataset\.key=binding/);
-  assert.match(inline, /button\\.dataset\\.mouse=binding\\.split\\(': '\)/);
+  assert.ok(inline.includes("button.dataset.mouse=binding.split(':')[1]"));
   assert.match(inline, /window\.EJS_browserMode=.*?'mobile':'desktop'/);
 });
 
