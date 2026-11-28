@@ -17,6 +17,12 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
   assert.ok(fs.existsSync('vulkanfps/cover.svg'));
 });
 
+test('VulkanFPS mobile HUD keeps labels apart and hides mouse-lock hint on touch devices', () => {
+  assert.match(gameHtml, /#player-name-label\{display:none!important\}/);
+  assert.match(gameHtml, /#score-toggle\{top:calc\(100px \+ env\(safe-area-inset-top\)\)!important/);
+  assert.match(gameHtml, /#lock-hint\{display:none!important\}/);
+});
+
 test('VulkanFPS includes three original volcanic arenas and three weapons', () => {
   for (const name of ['CRATERA RUBRA', 'FORNALHA 09', 'CÂNION OBSIDIANA']) assert.ok(gameJs.includes(name));
   for (const name of ['MAGMA-9', 'OBSIDIAN AR', 'FISSURE SG']) assert.ok(gameJs.includes(name));
