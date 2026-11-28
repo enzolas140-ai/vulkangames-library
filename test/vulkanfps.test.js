@@ -17,9 +17,28 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
   assert.ok(fs.existsSync('vulkanfps/cover.svg'));
 });
 
+test('VulkanFPS uses the bright low-poly basalt arena and a stylized lava-beast enemy', () => {
+  assert.match(gameJs, /function createBasaltTexture/);
+  assert.match(gameJs, /addTerrace\(group, 43, 46/);
+  assert.match(gameJs, /function addRockPillar/);
+  assert.match(gameJs, /function addDeadTree/);
+  assert.match(gameJs, /function createMonster/);
+  assert.match(gameJs, /new THREE\.IcosahedronGeometry/);
+  assert.match(gameJs, /0x89d4f6/);
+});
+
+test('VulkanFPS has a detailed blue first-person weapon and adjustable, damped look sensitivity', () => {
+  assert.match(gameJs, /function buildWeapon/);
+  assert.match(gameJs, /state\.weaponModels/);
+  assert.match(gameJs, /lookSensitivity/);
+  assert.match(gameJs, /deadZone = 0\.12/);
+  assert.match(gameHtml, /id="look-sensitivity"/);
+  assert.match(gameHtml, /width:154px;height:154px/);
+});
+
 test('VulkanFPS records lava hazard zones and selects map-specific safe spawn points', () => {
   assert.match(gameJs, /const SPAWNS = \{/);
-  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w, d \}\)/);
+  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w: radius \* 2, d: radius \* 2 \}\)/);
   assert.match(gameJs, /const inLava = state\.lavaZones\.some/);
   assert.match(gameJs, /if \(!inLava && !collisionAt\(point\.x, point\.z, 0\.8\)\)/);
 });
@@ -42,8 +61,8 @@ test('VulkanFPS HUD labels are separated and map lighting is boosted for visibil
   assert.match(gameHtml, /id="map-label"/);
   assert.match(gameHtml, /id="score-toggle"/);
   assert.match(gameHtml, /#score-toggle[^}]*left:16px/);
-  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.42\)/);
-  assert.match(gameJs, /toneMappingExposure = 1\.34/);
+  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.48\)/);
+  assert.match(gameJs, /toneMappingExposure = 1\.25/);
 });
 
 test('VulkanFPS multiplayer has room-based WebSockets and eight-player capacity', () => {

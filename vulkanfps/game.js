@@ -37,7 +37,7 @@ const state = {
   touchMove: { x: 0, y: 0 }, touchLook: null, joystickPointer: null,
   selfName: 'VULKAN PILOT', renderer: null, scene: null, camera: null, weaponRig: null,
   raycaster: new THREE.Raycaster(), botMeshes: [], remoteMeshes: new Map(), localPlayer: null,
-  mapGroup: null, arenaRadius: 46, lavaZones: [], mouseLocked: false, snd: null, lastHud: 0
+  mapGroup: null, arenaRadius: 46, lavaZones: [], mouseLocked: false, snd: null, lastHud: 0, lookSensitivity: 0.85, weaponModels: []
 };
 
 const mat = (color, roughness = 0.86, metalness = 0.12, emissive = 0x000000, intensity = 0) =>
@@ -67,28 +67,29 @@ function randomName() {
 function makeRenderer() {
   if (state.renderer) return;
   const canvas = $('game-canvas');
-  state.renderer = new THREE.WebGLRenderer({ canvas, antialias: !matchMedia('(pointer:coarse)').matches, powerPreference: 'high-performance' });
-  state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const mobile = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+  state.renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
+  state.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.45 : 1.8));
   state.renderer.setSize(window.innerWidth, window.innerHeight, false);
   state.renderer.outputColorSpace = THREE.SRGBColorSpace;
   state.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  state.renderer.toneMappingExposure = 1.34;
+  state.renderer.toneMappingExposure = 1.25;
   state.scene = new THREE.Scene();
-  state.scene.background = new THREE.Color(0x241b22);
-  state.scene.fog = new THREE.FogExp2(0x241b22, 0.009);
-  state.camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.08, 180);
+  state.scene.background = new THREE.Color(0x83c9f3);
+  state.scene.fog = new THREE.Fog(0x80bde4, 58, 138);
+  state.camera = new THREE.PerspectiveCamera(76, window.innerWidth / window.innerHeight, 0.08, 200);
   state.camera.rotation.order = 'YXZ';
-  state.scene.add(new THREE.HemisphereLight(0xd7d9ec, 0x55402e, 1.55));
-  state.scene.add(new THREE.AmbientLight(0xffffff, 0.42));
-  const sun = new THREE.DirectionalLight(0xffd1b1, 2.25);
-  sun.position.set(-18, 42, 22);
+  state.scene.add(new THREE.HemisphereLight(0xd8f1ff, 0x574044, 1.5));
+  state.scene.add(new THREE.AmbientLight(0xffffff, 0.48));
+  const sun = new THREE.DirectionalLight(0xffe3c4, 2.7);
+  sun.position.set(-24, 45, 28);
   state.scene.add(sun);
-  const redGlow = new THREE.PointLight(0xff3d15, 42, 82, 1.9);
-  redGlow.position.set(5, 6, -14);
-  state.scene.add(redGlow);
-  const cyanGlow = new THREE.PointLight(0x2799ff, 12, 40, 2);
-  cyanGlow.position.set(-28, 8, 20);
-  state.scene.add(cyanGlow);
+  const warm = new THREE.PointLight(0xff6426, 34, 76, 1.8);
+  warm.position.set(-18, 5, -8);
+  state.scene.add(warm);
+  const cool = new THREE.PointLight(0x7ecbff, 13, 70, 2);
+  cool.position.set(24, 14, 20);
+  state.scene.add(cool);
   buildWeapon();
   window.addEventListener('resize', resize);
 }
@@ -115,31 +116,195 @@ function cone(group, x, y, z, radius, height, material, sides = 8) {
   group.add(mesh);
   return mesh;
 }
-function lavaPool(group, x, z, w, d) {
-  state.lavaZones.push({ x, z, w, d });
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(w, d), materials.lava);
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.set(x, 0.025, z);
-  group.add(pool);
-  const inner = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.46, d * 0.56), materials.lavaHot);
-  inner.rotation.x = -Math.PI / 2;
-  inner.position.set(x + 0.6, 0.035, z - 0.4);
-  group.add(inner);
-  const light = new THREE.PointLight(0xff5b1b, 9, Math.max(w, d) * 2.3, 2);
-  light.position.set(x, 1.4, z);
-  group.add(light);
+function createBasaltTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#292b36';
+  ctx.fillRect(0, 0, 1024, 1024);
+  const palette = ['#34323d','#3c3945','#292d39','#46404a','#343a45','#242936'];
+  const size = 76;
+  for (let row = -1; row < 15; row++) {
+    for (let col = -1; col < 15; col++) {
+      const cx = col * size + (row % 2) * size * 0.5;
+      const cy = row * size * 0.82;
+      const points = [];
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * Math.PI * 2;
+        const r = size * (0.37 + Math.random() * 0.12);
+        points.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let k = 1; k < points.length; k++) ctx.lineTo(points[k][0], points[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#171923';
+      ctx.stroke();
+      if (Math.random() < 0.37) {
+        const a = points[Math.floor(Math.random() * points.length)];
+        const b = points[(Math.floor(Math.random() * points.length) + 2) % points.length];
+        const mx = (a[0] + b[0]) * 0.5 + (Math.random() - 0.5) * 24;
+        const my = (a[1] + b[1]) * 0.5 + (Math.random() - 0.5) * 24;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(mx, my); ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = '#ec4b25'; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(mx, my); ctx.lineTo(b[0], b[1]);
+        ctx.strokeStyle = '#ff9b35'; ctx.lineWidth = 0.8; ctx.stroke();
+      }
+    }
+  }
+  for (let i = 0; i < 1800; i++) {
+    const x = Math.random() * 1024, y = Math.random() * 1024;
+    ctx.fillStyle = Math.random() > 0.5 ? '#ffffff10' : '#00000018';
+    ctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(1.7, 1.7);
+  texture.anisotropy = Math.min(8, state.renderer.capabilities.getMaxAnisotropy());
+  return texture;
 }
-function buildVolcano(group, x, z, scale = 1) {
-  cone(group, x, 0, z, 14 * scale, 23 * scale, materials.rock, 9);
-  cone(group, x, 10 * scale, z, 7.3 * scale, 13 * scale, materials.dark, 9);
-  const crater = new THREE.Mesh(new THREE.TorusGeometry(5.5 * scale, 0.65 * scale, 7, 24), materials.trim);
-  crater.rotation.x = Math.PI / 2;
-  crater.position.set(x, 17.2 * scale, z);
-  group.add(crater);
-  const lava = new THREE.Mesh(new THREE.CircleGeometry(4.6 * scale, 20), materials.lavaHot);
-  lava.rotation.x = -Math.PI / 2;
-  lava.position.set(x, 17.3 * scale, z);
-  group.add(lava);
+function addCrack(group, points, width = 0.055, color = 0xff5424) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0.06, p[1])));
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), width, 5, false),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.94 })
+  );
+  group.add(mesh);
+  return mesh;
+}
+function addLavaRiver(group, points, width = 1.25) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0.1, p[1])));
+  const outer = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 90, width, 9, false),
+    new THREE.MeshStandardMaterial({ color: 0xff4d16, emissive: 0xff3907, emissiveIntensity: 2.1, roughness: 0.5, flatShading: true })
+  );
+  outer.scale.y = 0.14;
+  outer.position.y = 0.05;
+  group.add(outer);
+  const inner = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 90, width * 0.38, 7, false),
+    new THREE.MeshBasicMaterial({ color: 0xffc34e })
+  );
+  inner.scale.y = 0.14;
+  inner.position.y = 0.075;
+  group.add(inner);
+  const minX = Math.min(...points.map(p => p[0])) - width;
+  const maxX = Math.max(...points.map(p => p[0])) + width;
+  const minZ = Math.min(...points.map(p => p[1])) - width;
+  const maxZ = Math.max(...points.map(p => p[1])) + width;
+  state.lavaZones.push({ x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, w: maxX - minX, d: maxZ - minZ });
+  const glow = new THREE.PointLight(0xff5b22, 12, 23, 2);
+  const mid = curve.getPoint(0.5);
+  glow.position.set(mid.x, 1.0, mid.z);
+  group.add(glow);
+}
+function addLavaPool(group, x, z, radius) {
+  state.lavaZones.push({ x, z, w: radius * 2, d: radius * 2 });
+  const pool = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 12),
+    new THREE.MeshStandardMaterial({ color: 0xff5b19, emissive: 0xff3c08, emissiveIntensity: 2.8, roughness: 0.5, flatShading: true })
+  );
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(x, 0.04, z);
+  group.add(pool);
+  const inner = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.58, 12), new THREE.MeshBasicMaterial({ color: 0xffc54e }));
+  inner.rotation.x = -Math.PI / 2;
+  inner.position.set(x + 0.2, 0.052, z - 0.2);
+  group.add(inner);
+}
+function rockMaterial(color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.97, metalness: 0.03, flatShading: true });
+}
+function rockChunk(group, x, y, z, sx, sy, sz, material, detail = 1) {
+  const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, detail), material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(sx, sy, sz);
+  mesh.rotation.set((Math.random() - 0.5) * 0.35, Math.random() * Math.PI, (Math.random() - 0.5) * 0.35);
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+function cylinderBetween(group, a, b, r1, r2, material, segments = 6) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const direction = new THREE.Vector3().subVectors(end, start);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, direction.length(), segments, 1), material);
+  mesh.position.copy(start).add(end).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  group.add(mesh);
+  return mesh;
+}
+function addRockPillar(group, x, z, height = 10, scale = 1) {
+  const dark = rockMaterial(0x292b35), mid = rockMaterial(0x45404b), edge = rockMaterial(0x55505b);
+  const base = 2.4 * scale;
+  let y = 0;
+  const layers = 3 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < layers; i++) {
+    const h = height / layers * (0.75 + Math.random() * 0.45);
+    const radius = base * (1.2 - i * 0.12) * (0.78 + Math.random() * 0.4);
+    rockChunk(group, x + (Math.random() - 0.5) * 0.7, y + h * 0.48, z + (Math.random() - 0.5) * 0.7,
+      radius, h * 0.58, radius * (0.8 + Math.random() * 0.35), i % 2 ? mid : dark, 1);
+    y += h * 0.78;
+  }
+  const crackCount = 2 + Math.floor(Math.random() * 2);
+  for (let c = 0; c < crackCount; c++) {
+    const side = (c / crackCount) * Math.PI * 2 + Math.random() * 0.4;
+    const r = base * 0.95;
+    const pts = [
+      [x + Math.cos(side) * r, z + Math.sin(side) * r],
+      [x + Math.cos(side + 0.08) * r * 0.8, z + Math.sin(side + 0.08) * r * 0.8 - 0.25],
+      [x + Math.cos(side - 0.05) * r * 0.62, z + Math.sin(side - 0.05) * r * 0.62 - 0.48]
+    ];
+    addCrack(group, pts, 0.06, 0xff5424);
+  }
+  state.obstacles.push({ x, z, w: base * 2.1, d: base * 2.1, h: y });
+}
+function addDeadTree(group, x, z, scale = 1) {
+  const bark = rockMaterial(0x41323a);
+  const glow = new THREE.MeshBasicMaterial({ color: 0x9f3325 });
+  const rootY = 0;
+  const top = [x + 0.5 * scale, 7.5 * scale, z];
+  cylinderBetween(group, [x, rootY, z], top, 0.72 * scale, 0.28 * scale, bark, 5);
+  const branches = [
+    [[x + 0.15 * scale, 3.2 * scale, z], [x - 2.8 * scale, 5.9 * scale, z + 0.4 * scale]],
+    [[x - 2.8 * scale, 5.9 * scale, z + 0.4 * scale], [x - 4.1 * scale, 7.1 * scale, z + 0.6 * scale]],
+    [[x - 2.0 * scale, 5.0 * scale, z + 0.3 * scale], [x - 2.4 * scale, 7.3 * scale, z + 0.7 * scale]],
+    [[x + 0.2 * scale, 4.2 * scale, z], [x + 2.3 * scale, 6.3 * scale, z - 0.2 * scale]],
+    [[x + 2.3 * scale, 6.3 * scale, z - 0.2 * scale], [x + 3.6 * scale, 7.7 * scale, z - 0.5 * scale]],
+    [[x + 0.2 * scale, 5.5 * scale, z], [x + 0.8 * scale, 7.7 * scale, z + 0.5 * scale]]
+  ];
+  for (const pair of branches) cylinderBetween(group, pair[0], pair[1], 0.23 * scale, 0.075 * scale, bark, 5);
+  const scar = new THREE.Mesh(new THREE.TorusGeometry(0.14 * scale, 0.045 * scale, 4, 7), glow);
+  scar.position.set(x + 0.25 * scale, 2.4 * scale, z + 0.45 * scale);
+  group.add(scar);
+}
+function addTerrace(group, inner, outer, y, color) {
+  const material = rockMaterial(color);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 112, 1), material);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = y;
+  group.add(ring);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(outer, 0.16, 5, 112), rockMaterial(0x171b25));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = y + 0.08;
+  group.add(rim);
+}
+function addDistantMountains(group) {
+  const mountainMat = rockMaterial(0x53677c);
+  for (let i = 0; i < 24; i++) {
+    const angle = i / 24 * Math.PI * 2;
+    const r = 65 + Math.random() * 12;
+    const x = Math.cos(angle) * r, z = Math.sin(angle) * r;
+    const h = 12 + Math.random() * 22;
+    const m = new THREE.Mesh(new THREE.ConeGeometry(8 + Math.random() * 9, h, 5 + (i % 3)), mountainMat);
+    m.position.set(x, h * 0.5 - 2, z);
+    m.rotation.y = Math.random() * Math.PI;
+    group.add(m);
+  }
 }
 function buildArena(mapId) {
   state.obstacles = [];
@@ -149,106 +314,147 @@ function buildArena(mapId) {
   const group = new THREE.Group();
   state.mapGroup = group;
   state.scene.add(group);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), materials.floor);
+  state.scene.background = new THREE.Color(0x89d4f6);
+  state.scene.fog = new THREE.Fog(0x83c3ea, 64, 150);
+
+  const texture = createBasaltTexture();
+  const floorMat = new THREE.MeshStandardMaterial({ map: texture, color: 0xffffff, roughness: 0.98, metalness: 0.02, flatShading: true });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.12;
+  floor.position.y = -0.2;
   group.add(floor);
-  const grid = new THREE.GridHelper(100, 50, 0x524349, 0x38343a);
-  grid.position.y = 0.008;
-  group.add(grid);
-  // Outside walls keep players inside the arena.
-  box(group, 0, 0, -50, 104, 14, 2, materials.dark);
-  box(group, 0, 0, 50, 104, 14, 2, materials.dark);
-  box(group, -50, 0, 0, 2, 14, 100, materials.dark);
-  box(group, 50, 0, 0, 2, 14, 100, materials.dark);
 
-  if (mapId === 'crater') {
-    buildVolcano(group, -28, -28, 1.05);
-    lavaPool(group, -2, -20, 13, 19);
-    lavaPool(group, 22, 7, 15, 12);
-    lavaPool(group, -25, 23, 15, 10);
-    box(group, 0, 0, -5, 11, 4.4, 3, materials.obsidian);
-    box(group, -17, 0, 3, 9, 3.2, 6, materials.rock);
-    box(group, 17, 0, -23, 8, 5.5, 7, materials.obsidian);
-    box(group, 28, 0, 25, 9, 4.5, 8, materials.rock);
-    box(group, -31, 0, -2, 8, 5, 8, materials.obsidian);
-    box(group, -4, 0, 27, 13, 3, 5, materials.rock);
-    box(group, 3, 0, 9, 5, 2.6, 8, materials.dark);
-    box(group, -34, 0, 34, 6, 7, 6, materials.rock);
-    box(group, 38, 0, -35, 6, 7, 6, materials.rock);
-    for (let i = 0; i < 12; i++) cone(group, -42 + i * 7.4, 0, -47 + (i % 3) * 3, 2 + (i % 2), 5 + (i % 4), materials.rock, 6);
-  } else if (mapId === 'foundry') {
-    buildVolcano(group, 0, -54, 1.25);
-    lavaPool(group, 0, 0, 10, 76);
-    lavaPool(group, -27, 22, 20, 15);
-    lavaPool(group, 27, -23, 20, 16);
-    box(group, -16, 0, -15, 12, 6, 9, materials.obsidian);
-    box(group, 16, 0, 15, 12, 6, 9, materials.obsidian);
-    box(group, -16, 0, 15, 9, 3, 8, materials.rock);
-    box(group, 16, 0, -15, 9, 3, 8, materials.rock);
-    box(group, 0, 4, 0, 10, 1, 12, materials.metal, false);
-    box(group, -31, 0, -2, 6, 8, 32, materials.dark);
-    box(group, 31, 0, 3, 6, 8, 32, materials.dark);
-    for (let i = -2; i <= 2; i++) {
-      box(group, i * 7, 0, -35, 4, 2.6 + (Math.abs(i) % 2), 4, materials.rock);
-      box(group, i * 7, 0, 35, 4, 2.6 + (Math.abs(i) % 2), 4, materials.rock);
-    }
-    for (let i = 0; i < 8; i++) cone(group, -42 + i * 12, 0, 42, 3, 5 + i % 3, materials.obsidian, 5);
+  // Layered volcanic caldera: broad rings create the amphitheatre seen in the reference.
+  addTerrace(group, 6, 10, 0.02, 0x393641);
+  addTerrace(group, 13, 16, 0.09, 0x34323e);
+  addTerrace(group, 19, 22, 0.16, 0x3d3844);
+  addTerrace(group, 25, 28, 0.23, 0x302f3a);
+  addTerrace(group, 31, 34, 0.30, 0x393641);
+  addTerrace(group, 37, 40, 0.36, 0x302f3b);
+  addTerrace(group, 43, 46, 0.42, 0x403b46);
+
+  // Winding molten streams and small vents break up the dark basalt floor.
+  addLavaRiver(group, [[-54,-12],[-42,-12],[-32,-14],[-22,-18],[-15,-22],[-8,-25]], 1.4);
+  addLavaRiver(group, [[54,14],[43,12],[35,8],[27,3],[22,-2]], 0.9);
+  addLavaPool(group, -27, 19, 3.0);
+  addLavaPool(group, 29, -25, 2.3);
+  addLavaPool(group, 4, -43, 2.1);
+
+  // Bright fissures spread across the arena floor like glowing seams between slabs.
+  const fissures = [
+    [[-38,8],[-31,4],[-28,0],[-21,-3],[-17,-8]],
+    [[-34,-30],[-27,-27],[-24,-22],[-18,-21]],
+    [[-8,35],[-4,29],[1,26],[3,20]],
+    [[12,40],[13,32],[18,27],[19,19]],
+    [[31,26],[24,23],[20,18],[15,15]],
+    [[40,-5],[33,-7],[29,-12],[22,-14]],
+    [[-45,30],[-39,26],[-36,20],[-30,18]],
+    [[-3,-42],[1,-35],[7,-31],[11,-25]],
+    [[17,-4],[11,-7],[8,-13],[2,-17]],
+    [[-16,8],[-12,4],[-7,3],[-4,-2]]
+  ];
+  fissures.forEach((p,i) => addCrack(group, p, i % 3 === 0 ? 0.075 : 0.045, i % 2 ? 0xff632c : 0xff4a20));
+
+  // Jagged basalt stacks, some tall and narrow like the floating rock towers in the reference.
+  const pillars = [
+    [-35,-25,16,1.15],[-28,-38,22,1.1],[-9,-39,18,0.9],[12,-40,23,1.05],
+    [34,-32,19,1.0],[43,-8,15,0.9],[39,20,20,1.1],[20,37,17,0.95],
+    [-12,40,22,1.0],[-37,30,19,1.1],[-44,0,14,0.85],[-24,3,11,0.72],
+    [26,4,13,0.82],[4,-31,11,0.75]
+  ];
+  pillars.forEach(p => addRockPillar(group,p[0],p[1],p[2],p[3]));
+  addDeadTree(group,-31,-8,1.2);
+  addDeadTree(group,34,-13,0.92);
+  addDeadTree(group,-39,23,0.88);
+
+  // A broken lava ridge and low-polygons in the far distance.
+  addDistantMountains(group);
+  if (mapId === 'foundry') {
+    addRockPillar(group,0,-23,19,1.25);
+    addLavaRiver(group,[[-8,-52],[-4,-42],[0,-34],[4,-24]],1.5);
+    for(let i=0;i<7;i++) rockChunk(group,-20+i*6,1.1,20,2.8,1.2,2.0,rockMaterial(0x59606b),1);
+  } else if (mapId === 'canyon') {
+    addRockPillar(group,0,-20,25,1.4);
+    addRockPillar(group,0,27,18,1.2);
+    addLavaRiver(group,[[-50,0],[-36,-5],[-22,-7],[-9,-12]],1.5);
   } else {
-    buildVolcano(group, 34, -37, 0.82);
-    lavaPool(group, -17, 0, 12, 58);
-    lavaPool(group, 20, 26, 16, 10);
-    box(group, -30, 0, 0, 8, 13, 19, materials.obsidian);
-    box(group, 30, 0, -5, 8, 16, 21, materials.obsidian);
-    box(group, 0, 0, -27, 12, 9, 6, materials.rock);
-    box(group, 0, 0, 27, 12, 9, 6, materials.rock);
-    box(group, 0, 5.8, 0, 18, 1.2, 8, materials.metal, false);
-    box(group, -25, 0, -29, 10, 5, 7, materials.dark);
-    box(group, 24, 0, 29, 10, 5, 7, materials.dark);
-    for (let i = 0; i < 7; i++) {
-      cone(group, -42 + i * 13, 0, -44, 4, 9 + (i % 3) * 4, materials.obsidian, 5);
-      cone(group, -42 + i * 13, 0, 44, 4, 8 + (i % 2) * 4, materials.rock, 5);
-    }
+    addRockPillar(group,0,-28,20,1.2);
+    addRockPillar(group,17,-33,14,0.85);
   }
-
-  // Basalt pillars and glowing vents give each map a strong volcanic silhouette.
-  for (let i = 0; i < 22; i++) {
-    const angle = i / 22 * Math.PI * 2;
-    const radius = 42 + (i % 3) * 2;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-    cone(group, x, 0, z, 2.2 + (i % 3) * 0.45, 6 + (i % 5) * 2, i % 2 ? materials.rock : materials.obsidian, 5);
-  }
-  // Low cover markers and molten warning strips.
-  for (let i = 0; i < 8; i++) {
-    const x = Math.cos(i * Math.PI / 4) * 34;
-    const z = Math.sin(i * Math.PI / 4) * 34;
-    box(group, x, 0, z, 5, 1.2, 1.2, materials.trim, false, i * Math.PI / 4);
+  // Tiny embers suspended above the hot cracks.
+  for (let i=0;i<38;i++) {
+    const ember = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06+Math.random()*0.07,0),new THREE.MeshBasicMaterial({color:i%2?0xffa53d:0xff5425}));
+    ember.position.set((Math.random()-0.5)*82,1+Math.random()*6,(Math.random()-0.5)*82);
+    group.add(ember);
   }
   return group;
 }
 function buildWeapon() {
-  const rig = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.54), materials.dark);
-  body.position.set(0, 0, 0);
-  rig.add(body);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.42, 10), materials.metal);
-  barrel.rotation.x = Math.PI / 2;
-  barrel.position.set(0, 0.035, -0.4);
-  rig.add(barrel);
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.29), materials.trim);
-  rail.position.set(0, 0.105, -0.07);
-  rig.add(rail);
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.12), materials.obsidian);
-  grip.position.set(0, -0.13, 0.08);
-  grip.rotation.x = -0.16;
-  rig.add(grip);
-  const glow = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.035, 0.12), materials.lavaHot);
-  glow.position.set(0.096, 0.03, -0.08);
-  rig.add(glow);
-  rig.position.set(0.34, -0.28, -0.64);
-  state.camera.add(rig);
-  state.weaponRig = rig;
+  state.weaponModels = [];
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe9ad83, roughness: 0.78, flatShading: true });
+  const sleeve = rockMaterial(0xe0522d);
+  const blue = new THREE.MeshStandardMaterial({ color: 0x267bd8, roughness: 0.45, metalness: 0.2, flatShading: true });
+  const blueLight = new THREE.MeshStandardMaterial({ color: 0x8bd2f2, roughness: 0.38, metalness: 0.25, flatShading: true });
+  const deepBlue = new THREE.MeshStandardMaterial({ color: 0x154a91, roughness: 0.55, flatShading: true });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xf05b28, roughness: 0.6, flatShading: true });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd29a35, metalness: 0.5, roughness: 0.38, flatShading: true });
+  const charcoal = rockMaterial(0x303541);
+  const makeBox = (parent, x,y,z,w,h,d,material,rotation=0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+    mesh.position.set(x,y,z); mesh.rotation.y=rotation; parent.add(mesh); return mesh;
+  };
+  const arm = new THREE.Group();
+  const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.15,0.62,4,6),skin);
+  forearm.rotation.x = -0.88; forearm.rotation.z = -0.26; forearm.position.set(-0.01,-0.12,0.15); forearm.scale.set(1.05,1.1,0.9);
+  arm.add(forearm);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.19,0.22,7),sleeve);
+  cuff.rotation.x=-0.88; cuff.rotation.z=-0.26; cuff.position.set(0.01,-0.33,0.25); arm.add(cuff);
+  arm.position.set(0.26,-0.43,-0.48);
+  state.camera.add(arm);
+
+  for (let i=0;i<3;i++) {
+    const rig = new THREE.Group();
+    // Orange stock and a chunky blue receiver.
+    makeBox(rig,0,0,0.12,0.34,0.24,0.67,blue);
+    makeBox(rig,0,-0.01,0.42,0.39,0.2,0.33,orange);
+    makeBox(rig,0,0.105,-0.03,0.21,0.045,0.56,deepBlue);
+    // Long pale-blue barrel, dark muzzle, and a faceted front sight.
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.095,0.8,7),blueLight);
+    barrel.rotation.x=Math.PI/2; barrel.position.set(0,0.035,-0.6); rig.add(barrel);
+    const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.09,8),charcoal);
+    muzzle.rotation.x=Math.PI/2; muzzle.position.set(0,0.035,-1.0); rig.add(muzzle);
+    const bore = new THREE.Mesh(new THREE.CircleGeometry(0.062,8),rockMaterial(0x080f1b));
+    bore.position.set(0,0.035,-1.048); rig.add(bore);
+    // Pump grip, magazine, trigger guard, sights, and brass fasteners.
+    makeBox(rig,0,-0.16,-0.49,0.25,0.13,0.29,blue);
+    makeBox(rig,0,-0.24,0.18,0.18,0.3,0.22,deepBlue,-0.1);
+    makeBox(rig,0,0.18,-0.03,0.12,0.12,0.22,charcoal);
+    makeBox(rig,0,0.24,-0.02,0.19,0.055,0.28,orange);
+    makeBox(rig,0.18,0.015,0.18,0.035,0.14,0.19,gold);
+    for (const x of [-0.13,0.13]) {
+      const bolt=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.018,7),gold);
+      bolt.rotation.z=Math.PI/2; bolt.position.set(x,0.015,0.1); rig.add(bolt);
+    }
+    // Different receiver silhouette for each weapon slot.
+    if (i===1) {
+      makeBox(rig,0,-0.06,0.02,0.4,0.29,0.72,orange);
+      makeBox(rig,0,0.0,-0.12,0.26,0.18,0.85,blue);
+      const drum=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.16,8),gold);
+      drum.rotation.x=Math.PI/2; drum.position.set(0,-0.2,0.14); rig.add(drum);
+    } else if (i===2) {
+      makeBox(rig,0,-0.03,0.25,0.44,0.3,0.48,orange);
+      makeBox(rig,0,-0.1,-0.5,0.34,0.17,0.3,blueLight);
+      const pump=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.42,7),orange);
+      pump.rotation.x=Math.PI/2; pump.position.set(0,-0.02,-0.68); rig.add(pump);
+    }
+    rig.position.set(0.39,-0.31,-0.7);
+    rig.rotation.set(-0.04,0.02,-0.025);
+    rig.scale.setScalar(i===2?0.93:1);
+    rig.visible=i===0;
+    state.camera.add(rig);
+    state.weaponModels.push(rig);
+  }
+  state.weaponRig=state.weaponModels[0];
   state.scene.add(state.camera);
 }
 function spawnPoint(n = 0) {
@@ -265,27 +471,70 @@ function spawnPoint(n = 0) {
 }
 function createCharacter(color, online = false) {
   const root = new THREE.Group();
-  const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.35, emissive: color, emissiveIntensity: 0.13 });
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.72, 4, 8), bodyMat);
-  torso.position.y = 0.98;
-  root.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), materials.white);
-  head.position.y = 1.69;
-  root.add(head);
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.14), mat(online ? 0x61d9ff : 0xff5a3d, 0.2, 0.8, online ? 0x138aff : 0xff2600, 1.8));
-  visor.position.set(0, 1.72, -0.22);
-  root.add(visor);
-  const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 0.38), materials.dark);
-  shoulder.position.y = 1.25;
-  root.add(shoulder);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: online ? 0x398bdc : color, roughness: 0.62, metalness: 0.1, flatShading: true });
+  const armorMat = rockMaterial(online ? 0x1e4f86 : 0x833a2d);
+  const torso = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66,1),bodyMat);
+  torso.scale.set(0.85,1.2,0.65); torso.position.y=1.0; root.add(torso);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.33,1),bodyMat);
+  head.scale.set(0.95,0.9,0.8); head.position.set(0,1.85,-0.18); root.add(head);
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.43,0.09,0.12),new THREE.MeshBasicMaterial({color:online?0x80dfff:0xff8a45}));
+  visor.position.set(0,1.9,-0.48); root.add(visor);
+  const shoulder = new THREE.Mesh(new THREE.BoxGeometry(1.0,0.22,0.38),armorMat);
+  shoulder.position.y=1.35; root.add(shoulder);
+  return root;
+}
+function createMonster() {
+  const root = new THREE.Group();
+  const hide = new THREE.MeshStandardMaterial({ color:0xc65b36, roughness:0.94, flatShading:true });
+  const dark = rockMaterial(0x4b3438);
+  const plates = [rockMaterial(0xe1844e),rockMaterial(0x9d4536),rockMaterial(0xd36a40)];
+  const ivory = new THREE.MeshStandardMaterial({ color:0xffe5bd, roughness:0.8, flatShading:true });
+  const black = new THREE.MeshBasicMaterial({ color:0x17141b });
+  const eyeGlow = new THREE.MeshBasicMaterial({ color:0xff7b3c });
+  const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9,1),hide);
+  body.scale.set(1.42,0.88,1.03); body.position.set(0,0.91,0.12); root.add(body);
+  // Two broad snapping heads create a silhouette closer to the reference creature.
+  for (const side of [-1,1]) {
+    const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55,1),hide);
+    head.scale.set(0.9,0.78,1.03); head.position.set(side*0.42,1.15,-0.82); root.add(head);
+    const jaw = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36,0),dark);
+    jaw.scale.set(0.9,0.32,0.9); jaw.position.set(side*0.42,0.85,-1.2); root.add(jaw);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09,7,5),eyeGlow);
+    eye.position.set(side*0.42+side*0.2,1.34,-1.18); root.add(eye);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045,6,4),black);
+    pupil.position.set(side*0.42+side*0.22,1.34,-1.24); root.add(pupil);
+    for (let t=0;t<3;t++) {
+      const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.075,0.21,4),ivory);
+      tooth.position.set(side*0.42+(t-1)*0.17,0.79,-1.36); tooth.rotation.x=Math.PI; root.add(tooth);
+    }
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.15,0.64,5),dark);
+    horn.position.set(side*0.72,1.55,-0.55); horn.rotation.z=side*0.48; horn.rotation.x=-0.24; root.add(horn);
+  }
+  // Four short legs with angular joints.
+  for (const x of [-0.85,0.85]) for (const z of [-0.42,0.58]) {
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.22,0.38,3,5),hide);
+    upper.position.set(x*0.78,0.44,z); upper.rotation.z=x*0.28; root.add(upper);
+    const foot = new THREE.Mesh(new THREE.IcosahedronGeometry(0.23,0),dark);
+    foot.scale.set(1.25,0.55,1.4); foot.position.set(x*0.83,0.16,z-0.06); root.add(foot);
+  }
+  // Jagged dorsal plates and glowing cracks along the spine.
+  for (let i=0;i<7;i++) {
+    const x=(i-3)*0.32;
+    const plate=new THREE.Mesh(new THREE.IcosahedronGeometry(0.27,0),plates[i%plates.length]);
+    plate.scale.set(0.9,1.4,0.62); plate.position.set(x,1.5,0.18+(i%2)*0.18); root.add(plate);
+  }
+  for (let i=0;i<4;i++) {
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.035,0.34,0.035),new THREE.MeshBasicMaterial({color:0xff642b}));
+    crack.position.set((i-1.5)*0.43,1.04,0.92); crack.rotation.z=(i%2?0.35:-0.25); root.add(crack);
+  }
   return root;
 }
 function addBot(index) {
   const p = spawnPoint(index + 3);
-  const mesh = createCharacter(0xff553b, false);
+  const mesh = createMonster();
   mesh.position.set(p.x, 0, p.z);
   state.scene.add(mesh);
-  const bot = { mesh, x: p.x, z: p.z, hp: 100, alive: true, targetAt: 0, fireAt: performance.now() + 1300 + Math.random() * 1200, name: 'DRONE-' + (index + 1), phase: Math.random() * 5 };
+  const bot = { mesh, x: p.x, z: p.z, hp: 100, alive: true, targetAt: 0, fireAt: performance.now() + 1300 + Math.random() * 1200, name: 'LAVA BEAST-' + (index + 1), phase: Math.random() * 5 };
   state.bots.push(bot);
   state.botMeshes.push(mesh.children[0]);
 }
@@ -306,7 +555,7 @@ function collisionAt(x, z, radius = 0.48) {
   return false;
 }
 function respawnLocal() {
-  const p = spawnPoint(Math.floor(Math.random() * 9));
+  const p = { x: 0, z: 13 };
   state.x = p.x; state.z = p.z; state.y = 0; state.vy = 0; state.hp = 100; state.armor = 50;
   $('damage-overlay').classList.remove('active');
 }
@@ -480,10 +729,12 @@ function updateScoreboard(players = null) {
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 function switchWeapon(index) {
   state.weaponIndex = (index + WEAPONS.length) % WEAPONS.length;
+  state.weaponModels.forEach((model,i) => { model.visible = i === state.weaponIndex; });
+  state.weaponRig = state.weaponModels[state.weaponIndex] || state.weaponRig;
   $('weapon-label').textContent = WEAPONS[state.weaponIndex].name;
   const w = WEAPONS[state.weaponIndex];
   $('ammo-label').textContent = state.ammo[state.weaponIndex] + ' / ' + state.reserve[state.weaponIndex];
-  state.weaponRig?.scale.set(1, 1, 1);
+  state.weaponRig?.scale.setScalar(state.weaponIndex === 2 ? 0.93 : 1);
   sound(280 + index * 85, 0.04, 'square', 0.018);
 }
 function reloadWeapon() {
@@ -717,8 +968,8 @@ function frame(now) {
 
 function onPointerMove(event) {
   if (document.pointerLockElement !== $('game-canvas') || !state.running) return;
-  state.yaw -= event.movementX * 0.0021;
-  state.pitch -= event.movementY * 0.0021;
+  state.yaw -= event.movementX * 0.00165 * state.lookSensitivity;
+  state.pitch -= event.movementY * 0.00165 * state.lookSensitivity;
   state.pitch = Math.max(-1.42, Math.min(1.42, state.pitch));
 }
 function bindControls() {
@@ -753,9 +1004,9 @@ function bindControls() {
   $('pause-exit').addEventListener('click', leaveGame);
   $('reload-btn').addEventListener('click', reloadWeapon);
   $('weapon-btn').addEventListener('click', () => switchWeapon(state.weaponIndex + 1));
-  $('fire-btn').addEventListener('pointerdown', event => { event.preventDefault(); state.fireHeld = true; });
+  $('fire-btn').addEventListener('pointerdown', event => { event.preventDefault(); try{$('fire-btn').setPointerCapture(event.pointerId)}catch{} state.fireHeld = true; });
   for (const ev of ['pointerup','pointercancel','lostpointercapture']) $('fire-btn').addEventListener(ev, () => { state.fireHeld = false; });
-  $('jump-btn').addEventListener('pointerdown', event => { event.preventDefault(); state.jumpHeld = true; });
+  $('jump-btn').addEventListener('pointerdown', event => { event.preventDefault(); try{$('jump-btn').setPointerCapture(event.pointerId)}catch{} state.jumpHeld = true; });
   for (const ev of ['pointerup','pointercancel','lostpointercapture']) $('jump-btn').addEventListener(ev, () => { state.jumpHeld = false; });
   $('reload-btn').addEventListener('pointerdown', event => event.preventDefault());
   $('weapon-btn').addEventListener('pointerdown', event => event.preventDefault());
@@ -774,8 +1025,8 @@ function bindControls() {
     if (!last || last.id !== event.pointerId) return;
     const dx = event.clientX - last.x, dy = event.clientY - last.y;
     last = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    state.yaw -= dx * 0.006;
-    state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch - dy * 0.006));
+    state.yaw -= dx * 0.0034 * state.lookSensitivity;
+    state.pitch = Math.max(-1.30, Math.min(1.30, state.pitch - dy * 0.0034 * state.lookSensitivity));
   });
   const stopLook = () => { last = null; };
   for (const ev of ['pointerup','pointercancel','lostpointercapture']) look.addEventListener(ev, stopLook);
@@ -784,9 +1035,15 @@ function updateJoystick(event) {
   const rect = $('joystick').getBoundingClientRect();
   const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
   let dx = (event.clientX - cx) / (rect.width * 0.34), dy = (event.clientY - cy) / (rect.height * 0.34);
-  const len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
+  const raw = Math.hypot(dx, dy);
+  const deadZone = 0.12;
+  if (raw < deadZone) { dx = 0; dy = 0; }
+  else {
+    const magnitude = Math.min(1, (raw - deadZone) / (1 - deadZone));
+    dx = dx / raw * magnitude; dy = dy / raw * magnitude;
+  }
   state.touchMove.x = dx; state.touchMove.y = -dy;
-  $('joystick-knob').style.transform = 'translate(' + (dx * 30) + 'px,' + (dy * 30) + 'px)';
+  $('joystick-knob').style.transform = 'translate(' + (dx * 33) + 'px,' + (dy * 33) + 'px)';
 }
 
 function initMenu() {
@@ -798,6 +1055,14 @@ function initMenu() {
   $('join-room-btn').addEventListener('click', () => startOnline(false));
   $('random-room-btn').addEventListener('click', () => { $('room-code').value = makeRoomCode(); $('room-code').focus(); });
   $('menu-help').addEventListener('click', () => $('help-panel').classList.toggle('visible'));
+  const sensitivity = $('look-sensitivity');
+  if (sensitivity) {
+    state.lookSensitivity = Number(sensitivity.value) / 100;
+    sensitivity.addEventListener('input', () => {
+      state.lookSensitivity = Number(sensitivity.value) / 100;
+      $('sensitivity-value').textContent = sensitivity.value + '%';
+    });
+  }
   selectMap('crater');
   bindControls();
 }
