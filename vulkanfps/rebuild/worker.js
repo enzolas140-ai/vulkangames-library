@@ -433,11 +433,13 @@ export class MatchRoom extends DurableObject {
       };
     }).filter(Boolean);
   }
-  webSocketMessage(ws, message) {
-    this.processInput(ws, message).catch(error => {
+  async webSocketMessage(ws, message) {
+    try {
+      await this.processInput(ws, message);
+    } catch (error) {
       console.error(JSON.stringify({ event: "match_input_error", error: String(error) }));
       try { ws.send(JSON.stringify({ type: "error", code: "INPUT_REJECTED" })); } catch {}
-    });
+    }
   }
   async processInput(ws, message) {
     if (typeof message !== "string" || message.length > 4096) return;

@@ -53,7 +53,7 @@ test('match rooms use WebSocket hibernation and persist per-socket player state'
   assert.match(source, /WS_TICKET_INVALID_OR_EXPIRED/);
   assert.match(source, /serializeAttachment/);
   assert.match(source, /deserializeAttachment/);
-  assert.match(source, /webSocketMessage/);
+  assert.match(source, /async webSocketMessage\(ws, message\)/);
   assert.match(source, /getByName\(code\)/);
   assert.match(source, /RANKED_MATCHMAKING_NOT_READY/);
 });
