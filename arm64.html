@@ -231,7 +231,7 @@ async function importFiles(fileRows, label) {
       'SDL_VIDEODRIVER=x11',
       'SDL_VIDEO_X11_NODIRECTCOLOR=1',
       'LD_LIBRARY_PATH=' + gameDir + '/lib:' + gameDir + '/payload:/usr/lib/gex-glibc:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:/usr/lib:/lib'
-    ].join('\\n');
+    ].join('\n');
     log('Perfil Zombie Tsunami detectado: ABI glibc, SDL2/X11→WebGPU e diretórios do port configurados.');
   }
   if (initialized && fs) await fs.addFiles(map);
