@@ -455,6 +455,7 @@ function buildWeapon() {
     state.weaponModels.push(rig);
   }
   state.weaponRig=state.weaponModels[0];
+  state.scene.add(state.camera);
 }
 function spawnPoint(n = 0) {
   const candidates = SPAWNS[state.map] || SPAWNS.crater;
