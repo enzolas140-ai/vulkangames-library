@@ -310,6 +310,7 @@ async function bootRuntime() {
   // Keep the package's generated asset manifest: Vite hashes the kernel,
   // shim and seed filenames, so overriding baseUrl would point at nonexistent
   // un-hashed /gex/*.wasm paths.
+  // Keep GEX's generated runtime asset manifest; a custom baseUrl bypasses hashed kernel URLs.
   sys = new System({ arch: 'aarch64', xcache: true });
   systemCreated = true;
   fs = new MemoryFilesystem(sys, { max: MAX_UPLOAD + 64 * 1024 * 1024 });
