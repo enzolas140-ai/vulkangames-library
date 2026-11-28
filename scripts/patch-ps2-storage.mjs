@@ -11,9 +11,15 @@ function replaceExactly(oldText, newText, label) {
   source = source.slice(0, first) + newText + source.slice(first + oldText.length);
 }
 
+function replaceFirst(oldText, newText, label) {
+  const first = source.indexOf(oldText);
+  if (first < 0) throw new Error('Patch point not found: ' + label);
+  source = source.slice(0, first) + newText + source.slice(first + oldText.length);
+}
+
 replaceExactly(
   "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';",
-  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\n\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\n\tconst DEFAULT_BIOS_URL = `${STORAGE_ORIGIN}/bios/scph77001-us.bin`;",
+  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\\n\\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\\n\\tconst DEFAULT_BIOS_URL = \`${STORAGE_ORIGIN}/bios/scph77001-us.bin\`; ",
   'storage constants'
 );
 
@@ -23,25 +29,15 @@ replaceExactly(
   'BIOS loader signature'
 );
 
-replaceExactly(
-  `if (url.origin !== location.origin) {
-\t\t\tshowError(COPY.otherOrigin);
-\t\t\tpageLog(`Refusing to fetch a BIOS from another origin: ${url.href}`, 'warn');
-\t\t\trender();
-\t\t\treturn;
-\t\t}`,
-  `if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/bios/'))) {
-\t\t\tshowError(COPY.otherOrigin);
-\t\t\tpageLog(`Refusing to fetch a BIOS from another origin: ${url.href}`, 'warn');
-\t\t\trender();
-\t\t\treturn;
-\t\t}`,
+replaceFirst(
+  'if (url.origin !== location.origin) {',
+  "if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/bios/'))) {",
   'allow storage BIOS URL'
 );
 
 replaceExactly(
-  'page.autoBoot = true;\n\t\trender();\n\t\tpageLog(`Fetching BIOS from ${url.pathname}`);',
-  'page.autoBoot = !!autoBoot;\n\t\trender();\n\t\tpageLog(`Fetching BIOS from ${url.pathname}`);',
+  'page.autoBoot = true;\\n\\t\\trender();\\n\\t\\tpageLog(`Fetching BIOS from ${url.pathname}`);',
+  'page.autoBoot = !!autoBoot;\\n\\t\\trender();\\n\\t\\tpageLog(`Fetching BIOS from ${url.pathname}`);',
   'BIOS auto boot control'
 );
 
@@ -51,19 +47,9 @@ replaceExactly(
   'BIOS fetch credentials'
 );
 
-replaceExactly(
-  `if (url.origin !== location.origin) {
-\t\t\tdisc.urlPending = false;
-\t\t\tpage.autoBoot = false;
-\t\t\tdiscError(DISC_COPY.otherOrigin);
-\t\t\treturn;
-\t\t}`,
-  `if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/file/'))) {
-\t\t\tdisc.urlPending = false;
-\t\t\tpage.autoBoot = false;
-\t\t\tdiscError(DISC_COPY.otherOrigin);
-\t\t\treturn;
-\t\t}`,
+replaceFirst(
+  'if (url.origin !== location.origin) {',
+  "if (url.origin !== location.origin && !(url.origin === STORAGE_ORIGIN && url.pathname.startsWith('/file/'))) {",
   'allow storage disc URL'
 );
 
@@ -75,7 +61,7 @@ replaceExactly(
 
 replaceExactly(
   'loadBiosFromUrl(biosParam);',
-  'loadBiosFromUrl(biosParam, params.has(\'bios\') || !!discParam);',
+  "loadBiosFromUrl(biosParam, params.has('bios') || !!discParam);",
   'default BIOS should not boot by itself'
 );
 
