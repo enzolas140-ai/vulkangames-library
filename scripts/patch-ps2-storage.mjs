@@ -17,9 +17,17 @@ function replaceFirst(oldText, newText, label) {
   source = source.slice(0, first) + newText + source.slice(first + oldText.length);
 }
 
+function replaceAfter(marker, oldText, newText, label) {
+  const start = source.indexOf(marker);
+  if (start < 0) throw new Error('Patch section not found: ' + label);
+  const index = source.indexOf(oldText, start);
+  if (index < 0) throw new Error('Patch point not found: ' + label);
+  source = source.slice(0, index) + newText + source.slice(index + oldText.length);
+}
+
 replaceExactly(
   "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';",
-  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\\n\\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\\n\\tconst DEFAULT_BIOS_URL = \`${STORAGE_ORIGIN}/bios/scph77001-us.bin\`; ",
+  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\\n\\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\\n\\tconst DEFAULT_BIOS_URL = STORAGE_ORIGIN + '/bios/scph77001-us.bin';",
   'storage constants'
 );
 
@@ -35,9 +43,10 @@ replaceFirst(
   'allow storage BIOS URL'
 );
 
-replaceExactly(
-  'page.autoBoot = true;\\n\\t\\trender();\\n\\t\\tpageLog(`Fetching BIOS from ${url.pathname}`);',
-  'page.autoBoot = !!autoBoot;\\n\\t\\trender();\\n\\t\\tpageLog(`Fetching BIOS from ${url.pathname}`);',
+replaceAfter(
+  'async function loadBiosFromUrl(param, autoBoot = true)',
+  'page.autoBoot = true;',
+  'page.autoBoot = !!autoBoot;',
   'BIOS auto boot control'
 );
 
