@@ -32,12 +32,9 @@ test('game IDs are numeric and stable', () => {
   assert.notEqual(fn('gba', 'Homebrew test'), fn('psx', 'Homebrew test'));
 });
 
-test('local archives and multi-file CUE/CCD/M3U import are supported', () => {
-  assert.match(html, /id="romFile"[^>]*multiple/);
-  assert.match(inline, /type==='cue'/);
-  assert.match(inline, /\['cue','ccd','m3u'\]\.includes\(ext\(name\)\)/);
-  assert.match(inline, /generateAsync\(\{type:'blob'\}\)/);
-  assert.match(inline, /Arquivo referenciado pelo/);
+test('homepage exposes the game catalog without a local ROM upload control', () => {
+  assert.doesNotMatch(html, /id="romFile"/);
+  assert.doesNotMatch(html, /CARREGAR PORTS|Abrir ROM \/ ZIP|Cadastrar jogos autorizados/);
 });
 
 test('PlayStation CHD selects the CHD-capable core and checks WebGL 2', () => {

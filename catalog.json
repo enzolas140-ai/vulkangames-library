@@ -59,7 +59,8 @@
       "system": "html",
       "type": "html",
       "url": "./html-games/2048.html",
-      "description": "Combine os blocos numéricos e tente alcançar 2048."
+      "description": "Combine os blocos numéricos e tente alcançar 2048.",
+      "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co8fuw.jpg"
     },
     {
       "title": "Age of War",
@@ -170,49 +171,56 @@
       "system": "html",
       "type": "html",
       "url": "./html-games/ragdollarchers.htm",
-      "description": "Jogo de arqueiros com física ragdoll e partidas de habilidade."
+      "description": "Jogo de arqueiros com física ragdoll e partidas de habilidade.",
+      "cover": "https://pizzaedition.io/assets/game-covers/ragdoll-archers.jpg"
     },
     {
       "title": "Sand",
       "system": "html",
       "type": "html",
       "url": "./html-games/sandgame.html",
-      "description": "Simulador de areia e materiais com física de partículas."
+      "description": "Simulador de areia e materiais com física de partículas.",
+      "cover": "https://raw.githubusercontent.com/MaxBittker/sandspiel/master/assets/apple-touch-icon.png"
     },
     {
       "title": "Super Mario 64",
       "system": "html",
       "type": "html",
       "url": "./html-games/sm64.html",
-      "description": "Aventura de plataforma em 3D no Reino dos Cogumelos."
+      "description": "Aventura de plataforma em 3D no Reino dos Cogumelos.",
+      "cover": "https://cdn.mobygames.com/covers/4040864-super-mario-64-nintendo-64-front-cover.jpg"
     },
     {
       "title": "Subway Surfers: San Francisco",
       "system": "html",
       "type": "html",
       "url": "./html-games/subwaysurferssanfrancisco.html",
-      "description": "Corra pelos trilhos, desvie de obstáculos e explore San Francisco."
+      "description": "Corra pelos trilhos, desvie de obstáculos e explore San Francisco.",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0e/f4/67/0ef4676a-cb15-b8ec-d758-f2ccd62fe751/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
     },
     {
       "title": "Temple Run 2",
       "system": "html",
       "type": "html",
       "url": "./html-games/templerun2.htm",
-      "description": "Corrida sem fim: salte, deslize e desvie dos obstáculos."
+      "description": "Corrida sem fim: salte, deslize e desvie dos obstáculos.",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/fc/df/09/fcdf095b-1454-83fd-dfb2-8f0f8436b278/Placeholder.mill/512x512bb.webp"
     },
     {
       "title": "UNDERTALE",
       "system": "html",
       "type": "html",
       "url": "./html-games/UNDERTALE.html",
-      "description": "RPG de aventura com personagens, escolhas e exploração."
+      "description": "RPG de aventura com personagens, escolhas e exploração.",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/391540/library_600x900.jpg"
     },
     {
       "title": "ULTRAKILL WEB PORT 1.7a",
       "system": "html",
       "type": "html",
       "url": "./serverbuild/index.html",
-      "description": "Port WebGL de ULTRAKILL, versão 1.7a."
+      "description": "Port WebGL de ULTRAKILL, versão 1.7a.",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/1229490/library_600x900.jpg"
     }
   ]
 }

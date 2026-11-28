@@ -12,7 +12,9 @@ test('library exposes a platform sidebar with separate console and HTML filters'
   assert.match(page, /class="platform-sidebar"/);
   assert.match(page, /data-system="ps2"/);
   assert.match(page, /openEmbeddedFrame\('\.\/emulators\/ps2\/\?embedPs2=1/);
-  assert.match(page, /href="\.\/arm64\.html">CARREGAR PORTS<\/a>/);
+  assert.doesNotMatch(page, /arm64\.html|nextos-universal\.html|CARREGAR PORTS|NEXTOS APK PORTER/);
+  assert.equal(fs.existsSync('arm64.html'), false);
+  assert.equal(fs.existsSync('nextos-universal.html'), false);
   assert.doesNotMatch(page, /id="system"/);
   assert.match(page, /function setCategory\(system\)/);
 });
