@@ -9,7 +9,7 @@ const read = () => fs.readFileSync(path.join(__dirname, '../vulkanfps/rebuild/wo
 
 test('rebuild API exposes account, catalog, wallet, inventory, loadout and room endpoints', () => {
   const source = read();
-  for (const route of ['/api/register', '/api/login', '/api/me', '/api/logout', '/api/catalog', '/api/inventory', '/api/purchase', '/api/loadout', '/api/leaderboard', '/api/rooms']) {
+  for (const route of ['/api/register', '/api/login', '/api/me', '/api/logout', '/api/catalog', '/api/inventory', '/api/purchase', '/api/loadout', '/api/leaderboard', '/api/rooms', '/api/ws-ticket']) {
     assert.ok(source.includes(route), 'missing ' + route);
   }
 });
@@ -48,6 +48,9 @@ test('match rooms use WebSocket hibernation and persist per-socket player state'
   const source = read();
   assert.match(source, /extends DurableObject/);
   assert.match(source, /acceptWebSocket/);
+  assert.match(source, /issueWebSocketTicket/);
+  assert.match(source, /consumeWebSocketTicket/);
+  assert.match(source, /WS_TICKET_INVALID_OR_EXPIRED/);
   assert.match(source, /serializeAttachment/);
   assert.match(source, /deserializeAttachment/);
   assert.match(source, /webSocketMessage/);

@@ -324,6 +324,35 @@ function roomCode() {
   const random = crypto.getRandomValues(new Uint8Array(6));
   return Array.from(random, n => alphabet[n % alphabet.length]).join("");
 }
+async function issueWebSocketTicket(request, env, player) {
+  const raw = crypto.getRandomValues(new Uint8Array(24));
+  const ticket = b64url(raw);
+  const ticketHash = await digest(ticket);
+  const now = Math.floor(Date.now() / 1000);
+  await env.GAME_DB.prepare(
+    "INSERT INTO websocket_tickets (ticket_hash,player_id,expires_at,created_at) VALUES (?,?,?,?)"
+  ).bind(ticketHash, player.player_id, now + 45, now).run();
+  await env.GAME_DB.prepare("DELETE FROM websocket_tickets WHERE expires_at < ? OR consumed_at IS NOT NULL")
+    .bind(now - 60).run();
+  return respond(request, env, { ticket, expiresIn: 45 });
+}
+
+async function consumeWebSocketTicket(request, env, ticket) {
+  if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{28,48}$/.test(ticket)) return null;
+  const ticketHash = await digest(ticket);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.GAME_DB.prepare(
+    "SELECT p.player_id,p.username,p.rating,p.is_banned FROM websocket_tickets t " +
+    "JOIN players p ON p.player_id=t.player_id WHERE t.ticket_hash=? AND t.expires_at>? AND t.consumed_at IS NULL"
+  ).bind(ticketHash, now).first();
+  if (!row || row.is_banned) return null;
+  const used = await env.GAME_DB.prepare(
+    "UPDATE websocket_tickets SET consumed_at=? WHERE ticket_hash=? AND expires_at>? AND consumed_at IS NULL"
+  ).bind(now, ticketHash, now).run();
+  if (Number(used.meta?.changes || 0) !== 1) return null;
+  return row;
+}
+
 async function createRoom(request, env) {
   const data = await bodyJson(request);
   const map = MAPS.has(data.map) ? data.map : "caldera";
@@ -642,6 +671,12 @@ export default {
       if (path === "/api/logout" && request.method === "POST") return logout(request, env);
       if (path === "/api/catalog" && request.method === "GET") return catalog(request, env);
       if (path === "/api/leaderboard" && request.method === "GET") return leaderboard(request, env);
+      const wsMatch = path.match(/^\\/ws\\/room\\/([A-Z2-9]{6})$/);
+      if (wsMatch && request.method === "GET" && request.headers.get("Upgrade") === "websocket") {
+        const player = await consumeWebSocketTicket(request, env, new URL(request.url).searchParams.get("ticket"));
+        if (!player) return respond(request, env, { error: "WS_TICKET_INVALID_OR_EXPIRED" }, 401);
+        return joinRoom(request, env, player, wsMatch[1]);
+      }
       const player = await authenticate(request, env);
       if (!player) return respond(request, env, { error: "AUTH_REQUIRED" }, 401);
       if (path === "/api/me" && request.method === "GET") return respond(request, env, { player: safePlayer(player) });
