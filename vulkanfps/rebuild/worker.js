@@ -530,12 +530,6 @@ export class MatchRoom extends DurableObject {
     victim.shield -= absorbed;
     victim.hp = Math.max(0, victim.hp - (damage - absorbed));
     events.push({ type: "damage", attacker: attacker.playerId, victim: victim.playerId, amount: damage, hp: victim.hp, shield: victim.shield, weapon: weaponId });
-    for (const socket of this.ctx.getWebSockets()) {
-      try {
-        const attached = socket.deserializeAttachment();
-        if (attached && attached.playerId === victim.playerId) socket.serializeAttachment(victim);
-      } catch {}
-    }
     if (victim.hp <= 0) {
       victim.alive = false;
       victim.deaths++;
@@ -543,10 +537,12 @@ export class MatchRoom extends DurableObject {
       attacker.kills++;
       attacker.score += 100;
       events.push({ type: "elimination", attacker: attacker.playerId, victim: victim.playerId, weapon: weaponId });
-      for (const socket of this.ctx.getWebSockets()) {
-        const state = socket.deserializeAttachment();
-        if (state?.playerId === victim.playerId) socket.serializeAttachment(state);
-      }
+    }
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        const attached = socket.deserializeAttachment();
+        if (attached && attached.playerId === victim.playerId) socket.serializeAttachment(victim);
+      } catch {}
     }
   }
   respawn(p) {
@@ -562,10 +558,20 @@ export class MatchRoom extends DurableObject {
   }
   async finishMatch(room) {
     if (!room || room.status !== "active" || room.settled) return;
+    const currentPlayers = this.snapshot();
+    if (currentPlayers.length < 2) {
+      room.status = "abandoned";
+      room.endedAt = Date.now();
+      room.settled = true;
+      await this.ctx.storage.put("room", room);
+      await this.ctx.storage.deleteAlarm();
+      this.broadcast({ type: "match-abandoned", reason: "not-enough-players" });
+      return;
+    }
     room.status = "finished";
     room.endedAt = Date.now();
     await this.ctx.storage.put("room", room);
-    const players = this.snapshot().sort((a, b) => b.kills - a.kills || b.score - a.score);
+    const players = currentPlayers.sort((a, b) => b.kills - a.kills || b.score - a.score);
     const winner = players[0]?.id || null;
     await this.env.GAME_DB.prepare(
       "INSERT OR IGNORE INTO matches (match_id,mode,map_id,season_id,status,started_at,ended_at,winning_team,result_hash) " +
