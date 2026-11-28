@@ -2,6 +2,7 @@ import "./movement.js";
 import "./input.js";
 import { createWorld } from "./world.js";
 import { createLavaScythes } from "./scythes.js";
+import { audio } from "./audio.js";
 
 const API = "https://vulkanfps-rebuild-api.enzolas140.workers.dev";
 const Movement = globalThis.VulkanMovement;
@@ -296,6 +297,7 @@ function setMap(map) {
 }
 
 async function createRoom() {
+  audio.startMusic();
   try {
     const result = await request("/api/rooms", "POST", { map: state.map, mode: "casual" });
     state.roomCode = result.roomCode;
@@ -308,6 +310,7 @@ async function createRoom() {
 }
 
 async function joinRoom(code) {
+  audio.startMusic();
   const normalized = String(code || "").trim().toUpperCase();
   if (!/^[A-Z2-9]{6}$/.test(normalized)) {
     toast("O código precisa ter seis caracteres.");
@@ -317,6 +320,7 @@ async function joinRoom(code) {
 }
 
 async function connectRoom(code) {
+  audio.startMusic();
   if (!state.token) {
     toast("Entre na sua conta antes de jogar.");
     return;
@@ -395,6 +399,8 @@ function startGame() {
   let last = performance.now();
   let accumulator = 0;
   let netAccumulator = 0;
+  let scytheSoundCooldown = 0;
+  let localCombo = 0;
   const fixedStep = 1 / 120;
 
   function frame(now) {
@@ -408,8 +414,13 @@ function startGame() {
         state.movement.yaw -= controls.lookX * 0.00175;
         state.movement.pitch = Math.max(-1.35, Math.min(1.35, state.movement.pitch - controls.lookY * 0.00175));
         const result = Movement.stepMovement(state.movement, controls, fixedStep, state.game);
+        scytheSoundCooldown = Math.max(0, scytheSoundCooldown - fixedStep);
+        if (controls.fireHeld && scytheSoundCooldown <= 0) {
+          audio.playScythe((localCombo++ % 3) + 1);
+          scytheSoundCooldown = 0.42;
+        }
         for (const event of result.events) {
-          if (event === "dash") hudToast("DASH");
+          if (event === "dash") { hudToast("DASH"); audio.playDash(); }
           if (event === "slide-start") hudToast("SLIDE");
         }
         state.scythes.update(fixedStep, {
@@ -484,6 +495,12 @@ function handleServerMessage(message) {
         if (event.victim === state.selfId) hudToast("VOCÊ FOI ELIMINADO", 2500);
       }
       if (event.type === "damage" && event.victim === state.selfId) {
+        audio.playDamage();
+        $("game-screen").classList.add("damaged");
+      } else if (event.type === "damage" && event.attacker === state.selfId) {
+        audio.playHit();
+      }
+      if (event.type === "damage" && event.victim === state.selfId) {
         $("game-screen").classList.add("damaged");
         setTimeout(() => $("game-screen").classList.remove("damaged"), 120);
       }
@@ -529,6 +546,7 @@ function exitGame() {
   state.movement = null;
   state.players = [];
   state.selfId = null;
+  audio.stopMusic();
   if (state.socket) {
     const socket = state.socket;
     state.socket = null;
