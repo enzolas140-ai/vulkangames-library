@@ -6,6 +6,20 @@ const MAPS = {
   foundry: { name: 'FORNALHA 09', subtitle: 'Passarelas sobre o núcleo incandescente', color: 0x24191a },
   canyon: { name: 'CÂNION OBSIDIANA', subtitle: 'Torres negras e pontes suspensas', color: 0x151a22 }
 };
+const SPAWNS = {
+  crater: [
+    {x:0,z:0},{x:0,z:16},{x:16,z:-12},{x:-15,z:-12},{x:15,z:27},
+    {x:-14,z:18},{x:0,z:-38},{x:35,z:0},{x:-36,z:-20}
+  ],
+  foundry: [
+    {x:-14,z:0},{x:14,z:0},{x:-25,z:0},{x:25,z:0},{x:-14,z:28},
+    {x:14,z:-28},{x:14,z:28},{x:-14,z:-28},{x:26,z:33}
+  ],
+  canyon: [
+    {x:0,z:0},{x:0,z:15},{x:0,z:-15},{x:36,z:15},{x:36,z:-20},
+    {x:-36,z:15},{x:-36,z:-20},{x:15,z:-38},{x:35,z:35}
+  ]
+};
 const WEAPONS = [
   { name: 'MAGMA-9', kind: 'rifle', damage: 24, cooldown: 190, range: 52, pellets: 1, spread: 0.006, ammo: 24, reserve: 144 },
   { name: 'OBSIDIAN AR', kind: 'auto', damage: 13, cooldown: 88, range: 62, pellets: 1, spread: 0.016, ammo: 36, reserve: 216 },
@@ -23,7 +37,7 @@ const state = {
   touchMove: { x: 0, y: 0 }, touchLook: null, joystickPointer: null,
   selfName: 'VULKAN PILOT', renderer: null, scene: null, camera: null, weaponRig: null,
   raycaster: new THREE.Raycaster(), botMeshes: [], remoteMeshes: new Map(), localPlayer: null,
-  mapGroup: null, arenaRadius: 46, mouseLocked: false, snd: null, lastHud: 0
+  mapGroup: null, arenaRadius: 46, lavaZones: [], mouseLocked: false, snd: null, lastHud: 0
 };
 
 const mat = (color, roughness = 0.86, metalness = 0.12, emissive = 0x000000, intensity = 0) =>
@@ -102,6 +116,7 @@ function cone(group, x, y, z, radius, height, material, sides = 8) {
   return mesh;
 }
 function lavaPool(group, x, z, w, d) {
+  state.lavaZones.push({ x, z, w, d });
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(w, d), materials.lava);
   pool.rotation.x = -Math.PI / 2;
   pool.position.set(x, 0.025, z);
@@ -128,6 +143,7 @@ function buildVolcano(group, x, z, scale = 1) {
 }
 function buildArena(mapId) {
   state.obstacles = [];
+  state.lavaZones = [];
   state.effects = [];
   if (state.mapGroup) state.scene.remove(state.mapGroup);
   const group = new THREE.Group();
@@ -236,9 +252,16 @@ function buildWeapon() {
   state.scene.add(state.camera);
 }
 function spawnPoint(n = 0) {
-  const angle = n * 2.399;
-  const radius = 17 + (n % 3) * 5;
-  return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius };
+  const candidates = SPAWNS[state.map] || SPAWNS.crater;
+  for (let offset = 0; offset < candidates.length; offset++) {
+    const point = candidates[(n + offset) % candidates.length];
+    const inLava = state.lavaZones.some(zone =>
+      Math.abs(point.x - zone.x) < zone.w / 2 + 1.3 &&
+      Math.abs(point.z - zone.z) < zone.d / 2 + 1.3
+    );
+    if (!inLava && !collisionAt(point.x, point.z, 0.8)) return { x: point.x, z: point.z };
+  }
+  return { x: 0, z: 0 };
 }
 function createCharacter(color, online = false) {
   const root = new THREE.Group();
