@@ -17,7 +17,7 @@ test('rebuild API exposes account, catalog, wallet, inventory, loadout and room 
 test('passwords are salted and stretched; opaque session tokens are hashed at rest', () => {
   const source = read();
   assert.match(source, /PBKDF2/);
-  assert.match(source, /PASSWORD_ITERATIONS = 210000/);
+  assert.match(source, /PASSWORD_ITERATIONS = 100000/);
   assert.match(source, /const tokenHash = await digest\(token\)/);
   assert.match(source, /INSERT INTO sessions \(token_hash/);
   assert.doesNotMatch(source, /localStorage/);

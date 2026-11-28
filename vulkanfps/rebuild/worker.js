@@ -7,7 +7,7 @@ if (!Movement) throw new Error("VulkanMovement failed to load");
 const SESSION_TTL = 30 * 24 * 60 * 60;
 const AUTH_WINDOW = 15 * 60;
 const AUTH_LIMIT = 10;
-const PASSWORD_ITERATIONS = 210000;
+const PASSWORD_ITERATIONS = 100000;
 const MAX_BODY = 16384;
 const MAX_PLAYERS = 8;
 const MATCH_MS = 10 * 60 * 1000;
