@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vulkanfps-rebuild-api",
+  "vars": { "APP_ORIGIN": "https://enzolas140-ai.github.io" },
   "main": "worker.js",
   "compatibility_date": "2026-11-28",
   "observability": {

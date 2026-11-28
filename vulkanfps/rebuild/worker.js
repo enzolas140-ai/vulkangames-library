@@ -327,7 +327,8 @@ function roomCode() {
 async function createRoom(request, env) {
   const data = await bodyJson(request);
   const map = MAPS.has(data.map) ? data.map : "caldera";
-  const mode = data.mode === "ranked" ? "ranked" : "casual";
+  if (data.mode === "ranked") return respond(request, env, { error: "RANKED_MATCHMAKING_NOT_READY" }, 503);
+  const mode = "casual";
   return respond(request, env, { roomCode: roomCode(), map, mode, maxPlayers: MAX_PLAYERS });
 }
 async function joinRoom(request, env, player, code) {
@@ -378,7 +379,7 @@ export class MatchRoom extends DurableObject {
       team, move: Movement.createMovementState({ x: spawn.x, z: spawn.z, yaw: spawn.yaw }),
       hp: 100, shield: 50, kills: 0, deaths: 0, assists: 0, score: 0, weapon: 0,
       ammo: WEAPONS.map(w => w.ammo), reserve: WEAPONS.map(w => w.reserve),
-      lastInputAt: Date.now(), rateWindowAt: Date.now(), inputCount: 0,
+      lastInputAt: Date.now(), rateWindowAt: Date.now(), inputCount: 0, lastSeq: -1,
       lastJumpHeld: false, lastCrouchHeld: false, lastDashHeld: false, lastFireHeld: false,
       lastShotAt: 0, lastScytheAt: 0, scytheCombo: 0, reloadUntil: 0, respawnAt: 0, alive: true,
     };
@@ -413,17 +414,30 @@ export class MatchRoom extends DurableObject {
     if (typeof message !== "string" || message.length > 4096) return;
     let input;
     try { input = JSON.parse(message); } catch { return; }
-    if (!isRecord(input) || input.type !== "input") return;
+    if (!isRecord(input) || input.type !== "input" || !Number.isInteger(input.seq)) return;
     const p = ws.deserializeAttachment();
-    if (!p) return;
+    if (!p || input.seq <= p.lastSeq) return;
+    p.lastSeq = input.seq;
     const now = Date.now();
     if (now - p.rateWindowAt >= 1000) { p.rateWindowAt = now; p.inputCount = 0; }
     if (++p.inputCount > 75) { ws.serializeAttachment(p); return; }
     if (!p.alive && now >= p.respawnAt) this.respawn(p);
     if (!p.alive) { ws.serializeAttachment(p); return; }
     p.weapon = Number.isInteger(input.weapon) ? clamp(input.weapon, 0, WEAPONS.length - 1) : p.weapon;
-    if (Number.isFinite(Number(input.yaw))) p.move.yaw = Number(input.yaw);
-    if (Number.isFinite(Number(input.pitch))) p.move.pitch = clamp(Number(input.pitch), -1.35, 1.35);
+    const requestedYaw = Number(input.yaw);
+    const requestedPitch = Number(input.pitch);
+    const maxTurn = 12.5 * Math.max(0.001, (now - p.lastInputAt) / 1000);
+    if (Number.isFinite(requestedYaw)) {
+      const deltaYaw = Math.atan2(Math.sin(requestedYaw - p.move.yaw), Math.cos(requestedYaw - p.move.yaw));
+      p.move.yaw += clamp(deltaYaw, -maxTurn, maxTurn);
+    }
+    if (Number.isFinite(requestedPitch)) {
+      const maxPitch = 10.0 * Math.max(0.001, (now - p.lastInputAt) / 1000);
+      p.move.pitch = clamp(
+        p.move.pitch + clamp(requestedPitch - (p.move.pitch || 0), -maxPitch, maxPitch),
+        -1.35, 1.35
+      );
+    }
     const dt = clamp((now - p.lastInputAt) / 1000, 1 / 120, 0.05);
     p.lastInputAt = now;
     const jump = input.jumpHeld === true;
@@ -516,6 +530,12 @@ export class MatchRoom extends DurableObject {
     victim.shield -= absorbed;
     victim.hp = Math.max(0, victim.hp - (damage - absorbed));
     events.push({ type: "damage", attacker: attacker.playerId, victim: victim.playerId, amount: damage, hp: victim.hp, shield: victim.shield, weapon: weaponId });
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        const attached = socket.deserializeAttachment();
+        if (attached && attached.playerId === victim.playerId) socket.serializeAttachment(victim);
+      } catch {}
+    }
     if (victim.hp <= 0) {
       victim.alive = false;
       victim.deaths++;

@@ -37,6 +37,9 @@ test('room server calculates movement, firing, damage and eliminations itself', 
     // Methods are intentionally small and can be renamed while keeping the assertions meaningful.
     assert.ok(source.includes(name) || (name === 'resolveWeaponFire' && source.includes('resolveWeaponFire') === false && source.includes('fire(p, now, events)')));
   }
+  assert.match(source, /socket\.serializeAttachment\(victim\)/);
+  assert.match(source, /input\.seq <= p\.lastSeq/);
+  assert.match(source, /deltaYaw = Math\.atan2/);
   assert.doesNotMatch(source, /input\.kills|input\.credits|input\.damage/);
 });
 
@@ -48,4 +51,5 @@ test('match rooms use WebSocket hibernation and persist per-socket player state'
   assert.match(source, /deserializeAttachment/);
   assert.match(source, /webSocketMessage/);
   assert.match(source, /getByName\(code\)/);
+  assert.match(source, /RANKED_MATCHMAKING_NOT_READY/);
 });
