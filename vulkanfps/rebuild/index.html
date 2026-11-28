@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="description" content="VulkanFPS: The Caldera Wars — FPS multiplayer original no universo Vulkan.">
+  <title>VulkanFPS — The Caldera Wars</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main id="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="VulkanFPS início">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span class="brand-word">VULKAN<span>FPS</span><small>THE CALDERA WARS</small></span>
+      </a>
+      <div id="profile-strip" class="profile-strip hidden">
+        <div class="profile-avatar">V</div>
+        <div class="profile-meta"><strong id="profile-name">PILOTO</strong><small>NV. <b id="profile-level">01</b> · <span id="profile-rank">EMBER</span></small></div>
+        <div class="currency"><span class="coin-icon">✦</span><b id="profile-credits">0</b><small>CINDER</small></div>
+        <button id="logout-btn" class="icon-button" title="Sair da conta">↗</button>
+      </div>
+      <div id="server-status" class="server-status"><span></span> SERVIDOR ONLINE</div>
+    </header>
+
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> VULKARA · ANO 2189</div>
+        <h1>A FORJA<br><em>VAI QUEBRAR.</em></h1>
+        <p>Três facções. Um planeta em erupção. Lute por Cinder Cores, conquiste seu lugar na arena e deixe sua marca na Caldeira.</p>
+        <div class="auth-facts">
+          <div><b>05</b><small>ARMAS DE COMBATE</small></div>
+          <div><b>08</b><small>PILOTOS POR SALA</small></div>
+          <div><b>06</b><small>DIVISÕES RANQUEADAS</small></div>
+        </div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-card-top"><span class="eyebrow">ACESSO DE OPERADOR</span><span class="auth-chip">D1 SECURE</span></div>
+        <h2 id="auth-title">ENTRE NA <em>GUERRA.</em></h2>
+        <p id="auth-subtitle">Use sua conta Vulkan para registrar seu progresso e seu arsenal.</p>
+        <label for="auth-username">CODINOME</label>
+        <input id="auth-username" autocomplete="username" maxlength="16" placeholder="3–16 caracteres">
+        <label for="auth-password">SENHA</label>
+        <input id="auth-password" type="password" autocomplete="current-password" maxlength="128" placeholder="Mínimo de 12 caracteres">
+        <button id="login-btn" class="primary-button full-button">ENTRAR NA ARENA <span>↗</span></button>
+        <button id="register-btn" class="secondary-button full-button">CRIAR CONTA · RECEBA 750 CINDER</button>
+        <p class="auth-message" id="auth-message">Contas novas recebem 750 Cinder Credits para montar o primeiro loadout.</p>
+        <div class="auth-seal"><span>●</span> SESSÃO PROTEGIDA · SENHA COM PBKDF2</div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <aside class="side-nav">
+        <div class="side-label">COMANDO</div>
+        <button class="nav-item active" data-panel="play"><span>◈</span><b>ARENA</b><small>01</small></button>
+        <button class="nav-item" data-panel="arsenal"><span>⌁</span><b>ARSENAL</b><small>02</small></button>
+        <button class="nav-item" data-panel="ranking"><span>↟</span><b>RANKING</b><small>03</small></button>
+        <button class="nav-item" data-panel="lore"><span>◉</span><b>ARQUIVOS</b><small>04</small></button>
+        <div class="side-bottom"><div class="side-season">TEMPORADA 00<br><b>O DESPERTAR</b></div><div class="connection-dot"><i></i> D1 / MATCH API</div></div>
+      </aside>
+
+      <div class="content-area">
+        <section id="panel-play" class="panel active">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ZONA DE COMBATE</div><h2>ESCOLHA SUA <em>CALDEIRA.</em></h2><p>Salas casuais privadas · Até oito pilotos · Sem matchmaking ranqueado nesta build</p></div>
+            <div class="heading-mark">V<span>01</span></div>
+          </div>
+          <div id="map-grid" class="map-grid">
+            <button class="map-card selected" data-map="caldera">
+              <span class="map-index">MAPA 01 / PVP</span><span class="map-art art-caldera"></span>
+              <strong>CRATERA RUBRA</strong><small>O anel de basalto sob a Forja Primordial</small><i>● DISPONÍVEL</i>
+            </button>
+            <button class="map-card" data-map="forge">
+              <span class="map-index">MAPA 02 / PVP</span><span class="map-art art-forge"></span>
+              <strong>FORNALHA 09</strong><small>Passarelas de mineração e um núcleo instável</small><i>● DISPONÍVEL</i>
+            </button>
+            <button class="map-card" data-map="obsidian">
+              <span class="map-index">MAPA 03 / PVP</span><span class="map-art art-obsidian"></span>
+              <strong>CÂNION OBSIDIANA</strong><small>Torres de vidro vulcânico sobre um abismo</small><i>● DISPONÍVEL</i>
+            </button>
+          </div>
+          <div class="match-panel">
+            <div class="match-copy"><span class="eyebrow">MODO DE JOGO</span><h3>CALDERA <em>CLASH</em></h3><p>Combate livre com respawn. Primeiro piloto a 25 eliminações encerra a partida; caso contrário, limite de dez minutos.</p><div class="match-tags"><span>FFA</span><span>8 PILOTOS</span><span>SERVER AUTHORITATIVE</span></div></div>
+            <div class="match-actions">
+              <button id="create-room-btn" class="primary-button">CRIAR SALA <span>↗</span></button>
+              <div class="join-row"><input id="room-code" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off"><button id="join-room-btn" class="secondary-button">ENTRAR</button></div>
+              <div id="room-result" class="room-result hidden">CÓDIGO <b id="room-code-result"></b><button id="copy-room-btn" class="text-button">COPIAR</button></div>
+            </div>
+          </div>
+          <div class="match-foot"><span><i></i> PARTIDAS CASUAIS</span><span>O RANKING SÓ SERÁ ATIVADO COM FILA COMPETITIVA VALIDADA.</span></div>
+        </section>
+
+        <section id="panel-arsenal" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ARMARIA DA FORJA</div><h2>FORJE SUA <em>IDENTIDADE.</em></h2><p>Skins de preço fixo. Cada compra vira parte permanente do seu inventário.</p></div>
+            <div class="heading-mark">02<span>✦</span></div>
+          </div>
+          <div class="arsenal-toolbar"><div class="filter-tabs"><button class="filter active" data-filter="all">TODOS</button><button class="filter" data-filter="scythe_skin">FOICES</button><button class="filter" data-filter="character_skin">OPERADORES</button><button class="filter" data-filter="weapon_skin">ARMAS</button><button class="filter" data-filter="banner">OUTROS</button></div><div class="wallet-large"><span>✦</span><b id="arsenal-credits">0</b><small>CINDER CREDITS</small></div></div>
+          <div id="store-grid" class="store-grid"><div class="loading-state">CARREGANDO CATÁLOGO DA FORJA…</div></div>
+          <div class="inventory-section"><div class="section-title"><span>INVENTÁRIO PESSOAL</span><small>ITENS DESBLOQUEADOS</small></div><div id="inventory-grid" class="inventory-grid"></div></div>
+        </section>
+
+        <section id="panel-ranking" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> REGISTRO DA CALDEIRA</div><h2>OS MELHORES DA <em>FORJA.</em></h2><p>Classificação persistente por rating. O modo ranqueado fica fechado até o pareamento competitivo estar pronto.</p></div>
+            <div class="heading-mark">03<span>↟</span></div>
+          </div>
+          <div class="rank-hero"><div class="rank-emblem">✦</div><div><span>SEU RATING ATUAL</span><strong id="rank-rating">1000</strong><small id="rank-tier">EMBER DIVISION</small></div><div class="rank-note">RANKED<br><b>EM PREPARAÇÃO</b></div></div>
+          <div class="leaderboard">
+            <div class="leaderboard-head"><span>#</span><span>OPERADOR</span><span>DIVISÃO</span><span>VITÓRIAS</span><span>RATING</span></div>
+            <div id="leaderboard-rows"><div class="loading-state">SINCRONIZANDO PLACAR…</div></div>
+          </div>
+        </section>
+
+        <section id="panel-lore" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ARQUIVO 00 · VULKARA</div><h2>O DESPERTAR DA <em>FORJA.</em></h2><p>Fragmentos da história do universo Vulkan.</p></div>
+            <div class="heading-mark">04<span>◉</span></div>
+          </div>
+          <article class="lore-card">
+            <div class="lore-art"></div><div class="lore-text"><span class="eyebrow">REGISTRO DE CAMPO · 2189</span><h3>UM PLANETA<br><em>PARTIDO AO MEIO.</em></h3><p>Vulkara nasceu em torno da Forja Primordial, um reator mineral enterrado no coração do planeta. Durante eras, o calor da Forja manteve as caldeiras estáveis. Então, uma expedição tentou extrair seu núcleo.</p><p>A Forja se partiu. Os Cinder Cores atravessaram a crosta como estrelas incandescentes. A gravidade falhou em três continentes, rios de magma passaram a correr contra a montanha e as antigas cidades foram engolidas por vidro vulcânico.</p><p>Agora, três facções disputam os fragmentos. Ninguém sabe se a Forja está morrendo — ou acordando.</p></div>
+          </article>
+          <div class="factions">
+            <div><span>01 / ASHEN GUARD</span><h3>OS GUARDIÕES.</h3><p>Antigos protetores da Forja. Disciplina, precisão e tecnologia defensiva.</p></div>
+            <div><span>02 / PYREBOUND</span><h3>OS FORJADOS.</h3><p>Catadores que aprenderam a prender lava viva ao metal. Acreditam que a Forja deve renascer.</p></div>
+            <div><span>03 / OBSIDIAN CHOIR</span><h3>OS EXILADOS.</h3><p>Sobreviventes que escutam vibrações no vidro vulcânico. Dizem que os Cores cantam.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <footer id="footer" class="footer"><span>VULKANFPS // THE CALDERA WARS</span><span>BUILD REBUILD-DEV · CONTEÚDO ORIGINAL</span><span>FEITO PARA PC + TOUCH</span></footer>
+  </main>
+
+  <section id="game-screen" class="game-screen hidden">
+    <canvas id="arena-canvas" tabindex="0" aria-label="Arena 3D VulkanFPS"></canvas>
+    <div class="game-vignette"></div>
+    <div class="game-hud">
+      <div class="hud-topline">
+        <div class="hud-brand">VULKAN<span>FPS</span><small>CALDERA CLASH</small></div>
+        <div class="hud-center"><strong id="hud-map">CRATERA RUBRA</strong><small id="hud-connection">CONECTANDO À SALA</small></div>
+        <div class="hud-score"><div><small>ELIMS</small><b id="hud-kills">0</b></div><div><small>DEATHS</small><b id="hud-deaths">0</b></div><div><small>ROOM</small><b id="hud-room">------</b></div></div>
+      </div>
+      <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hud-bottom">
+        <div class="vital-panel"><div><span>VITALIDADE</span><b id="hud-hp">100</b></div><div class="meter"><i id="hp-meter"></i></div><div><span>ESCUDO</span><b id="hud-shield">50</b></div><div class="meter shield"><i id="shield-meter"></i></div></div>
+        <div class="energy-panel"><span>DASH / IMPULSO</span><div class="meter energy"><i id="energy-meter"></i></div><small id="energy-label">100%</small></div>
+        <div class="weapon-panel"><small>ARMA EQUIPADA</small><strong>LAVA SCYTHES</strong><span>PYREBOUND · RELÍQUIA</span></div>
+      </div>
+      <div id="hud-toast" class="hud-toast hidden"></div>
+      <button id="exit-match-btn" class="exit-match">SAIR DA PARTIDA <span>ESC</span></button>
+      <div id="mobile-controls" class="mobile-controls">
+        <div id="joystick" class="joystick"><div id="joystick-knob"></div><small>MOVER</small></div>
+        <div id="look-zone" class="look-zone"></div>
+        <div id="touch-actions" class="touch-actions">
+          <button id="touch-fire" class="touch-action fire" aria-label="Atacar">GOLPE</button>
+          <button id="touch-jump" class="touch-action jump" aria-label="Pular">PULAR</button>
+          <button id="touch-slide" class="touch-action slide" aria-label="Deslizar">SLIDE</button>
+          <button id="touch-dash" class="touch-action dash" aria-label="Dash">DASH</button>
+          <button id="touch-aim" class="touch-action aim" aria-label="Mirar">MIRA</button>
+          <button id="touch-reload" class="touch-action reload" aria-label="Recarregar">R</button>
+        </div>
+      </div>
+    </div>
+    <div id="pause-overlay" class="pause-overlay hidden"><div class="pause-card"><span class="eyebrow">CALDERA CLASH</span><h2>PAUSADO</h2><p>O combate continua enquanto você estiver conectado.</p><button id="resume-btn" class="primary-button full-button">RETORNAR À ARENA</button><button id="pause-exit-btn" class="secondary-button full-button">SAIR DA PARTIDA</button></div></div>
+  </section>
+
+  <div id="toast" class="global-toast hidden"></div>
+  <script type="module" src="./client.js"></script>
+</body>
+</html>
