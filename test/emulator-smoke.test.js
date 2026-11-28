@@ -56,6 +56,7 @@ test('player has fullscreen and universal touch controls for embedded and emulat
   assert.match(inline, /window\.EJS_browserMode=.*?'mobile':'desktop'/);
   assert.match(inline, /ownMobileControls/);
   assert.match(inline, /setTouchControls\(coarse&&kind!=='emulator'&&!ownMobileControls\)/);
+  assert.ok(inline.includes("if(/vulkanfps/i.test(title||''))setTouchControls(false)"));
 });
 
 test('PlayStation CHD selects the CHD-capable core and checks WebGL 2', () => {
