@@ -29,6 +29,20 @@ test('keyboard WASD and actions produce correct unified input', () => {
   assert.equal(next.dashPressed, false);
 });
 
+test('desktop mouse buttons map primary fire and alternate aim without stuck state', () => {
+  const state = createInputState();
+  setMouseButton(state, 0, true);
+  setMouseButton(state, 2, true);
+  let sample = sampleInput(state);
+  assert.equal(sample.fireHeld, true);
+  assert.equal(sample.aimHeld, true);
+  setMouseButton(state, 0, false);
+  setMouseButton(state, 2, false);
+  sample = sampleInput(state);
+  assert.equal(sample.fireHeld, false);
+  assert.equal(sample.aimHeld, false);
+});
+
 test('independent pointer ids allow joystick, look and fire at the same time', () => {
   const state = createInputState();
   state.active = true;

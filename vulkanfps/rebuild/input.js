@@ -224,6 +224,13 @@ function bindInputControls(state, elements, documentRef = globalThis.document, n
   listen(documentRef, 'mousemove', event => {
     addMouseLook(state, event.movementX, event.movementY, documentRef.pointerLockElement === canvas);
   });
+  listen(documentRef, 'mousedown', event => {
+    if (!state.active) return;
+    setMouseButton(state, event.button, true);
+  });
+  listen(documentRef, 'mouseup', event => {
+    setMouseButton(state, event.button, false);
+  });
   listen(documentRef, 'pointerlockchange', () => {
     state.pointerLocked = documentRef.pointerLockElement === canvas;
   });
