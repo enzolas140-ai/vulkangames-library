@@ -202,8 +202,15 @@ jobs:
           sudo ln -sfn "../${LOADER_REL}" "$ROOTFS_DIR/lib/ld-linux-aarch64.so.1"
           test -e "$ROOTFS_DIR/lib/ld-linux-aarch64.so.1"
           test -e "$ROOTFS_DIR/usr/lib/aarch64-linux-gnu/libSDL2-2.0.so.0"
-          sudo tar -C "$ROOTFS_DIR" -cf "$GITHUB_WORKSPACE/arm64/rootfs/glibc-runtime.tar" .
-          ls -lh "$GITHUB_WORKSPACE/arm64/rootfs/glibc-runtime.tar"
+          sudo tar --zstd -C "$ROOTFS_DIR" -cf "$GITHUB_WORKSPACE/arm64/rootfs/glibc-runtime.tar.zst" .
+          ARCHIVE="$GITHUB_WORKSPACE/arm64/rootfs/glibc-runtime.tar.zst"
+          ARCHIVE_SIZE="$(stat -c %s "$ARCHIVE")"
+          echo "Compressed ARM64 rootfs: $ARCHIVE_SIZE bytes"
+          if [ "$ARCHIVE_SIZE" -ge 95000000 ]; then
+            echo "Compressed rootfs is still too large for GitHub Pages; refusing to publish an oversized file."
+            exit 1
+          fi
+          ls -lh "$ARCHIVE"
 
       - name: Stage TabStationToo PS2 browser emulator
         shell: bash
