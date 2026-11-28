@@ -457,10 +457,10 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 				throw new Error(`HTTP ${response.status}`);
 			const catalog = await response.json();
 			remoteDiscs = (catalog.files || [])
-				.filter((file) => /\\.(?:iso|chd|cso|zso|gz|bin|img)$/i.test(file.name || ''))
+				.filter((file) => /\.(?:iso|chd|cso|zso|gz|bin|img)$/i.test(file.name || ''))
 				.map((file) => {
 					const fileName = String(file.name || file.key || 'PS2 game').split('/').pop();
-					const title = fileName.replace(/\\.(?:iso|chd|cso|zso|gz|bin|img)$/i, '').replace(/[-_]+/g, ' ').trim();
+					const title = fileName.replace(/\.(?:iso|chd|cso|zso|gz|bin|img)$/i, '').replace(/[-_]+/g, ' ').trim();
 					return {
 						file: null, handle: null, remote: true,
 						url: `${ROMS_ORIGIN}/file/${file.key.split('/').map(encodeURIComponent).join('/')}`,
