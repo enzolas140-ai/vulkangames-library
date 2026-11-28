@@ -49,28 +49,16 @@ jobs:
       - name: Test site pages
         run: |
           node --test
-          node --check nextos-web/elf-analyzer.js
           node - <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
-          for (const path of ['index.html', 'arm64.html', 'arm64/index.html', 'emulators/index.html', 'emulators/settings.html', 'nextos-universal.html']) {
+          for (const path of ['index.html', 'emulators/index.html', 'emulators/settings.html']) {
             const html = fs.readFileSync(path, 'utf8');
             const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
             for (const script of scripts) new vm.Script(script[1], {filename:path});
             console.log('Parsed', path);
           }
           NODE
-
-      - name: Check ARM64 runtime module syntax
-        run: |
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('arm64/index.html', 'utf8');
-          const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
-          if (!match) throw new Error('ARM64 runtime module script is missing');
-          fs.writeFileSync('/tmp/vulkangames-arm64.mjs', match[1]);
-          NODE
-          node --check /tmp/vulkangames-arm64.mjs
 
       - name: Stage TabStationToo PS2 emulator
         shell: bash
@@ -104,22 +92,6 @@ jobs:
 
       - name: Patch PS2 player for the VulkanGames storage gateway
         run: node scripts/patch-ps2-storage.mjs
-
-      - name: Preserve generated ARM64 runtime assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git fetch origin gh-pages; then
-            if git cat-file -e origin/gh-pages:arm64/runtime 2>/dev/null; then
-              mkdir -p arm64
-              git archive origin/gh-pages arm64/runtime arm64/rootfs arm64/guestfs | tar -x -C .
-              echo "Preserved generated ARM64 runtime, rootfs and guest graphics assets."
-            else
-              echo "No previously published ARM64 runtime assets; the ARM64 build workflow will add them."
-            fi
-          else
-            echo "gh-pages does not exist yet; the ARM64 build workflow will add its generated assets."
-          fi
 
       - name: Publish GitHub Pages branch
         uses: peaceiris/actions-gh-pages@v4
