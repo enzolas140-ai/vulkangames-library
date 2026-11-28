@@ -261,6 +261,18 @@ function addRockPillar(group, x, z, height = 10, scale = 1) {
     ];
     addCrack(group, pts, 0.06, 0xff5424);
   }
+  // Glowing vertical fissures are embedded in the front faces of the stacked rocks.
+  for(let c=0;c<3;c++){
+    const cx=x+(c-1)*0.62*scale;
+    const front=z+base*0.72;
+    const curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(cx,0.8*scale,front),
+      new THREE.Vector3(cx-0.22*scale,2.0*scale,front+0.04),
+      new THREE.Vector3(cx+0.14*scale,3.2*scale,front+0.08),
+      new THREE.Vector3(cx-0.1*scale,4.6*scale,front+0.1)
+    ]);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,0.045*scale,5,false),new THREE.MeshBasicMaterial({color:0xff5424})));
+  }
   state.obstacles.push({ x, z, w: base * 2.1, d: base * 2.1, h: y });
 }
 function addDeadTree(group, x, z, scale = 1) {
@@ -278,18 +290,6 @@ function addDeadTree(group, x, z, scale = 1) {
     [[x + 0.2 * scale, 5.5 * scale, z], [x + 0.8 * scale, 7.7 * scale, z + 0.5 * scale]]
   ];
   for (const pair of branches) cylinderBetween(group, pair[0], pair[1], 0.23 * scale, 0.075 * scale, bark, 5);
-  // Glowing vertical fissures are embedded in the front faces of the stacked rocks.
-  for(let c=0;c<3;c++){
-    const cx=x+(c-1)*0.62*scale;
-    const front=z+base*0.72;
-    const curve=new THREE.CatmullRomCurve3([
-      new THREE.Vector3(cx,0.8*scale,front),
-      new THREE.Vector3(cx-0.22*scale,2.0*scale,front+0.04),
-      new THREE.Vector3(cx+0.14*scale,3.2*scale,front+0.08),
-      new THREE.Vector3(cx-0.1*scale,4.6*scale,front+0.1)
-    ]);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,0.045*scale,5,false),new THREE.MeshBasicMaterial({color:0xff5424})));
-  }
   const scar = new THREE.Mesh(new THREE.TorusGeometry(0.14 * scale, 0.045 * scale, 4, 7), glow);
   scar.position.set(x + 0.25 * scale, 2.4 * scale, z + 0.45 * scale);
   group.add(scar);
