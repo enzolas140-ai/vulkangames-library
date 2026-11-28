@@ -245,6 +245,8 @@ function configureTouchControls(kind,title){
   const button=document.createElement('button');button.type='button';button.className='touch-button';button.textContent=label;button.setAttribute('aria-label',label);
   if(binding.startsWith('mouse:'))button.dataset.mouse=binding.split(':')[1];else button.dataset.key=binding;
   actions.append(button);
+  button.addEventListener('pointerdown',event=>onTouchButtonDown(event,button));
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,event=>onTouchButtonUp(event,button));
  }
  const overlay=$('touchControls');overlay.dataset.look=ultra?'true':'false';
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
@@ -292,7 +294,7 @@ $('fullscreenGame').addEventListener('click',async()=>{
  }catch(error){$('status').textContent='Não foi possível abrir a tela cheia: '+error.message}
 });
 document.addEventListener('fullscreenchange',()=>{
- const button=$('fullscreenGame');if(button){const active=!!document.fullscreenElement;button.textContent=active?'⛶':'⛶';button.title=active?'Sair da tela cheia':'Tela cheia';button.setAttribute('aria-label',button.title)}
+ const button=$('fullscreenGame');if(button){const active=!!document.fullscreenElement;button.textContent=active?'⤢':'⛶';button.title=active?'Sair da tela cheia':'Tela cheia';button.setAttribute('aria-label',button.title)}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllTouchInputs()});
 function configureAndLoad(gameUrl,system,title){if(!CORE[system])throw Error('Sistema não suportado ou não identificado.');if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){console.warn('Falha ao encerrar emulador anterior',e)}}if(loaderScript){loaderScript.remove();loaderScript=null}$('game').replaceChildren();$('playerWrap').classList.add('is-open');$('playerWrap').style.display='flex';$('playing').textContent=title||'Jogo';configureTouchControls('emulator',title);$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
