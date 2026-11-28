@@ -17,6 +17,13 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
   assert.ok(fs.existsSync('vulkanfps/cover.svg'));
 });
 
+test('VulkanFPS records lava hazard zones and selects map-specific safe spawn points', () => {
+  assert.match(gameJs, /const SPAWNS = \{/);
+  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w, d \}\)/);
+  assert.match(gameJs, /const inLava = state\.lavaZones\.some/);
+  assert.match(gameJs, /if \(!inLava && !collisionAt\(point\.x, point\.z, 0\.8\)\)/);
+});
+
 test('VulkanFPS mobile HUD keeps labels apart and hides mouse-lock hint on touch devices', () => {
   assert.match(gameHtml, /#player-name-label\{display:none!important\}/);
   assert.match(gameHtml, /#score-toggle\{top:calc\(100px \+ env\(safe-area-inset-top\)\)!important/);
