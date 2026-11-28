@@ -49,6 +49,7 @@ jobs:
       - name: Test site pages
         run: |
           node --test
+          node --check nextos-web/elf-analyzer.js
           node - <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
