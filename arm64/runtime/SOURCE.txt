@@ -1,0 +1,3 @@
+GEX source: https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491
+Commit: 95fb079c93bb1e46835e5fa6d807db5d01dd1491
+License: AGPL-3.0-only
