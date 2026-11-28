@@ -463,7 +463,7 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 					const title = fileName.replace(/\\.(?:iso|chd|cso|zso|gz|bin|img)$/i, '').replace(/[-_]+/g, ' ').trim();
 					return {
 						file: null, handle: null, remote: true,
-						url: `${ROMS_ORIGIN}/file/${encodeURIComponent(file.key)}`,
+						url: `${ROMS_ORIGIN}/file/${file.key.split('/').map(encodeURIComponent).join('/')}`,
 						fileName, title: title || fileName, size: Number(file.size) || 0,
 						serial: '', platform: 'ps2', media: 'Online', region: 'Online', cover: null,
 					};
