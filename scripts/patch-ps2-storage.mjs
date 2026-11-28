@@ -27,7 +27,7 @@ function replaceAfter(marker, oldText, newText, label) {
 
 replaceExactly(
   "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';",
-  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\\n\\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\\n\\tconst DEFAULT_BIOS_URL = STORAGE_ORIGIN + '/bios/scph77001-us.bin';",
+  "const SOURCE_URL = 'https://github.com/TabStationToo/TabStationToo';\n\tconst STORAGE_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';\n\tconst DEFAULT_BIOS_URL = STORAGE_ORIGIN + '/bios/scph77001-us.bin';",
   'storage constants'
 );
 
