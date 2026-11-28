@@ -52,7 +52,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const vm = require('node:vm');
-          for (const path of ['index.html', 'emulators/index.html', 'emulators/settings.html']) {
+          for (const path of ['index.html', 'emulators/index.html', 'emulators/settings.html', 'nextos-universal.html']) {
             const html = fs.readFileSync(path, 'utf8');
             const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
             for (const script of scripts) new vm.Script(script[1], {filename:path});
