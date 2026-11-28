@@ -90,6 +90,9 @@ jobs:
           } > emulators/ps2/UPSTREAM-SOURCE.txt
           du -sh emulators/ps2
 
+      - name: Patch PS2 player for the VulkanGames storage gateway
+        run: node scripts/patch-ps2-storage.mjs
+
       - name: Publish GitHub Pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
