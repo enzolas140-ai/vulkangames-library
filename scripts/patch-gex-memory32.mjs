@@ -142,3 +142,5 @@ writeFileSync(glPath, gl);
 console.log('Applied GEX wasm32-only memory patch and egl_wire_context duplicate-definition fix.');
 
 // Rebuild trigger for the ARM64 glibc loader path fix.
+
+// Trigger ARM64 runtime rebuild after correcting the guest loader symlink.
