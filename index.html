@@ -311,6 +311,7 @@ function openEmbeddedFrame(url,title,kind){
  $('game').style.height=kind==='embedded-ps2'?'min(86vh,950px)':'min(80vh,850px)';
  $('game').style.minHeight=kind==='embedded-ps2'?'480px':'480px';
  configureTouchControls(kind,title);
+ if(/vulkanfps/i.test(title||''))setTouchControls(false);
  const frame=document.createElement('iframe');
  activeGameFrame=frame;
  frame.className='game-frame '+kind;
