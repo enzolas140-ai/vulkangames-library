@@ -38,7 +38,7 @@ test('VulkanFPS has a detailed blue first-person weapon and adjustable, damped l
 
 test('VulkanFPS records lava hazard zones and selects map-specific safe spawn points', () => {
   assert.match(gameJs, /const SPAWNS = \{/);
-  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w, d \}\)/);
+  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w: radius \* 2, d: radius \* 2 \}\)/);
   assert.match(gameJs, /const inLava = state\.lavaZones\.some/);
   assert.match(gameJs, /if \(!inLava && !collisionAt\(point\.x, point\.z, 0\.8\)\)/);
 });
@@ -61,8 +61,8 @@ test('VulkanFPS HUD labels are separated and map lighting is boosted for visibil
   assert.match(gameHtml, /id="map-label"/);
   assert.match(gameHtml, /id="score-toggle"/);
   assert.match(gameHtml, /#score-toggle[^}]*left:16px/);
-  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.42\)/);
-  assert.match(gameJs, /toneMappingExposure = 1\.34/);
+  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.48\)/);
+  assert.match(gameJs, /toneMappingExposure = 1\.25/);
 });
 
 test('VulkanFPS multiplayer has room-based WebSockets and eight-player capacity', () => {
