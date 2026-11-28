@@ -128,7 +128,7 @@ const CORE={gb:'gb',gbc:'gb',gba:'gba',nes:'nes',snes:'snes',megadrive:'segaMD',
 const LABEL={gb:'Game Boy',gbc:'Game Boy Color',gba:'Game Boy Advance',nes:'NES',snes:'SNES',megadrive:'Mega Drive',psx:'PlayStation 1',nds:'Nintendo DS',ps2:'PlayStation 2',html:'Jogos HTML'};
 const EXT={gb:'gb',gbc:'gbc',gba:'gba',nes:'nes',sfc:'snes',smc:'snes',md:'megadrive',smd:'megadrive',gen:'megadrive',cue:'psx',ccd:'psx',m3u:'psx',chd:'psx',pbp:'psx',img:'psx',mdf:'psx',toc:'psx',cbn:'psx',nds:'nds'};
 const STORAGE_ORIGIN='https://vulkangames-roms.enzolas140.workers.dev';
-let games=[],romUrls=[],biosUrl='',loaderScript=null,jszipPromise=null,activeSystem='',remoteRomCount=0,remoteRomError='';
+let games=[],romUrls=[],biosUrl='',loaderScript=null,jszipPromise=null,activeSystem='',remotePs1Count=0,remotePs2Count=0,remoteRomErrors=[];
 function ensureJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!jszipPromise){jszipPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';script.onload=()=>resolve(window.JSZip);script.onerror=()=>{jszipPromise=null;reject(new Error('Não foi possível carregar o módulo ZIP.'))};document.head.append(script)})}return jszipPromise}
 const $=id=>document.getElementById(id);
 function ext(name){return (String(name).split(/[?#]/)[0].split('/').pop().split('.').pop()||'').toLowerCase()}
@@ -142,12 +142,12 @@ function blobUrl(blob){const u=URL.createObjectURL(blob);romUrls.push(u);return 
 function updateCategoryCounts(){document.querySelectorAll('[data-count]').forEach(el=>{const key=el.dataset.count;el.textContent=key==='all'?games.length:games.filter(g=>g.system===key).length})}
 function setCategory(system){activeSystem=system;document.querySelectorAll('.platform-link[data-system]').forEach(btn=>{const selected=btn.dataset.system===system;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',selected?'true':'false')});const name=LABEL[system]||(system?'Categoria':'Todos os jogos');$('activeCategory').textContent=name;render()}
 document.querySelectorAll('.platform-link[data-system]').forEach(btn=>btn.addEventListener('click',()=>setCategory(btn.dataset.system)));
-function render(){const q=$('search').value.toLowerCase(),s=activeSystem;const list=games.filter(g=>(g.title||'').toLowerCase().includes(q)&&(!s||g.system===s));$('games').replaceChildren();$('activeCategory').textContent=LABEL[s]||(s?'Categoria':'Todos os jogos');$('status').textContent=list.length
- ? list.length+' jogo(s) nesta visualização · '+remoteRomCount+' ROM(s) PS2 sincronizada(s) do armazenamento.'
- : 'Nenhum jogo nesta categoria ou resultado da busca.'+(remoteRomError?' A sincronização remota falhou: '+remoteRomError:' Adicione jogos autorizados ao catálogo ou abra um arquivo.');for(const g of list){const card=document.createElement('article');card.className='game';const cover=document.createElement('div');cover.className='cover';if(g.cover){const img=document.createElement('img');img.src=g.cover;img.alt='Capa de '+(g.title||'jogo');cover.append(img)}else cover.textContent='🎮';const body=document.createElement('div');body.className='gamebody';const tag=document.createElement('div');tag.className='tag';tag.textContent=LABEL[g.system]||g.system;const h=document.createElement('h3');h.textContent=g.title||'Jogo';const p=document.createElement('p');p.textContent=g.description||'Jogo da biblioteca';const b=document.createElement('button');b.textContent='Jogar';b.onclick=()=>launchUrl(g.url,g.system,g.title,g.type);body.append(tag,h,p,b);card.append(cover,body);$('games').append(card)}}
+function render(){const q=$('search').value.toLowerCase(),s=activeSystem;const list=games.filter(g=>(g.title||'').toLowerCase().includes(q)&&(!s||g.system===s));$('games').replaceChildren();$('activeCategory').textContent=LABEL[s]||(s?'Categoria':'Todos os jogos');const syncInfo=remotePs1Count+' ROM(s) PS1 e '+remotePs2Count+' ROM(s) PS2 sincronizadas do armazenamento.';const syncError=remoteRomErrors.length?' Falha na sincronização: '+remoteRomErrors.join(' · '):'';$('status').textContent=list.length
+ ? list.length+' jogo(s) nesta visualização · '+syncInfo+syncError
+ : 'Nenhum jogo nesta categoria ou resultado da busca. '+syncInfo+syncError+' Adicione jogos autorizados ao catálogo ou abra um arquivo.';for(const g of list){const card=document.createElement('article');card.className='game';const cover=document.createElement('div');cover.className='cover';if(g.cover){const img=document.createElement('img');img.src=g.cover;img.alt='Capa de '+(g.title||'jogo');cover.append(img)}else cover.textContent='🎮';const body=document.createElement('div');body.className='gamebody';const tag=document.createElement('div');tag.className='tag';tag.textContent=LABEL[g.system]||g.system;const h=document.createElement('h3');h.textContent=g.title||'Jogo';const p=document.createElement('p');p.textContent=g.description||'Jogo da biblioteca';const b=document.createElement('button');b.textContent='Jogar';b.onclick=()=>launchUrl(g.url,g.system,g.title,g.type);body.append(tag,h,p,b);card.append(cover,body);$('games').append(card)}}
 function formatBytes(bytes){const n=Number(bytes)||0;if(n<1024)return n+' B';const units=['KB','MB','GB','TB'];let v=n/1024,i=0;while(v>=1024&&i<units.length-1){v/=1024;i++}return v.toFixed(v>=100?0:1)+' '+units[i]}
-function remoteRomTitle(name){return String(name||'ROM').replace(/\.(?:iso|chd|cso|zso|gz|bin|img)$/i,'').replace(/[_]+/g,' ').trim()}
-async function loadRemoteRoms(){
+function remoteRomTitle(name){return String(name||'ROM').replace(/\.(?:iso|chd|cso|zso|gz|bin|img|pbp|cue|ccd|m3u|mdf|toc|cbn)$/i,'').replace(/[_]+/g,' ').trim()}
+async function loadRemotePs2Roms(){
  const response=await fetch(STORAGE_ORIGIN+'/api/ps2?ts='+Date.now(),{cache:'no-store'});
  if(!response.ok)throw new Error('HTTP '+response.status);
  const data=await response.json();
@@ -155,8 +155,24 @@ async function loadRemoteRoms(){
   title:remoteRomTitle(file.name||file.key.split('/').pop()),
   system:'ps2',type:'ps2',
   url:STORAGE_ORIGIN+'/file/'+file.key.split('/').map(encodeURIComponent).join('/'),
-  description:'ROM remota · '+formatBytes(file.size)+' · Backblaze B2'
+  description:'ROM PS2 remota · '+formatBytes(file.size)+' · Backblaze B2'
  }));
+}
+async function loadRemotePs1Roms(){
+ const response=await fetch(STORAGE_ORIGIN+'/api/ps1?ts='+Date.now(),{cache:'no-store'});
+ if(!response.ok)throw new Error('HTTP '+response.status);
+ const data=await response.json();
+ return (Array.isArray(data.files)?data.files:[]).filter(file=>file&&typeof file.key==='string'&&file.key.startsWith('ps1/')).map(file=>{
+  const key=file.key,name=file.name||key.split('/').pop();
+  const isCrash=key.toLowerCase()==='ps1/crash bandicoot (romsbr).chd';
+  const url=isCrash
+   ? STORAGE_ORIGIN+'/ps1/crash-bandicoot.chd'
+   : STORAGE_ORIGIN+'/ps1/file/'+key.slice(4).split('/').map(encodeURIComponent).join('/');
+  return {
+   title:remoteRomTitle(name),system:'psx',type:'psx',url,
+   description:'ROM PS1 remota · '+formatBytes(file.size)+' · Backblaze B2'
+  };
+ });
 }
 async function loadCatalog(){
  try{
@@ -164,12 +180,21 @@ async function loadCatalog(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   const local=Array.isArray(data)?data:(data.games||[]);
-  let remote=[];
-  remoteRomError='';
-  try{remote=await loadRemoteRoms()}catch(error){remoteRomError=error.message;console.warn('Não foi possível sincronizar as ROMs remotas:',error)}
-  const known=new Set(local.map(game=>(String(game.system||'')+'::'+String(game.title||'')).toLowerCase()));
-  const additions=remote.filter(game=>{const id=(game.system+'::'+game.title).toLowerCase();if(known.has(id))return false;known.add(id);return true});
-  remoteRomCount=additions.length;
+  const results=await Promise.allSettled([loadRemotePs1Roms(),loadRemotePs2Roms()]);
+  const remotePs1=results[0].status==='fulfilled'?results[0].value:[];
+  const remotePs2=results[1].status==='fulfilled'?results[1].value:[];
+  remoteRomErrors=[];
+  if(results[0].status==='rejected'){remoteRomErrors.push('PS1: '+results[0].reason.message);console.warn('Não foi possível sincronizar as ROMs PS1:',results[0].reason)}
+  if(results[1].status==='rejected'){remoteRomErrors.push('PS2: '+results[1].reason.message);console.warn('Não foi possível sincronizar as ROMs PS2:',results[1].reason)}
+  remotePs1Count=remotePs1.length;
+  remotePs2Count=remotePs2.length;
+  const knownUrls=new Set(local.map(game=>String(game.url||'').toLowerCase()).filter(Boolean));
+  const knownIds=new Set(local.map(game=>(String(game.system||'')+'::'+String(game.title||'')).toLowerCase()));
+  const additions=remotePs1.concat(remotePs2).filter(game=>{
+   const url=String(game.url||'').toLowerCase(),id=(game.system+'::'+game.title).toLowerCase();
+   if((url&&knownUrls.has(url))||knownIds.has(id))return false;
+   if(url)knownUrls.add(url);knownIds.add(id);return true;
+  });
   games=local.concat(additions);
   updateCategoryCounts();
   render();
@@ -363,5 +388,5 @@ if(!system){system=prompt('Escolha o sistema do arquivo: gb, gbc, gba, nes, snes
 $('biosFile').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;if(biosUrl)URL.revokeObjectURL(biosUrl);let f=files[0];if(files.length>1){try{await ensureJSZip()}catch(err){alert(err.message);return}const zip=new JSZip();files.forEach(x=>zip.file(x.name,x));f=await zip.generateAsync({type:'blob'})}biosUrl=URL.createObjectURL(f);$('biosStatus').textContent=files.map(x=>x.name).join(', ')+' (somente nesta sessão)'});
 $('clearBios').onclick=()=>{if(biosUrl)URL.revokeObjectURL(biosUrl);biosUrl='';$('biosFile').value='';$('biosStatus').textContent='Nenhuma BIOS selecionada'};
 $('search').addEventListener('input',render);$('refresh').onclick=loadCatalog;$('close').onclick=()=>{releaseAllTouchInputs();activeGameFrame=null;activePlayerKind='';if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){}}if(loaderScript)loaderScript.remove();$('game').replaceChildren();$('game').style.height='';$('game').style.minHeight='';$('playerWrap').classList.remove('is-open');$('playerWrap').style.display='none';setTouchControls(false);cleanUrls()};
-$('scanGamepad').onclick=scanGamepads;$('testAudio').onclick=testAudio;loadCatalog();diagnostics();resumePs2Launch();
+$('scanGamepad').onclick=scanGamepads;$('testAudio').onclick=testAudio;loadCatalog();setInterval(()=>{if(!document.hidden)loadCatalog()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCatalog()});diagnostics();resumePs2Launch();
 </script></body></html>
