@@ -252,10 +252,12 @@ function stepMovement(state, input, dt, world = {}, config = DEFAULT_CONFIG) {
   return { state, events };
 }
 
-module.exports = {
+const VulkanMovement = {
   DEFAULT_CONFIG,
   createMovementState,
   readKeyboardInput,
   horizontalSpeed,
   stepMovement,
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = VulkanMovement;
+globalThis.VulkanMovement = VulkanMovement;
