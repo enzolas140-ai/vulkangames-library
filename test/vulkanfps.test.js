@@ -17,6 +17,25 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
   assert.ok(fs.existsSync('vulkanfps/cover.svg'));
 });
 
+test('VulkanFPS uses the bright low-poly basalt arena and a stylized lava-beast enemy', () => {
+  assert.match(gameJs, /function createBasaltTexture/);
+  assert.match(gameJs, /addTerrace\(group, 43, 46/);
+  assert.match(gameJs, /function addRockPillar/);
+  assert.match(gameJs, /function addDeadTree/);
+  assert.match(gameJs, /function createMonster/);
+  assert.match(gameJs, /new THREE\.IcosahedronGeometry/);
+  assert.match(gameJs, /0x89d4f6/);
+});
+
+test('VulkanFPS has a detailed blue first-person weapon and adjustable, damped look sensitivity', () => {
+  assert.match(gameJs, /function buildWeapon/);
+  assert.match(gameJs, /state\.weaponModels/);
+  assert.match(gameJs, /lookSensitivity/);
+  assert.match(gameJs, /deadZone = 0\.12/);
+  assert.match(gameHtml, /id="look-sensitivity"/);
+  assert.match(gameHtml, /width:154px;height:154px/);
+});
+
 test('VulkanFPS records lava hazard zones and selects map-specific safe spawn points', () => {
   assert.match(gameJs, /const SPAWNS = \{/);
   assert.match(gameJs, /lavaZones\.push\(\{ x, z, w, d \}\)/);
