@@ -307,7 +307,10 @@ async function readGuestGraphics() {
 async function bootRuntime() {
   if (initialized) return;
   if (!navigator.gpu) throw new Error('Este navegador não expõe WebGPU. Use uma versão atual do Chrome ou Edge com aceleração gráfica ativada.');
-  sys = new System({ arch: 'aarch64', baseUrl: new URL('./runtime/', location.href).href, xcache: true });
+  // Keep the package's generated asset manifest: Vite hashes the kernel,
+  // shim and seed filenames, so overriding baseUrl would point at nonexistent
+  // un-hashed /gex/*.wasm paths.
+  sys = new System({ arch: 'aarch64', xcache: true });
   systemCreated = true;
   fs = new MemoryFilesystem(sys, { max: MAX_UPLOAD + 64 * 1024 * 1024 });
   $('screen').style.display = 'block';
