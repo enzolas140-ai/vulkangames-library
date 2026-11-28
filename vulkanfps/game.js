@@ -29,7 +29,7 @@ const state = {
 const mat = (color, roughness = 0.86, metalness = 0.12, emissive = 0x000000, intensity = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive, emissiveIntensity: intensity });
 const materials = {
-  floor: mat(0x29272a, 0.98), rock: mat(0x343137), obsidian: mat(0x191d27, 0.52, 0.42),
+  floor: mat(0x39343b, 0.98), rock: mat(0x45404a), obsidian: mat(0x252b37, 0.52, 0.42),
   dark: mat(0x11151d, 0.55, 0.3), metal: mat(0x62666c, 0.35, 0.8),
   lava: mat(0xff4a16, 0.45, 0.08, 0xff2400, 2.7),
   lavaHot: mat(0xffb12d, 0.3, 0, 0xff3b0a, 4),
@@ -58,14 +58,15 @@ function makeRenderer() {
   state.renderer.setSize(window.innerWidth, window.innerHeight, false);
   state.renderer.outputColorSpace = THREE.SRGBColorSpace;
   state.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  state.renderer.toneMappingExposure = 1.12;
+  state.renderer.toneMappingExposure = 1.34;
   state.scene = new THREE.Scene();
-  state.scene.background = new THREE.Color(0x17151a);
-  state.scene.fog = new THREE.FogExp2(0x17151a, 0.012);
+  state.scene.background = new THREE.Color(0x241b22);
+  state.scene.fog = new THREE.FogExp2(0x241b22, 0.009);
   state.camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.08, 180);
   state.camera.rotation.order = 'YXZ';
-  state.scene.add(new THREE.HemisphereLight(0xb7c4dc, 0x30201b, 1.05));
-  const sun = new THREE.DirectionalLight(0xffc4a1, 1.45);
+  state.scene.add(new THREE.HemisphereLight(0xd7d9ec, 0x55402e, 1.55));
+  state.scene.add(new THREE.AmbientLight(0xffffff, 0.42));
+  const sun = new THREE.DirectionalLight(0xffd1b1, 2.25);
   sun.position.set(-18, 42, 22);
   state.scene.add(sun);
   const redGlow = new THREE.PointLight(0xff3d15, 42, 82, 1.9);
@@ -109,7 +110,7 @@ function lavaPool(group, x, z, w, d) {
   inner.rotation.x = -Math.PI / 2;
   inner.position.set(x + 0.6, 0.035, z - 0.4);
   group.add(inner);
-  const light = new THREE.PointLight(0xff4a16, 5, Math.max(w, d) * 2, 2);
+  const light = new THREE.PointLight(0xff5b1b, 9, Math.max(w, d) * 2.3, 2);
   light.position.set(x, 1.4, z);
   group.add(light);
 }

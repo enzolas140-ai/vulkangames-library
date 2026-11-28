@@ -25,6 +25,14 @@ test('VulkanFPS includes three original volcanic arenas and three weapons', () =
   assert.match(gameHtml, /id="fire-btn"/);
 });
 
+test('VulkanFPS HUD labels are separated and map lighting is boosted for visibility', () => {
+  assert.match(gameHtml, /id="map-label"/);
+  assert.match(gameHtml, /id="score-toggle"/);
+  assert.match(gameHtml, /#score-toggle[^}]*left:16px/);
+  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.42\)/);
+  assert.match(gameJs, /toneMappingExposure = 1\.34/);
+});
+
 test('VulkanFPS multiplayer has room-based WebSockets and eight-player capacity', () => {
   assert.match(worker, /class GameRoom extends DurableObject/);
   assert.match(worker, /acceptWebSocket/);
