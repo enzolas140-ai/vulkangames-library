@@ -20,7 +20,7 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
 test('VulkanFPS overlays basalt texture onto the caldera terraces and pitches the camera toward the battlefield', () => {
   assert.match(gameJs, /state\.basaltTexture = texture/);
   assert.match(gameJs, /map: state\.basaltTexture/);
-  assert.match(gameJs, /pitch: -0\.10/);
+  assert.match(gameJs, /pitch: -0\.15/);
   assert.match(gameJs, /mesh\.scale\.setScalar\(1\.72\)/);
 });
 

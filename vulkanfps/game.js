@@ -31,7 +31,7 @@ const state = {
   running: false, paused: false, keys: new Set(), bots: [], remote: new Map(), obstacles: [],
   effects: [], particles: [], weaponIndex: 0, ammo: [24, 36, 8], reserve: [144, 216, 48],
   hp: 100, armor: 50, kills: 0, deaths: 0, score: 0, wave: 1,
-  yaw: 0, pitch: -0.10, x: 0, y: 0, z: 14, vy: 0, onGround: true,
+  yaw: 0, pitch: -0.15, x: 0, y: 0, z: 14, vy: 0, onGround: true,
   fireHeld: false, jumpHeld: false, reloadHeld: false, lastShot: 0, lastNet: 0,
   lastBotSpawn: 0, lastSnapshot: 0, clock: 0, duration: 300, shake: 0,
   touchMove: { x: 0, y: 0 }, touchLook: null, joystickPointer: null,
@@ -120,9 +120,9 @@ function createBasaltTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#292b36';
+  ctx.fillStyle = '#363541';
   ctx.fillRect(0, 0, 1024, 1024);
-  const palette = ['#34323d','#3c3945','#292d39','#46404a','#343a45','#242936'];
+  const palette = ['#47434d','#56505b','#363b48','#65545a','#48515b','#3e3a47'];
   const size = 76;
   for (let row = -1; row < 15; row++) {
     for (let col = -1; col < 15; col++) {
@@ -296,7 +296,7 @@ function addDeadTree(group, x, z, scale = 1) {
 }
 function addTerrace(group, inner, outer, y, color) {
   const material = new THREE.MeshStandardMaterial({
-    map: state.basaltTexture, color, roughness: 0.97, metalness: 0.02, flatShading: true
+    map: state.basaltTexture, color: 0xffffff, roughness: 0.97, metalness: 0.02, flatShading: true
   });
   const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 112, 1), material);
   ring.rotation.x = -Math.PI / 2;
@@ -541,19 +541,19 @@ function createMonster() {
   // Two broad snapping heads create a silhouette closer to the reference creature.
   for (const side of [-1,1]) {
     const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55,1),hide);
-    head.scale.set(0.9,0.78,1.03); head.position.set(side*0.42,1.15,-0.82); root.add(head);
+    head.scale.set(1.03,0.86,1.12); head.position.set(side*0.5,1.38,-1.08); root.add(head);
     const jaw = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36,0),dark);
-    jaw.scale.set(0.9,0.32,0.9); jaw.position.set(side*0.42,0.85,-1.2); root.add(jaw);
+    jaw.scale.set(0.98,0.34,0.96); jaw.position.set(side*0.5,1.08,-1.43); root.add(jaw);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09,7,5),eyeGlow);
-    eye.position.set(side*0.42+side*0.2,1.34,-1.18); root.add(eye);
+    eye.position.set(side*0.5+side*0.22,1.55,-1.43); root.add(eye);
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045,6,4),black);
-    pupil.position.set(side*0.42+side*0.22,1.34,-1.24); root.add(pupil);
+    pupil.position.set(side*0.5+side*0.24,1.55,-1.49); root.add(pupil);
     for (let t=0;t<3;t++) {
       const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.075,0.21,4),ivory);
-      tooth.position.set(side*0.42+(t-1)*0.17,0.79,-1.36); tooth.rotation.x=Math.PI; root.add(tooth);
+      tooth.position.set(side*0.5+(t-1)*0.19,1.0,-1.59); tooth.rotation.x=Math.PI; root.add(tooth);
     }
     const horn = new THREE.Mesh(new THREE.ConeGeometry(0.15,0.64,5),dark);
-    horn.position.set(side*0.72,1.55,-0.55); horn.rotation.z=side*0.48; horn.rotation.x=-0.24; root.add(horn);
+    horn.position.set(side*0.76,1.83,-0.77); horn.rotation.z=side*0.48; horn.rotation.x=-0.24; root.add(horn);
   }
   // Four short legs with angular joints.
   for (const x of [-0.85,0.85]) for (const z of [-0.42,0.58]) {
