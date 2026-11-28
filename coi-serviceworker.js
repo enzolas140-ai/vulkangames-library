@@ -1,4 +1,4 @@
-/*! coi-serviceworker v0.1.7 - adapted for on-demand embedded PS2; upstream MIT license */
+/*! coi-serviceworker v0.1.7 - adapted for on-demand PS2 and PSP; upstream MIT license */
 if (typeof window === "undefined") {
     self.addEventListener("install", () => self.skipWaiting());
     self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -9,8 +9,11 @@ if (typeof window === "undefined") {
         const base = self.location.pathname.replace(/coi-serviceworker[.]js$/, "");
         const isSiteRoot = url.pathname === base || url.pathname === base + "index.html";
         const isPs2Page = url.pathname === base + "emulators/ps2/" || url.pathname === base + "emulators/ps2/index.html";
-        const isolateThisNavigation = request.mode === "navigate" &&
+        const isolatePs2Navigation = request.mode === "navigate" &&
             url.searchParams.get("embedPs2") === "1" && (isSiteRoot || isPs2Page);
+        const isolatePspNavigation = request.mode === "navigate" &&
+            url.searchParams.get("isolatePsp") === "1" && isSiteRoot;
+        const isolateThisNavigation = isolatePs2Navigation || isolatePspNavigation;
         if (!isolateThisNavigation) return;
         event.respondWith(fetch(request).then((response) => {
             if (response.status === 0) return response;
