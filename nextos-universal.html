@@ -2,56 +2,386 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10131c"><title>NextOS Universal Web — VulkanGames</title>
+<meta name="theme-color" content="#10131c"><title>VulkanGames — NextOS APK Porter</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0e15;--panel:#151b29;--line:#2a354a;--muted:#a8b2c5;--accent:#ff6b35;--text:#f5f7fb}
+:root{color-scheme:dark;--bg:#0b0e15;--panel:#151b29;--line:#2a354a;--muted:#a8b2c5;--accent:#ff6b35;--text:#f5f7fb;--good:#9ce2b2;--warn:#efd0b3;--bad:#ff9e9e}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#2c3852 0,#0b0e15 58%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
-header{padding:22px max(18px,calc((100% - 1000px)/2));border-bottom:1px solid var(--line);background:#0b0e15dd}.brand{font-weight:950;font-size:clamp(25px,5vw,38px)}.brand span{color:var(--accent)}header p,.muted{color:var(--muted)}nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}nav a,.btn{padding:9px 13px;border:1px solid #40506d;border-radius:8px;color:var(--text);background:#202b40;text-decoration:none;font-weight:800}
-main{max-width:1000px;margin:25px auto;padding:0 18px}.panel{margin-top:17px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#121825}.hero{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#202b40,#151b29)}h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}
-button{font:inherit;border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#29364d;color:var(--text);border:1px solid #40506d}
-input[type=file]{display:none}.filelabel{display:inline-flex;padding:11px 15px;border-radius:9px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stat{padding:13px;background:#0b101a;border:1px solid var(--line);border-radius:10px}.stat b{display:block;font-size:22px;color:#ffc59d}
-pre{white-space:pre-wrap;word-break:break-word;background:#080b11;border:1px solid #202a3a;border-radius:9px;padding:13px;max-height:360px;overflow:auto;font:13px/1.5 ui-monospace,monospace}
-.notice{font-size:14px;background:#251d16;border:1px solid #624833;color:#efd0b3;padding:13px 15px;border-radius:11px;margin-top:16px}.good{color:#9ce2b2}.bad{color:#ff9e9e}
-footer{max-width:1000px;margin:26px auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+header{padding:22px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b0e15dd}.brand{font-weight:950;font-size:clamp(25px,5vw,38px)}.brand span{color:var(--accent)}header p,.muted{color:var(--muted)}nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}nav a,.btn{padding:9px 13px;border:1px solid #40506d;border-radius:8px;color:var(--text);background:#202b40;text-decoration:none;font-weight:800}
+main{max-width:1100px;margin:25px auto;padding:0 18px}.panel{margin-top:17px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#121825}.hero{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#202b40,#151b29)}h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}h2{font-size:19px;margin:0 0 8px}.muted{color:var(--muted)}button{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#29364d;color:var(--text);border:1px solid #40506d}
+input,select,textarea{font:inherit;color:var(--text);background:#0b101a;border:1px solid #34435c;border-radius:8px;padding:10px;max-width:100%;width:100%}input[type=file]{display:none}.filelabel{display:inline-flex;padding:11px 15px;border-radius:9px;background:var(--accent);color:#1a0e09;font-weight:850;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field span{font-size:13px;font-weight:800;color:#d6deeb}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat{padding:13px;background:#0b101a;border:1px solid var(--line);border-radius:10px}.stat b{display:block;font-size:21px;color:#ffc59d;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;word-break:break-word;background:#080b11;border:1px solid #202a3a;border-radius:9px;padding:13px;max-height:350px;overflow:auto;font:12px/1.5 ui-monospace,monospace}
+.notice{font-size:14px;background:#251d16;border:1px solid #624833;color:var(--warn);padding:13px 15px;border-radius:11px;margin-top:16px}.good{color:var(--good)!important}.bad{color:var(--bad)!important}.tag{display:inline-block;font-size:11px;color:#ffc59d;letter-spacing:.08em;text-transform:uppercase;border:1px solid #76513e;border-radius:100px;padding:3px 8px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #29364d;vertical-align:top}th{color:#ffc59d}.mapping button{padding:7px 9px;font-size:12px}.mapping td:nth-child(2){font-family:ui-monospace,monospace}.small{font-size:12px}.runtime-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.step{background:#0b101a;border:1px solid #34435c;border-radius:9px;padding:11px;text-align:center;font-size:12px}.step b{display:block;color:#ffc59d;font-size:13px;margin-bottom:3px}
+footer{max-width:1100px;margin:26px auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+@media(max-width:700px){main{padding:0 12px}.hero,.panel{padding:14px}.runtime-flow{grid-template-columns:1fr 1fr}.runtime-flow .step:last-child{grid-column:1/-1}table{font-size:12px}th,td{padding:6px}}
 </style></head>
 <body>
-<header><div class="brand">NEXTOS <span>UNIVERSAL WEB</span></div><p>APK analyzer & extractor — VulkanGames experimental</p><nav><a href="./">Biblioteca</a><a href="./arm64.html">CARREGAR PORTS Linux</a></nav></header>
+<header><div class="brand">VULKAN<span>GAMES</span> <small style="font-size:14px;color:#a8b2c5">/ NEXTOS APK PORTER</small></div><p>Analise ARM64 Android, prepare ports NextOS e guarde perfis por jogo.</p><nav><a href="./">Biblioteca</a><a href="./arm64.html">Runtime Linux ARM64</a><a href="./emulators/">Emuladores</a></nav></header>
 <main>
-<section class="hero"><h1>Preparar APK para ports ARM64</h1><p class="muted">Selecione um APK que você possui. A ferramenta analisa o pacote, identifica bibliotecas nativas e extrai os componentes para um ZIP organizado.</p><div class="row"><label class="filelabel" for="apk">Selecionar APK</label><input id="apk" type="file" accept=".apk,.xapk,.apks,.zip"><span id="filename" class="muted">Nenhum APK selecionado</span></div></section>
-<section class="panel"><strong>Diagnóstico do pacote</strong><p id="status" class="muted" role="status">Aguardando APK.</p><div class="statgrid"><div class="stat"><b id="abi">—</b>ABI encontrada</div><div class="stat"><b id="libs">0</b>Bibliotecas .so</div><div class="stat"><b id="dex">0</b>Arquivos DEX</div><div class="stat"><b id="assets">0</b>Arquivos em assets</div></div></section>
-<section class="panel"><strong>Arquivos encontrados</strong><pre id="report">O relatório aparecerá aqui.</pre><div class="row"><button id="export" disabled>Extrair e baixar pacote ZIP</button><button id="clear" class="secondary">Limpar</button></div></section>
-<section class="panel"><strong>O que esta versão prepara</strong><ul><li>Extrai bibliotecas nativas por ABI, priorizando arm64-v8a.</li><li>Preserva assets, arquivos OBB incluídos, DEX e recursos do APK.</li><li>Gera um relatório com bibliotecas, ABI e limitações detectadas.</li><li>Cria uma estrutura-base para análise e adaptação de um port NextOS.</li></ul></section>
-<div class="notice"><b>Limite técnico:</b> esta versão é um extrator/analisador, não um conversor universal de APK para jogo Linux. Ela ainda não implementa o SO Loader, JNI shim, Bionic→glibc, EGL/OpenSL ES ou adaptações específicas de cada jogo. APK dividido (XAPK/APKS) pode conter vários APKs; esta versão extrai o contêiner, mas não combina automaticamente splits. Nenhum arquivo é enviado ao servidor: o processamento ocorre localmente no navegador.</div>
-</main><footer>Use somente APKs e dados que você tem direito de utilizar. Ferramenta experimental; extração bem-sucedida não significa que o jogo já esteja executável no NextOS.</footer>
+<section class="hero">
+ <span class="tag">NextOS + GEX · integração experimental</span>
+ <h1>Preparar e analisar APK Android</h1>
+ <p class="muted">Carregue um APK seu. O site extrai os arquivos no navegador, analisa as bibliotecas ELF ARM64 e prepara um plano de port. Os arquivos não são enviados ao servidor.</p>
+ <div class="row"><label class="filelabel" for="apk">Selecionar APK / XAPK / APKS</label><input id="apk" type="file" accept=".apk,.xapk,.apks,.zip"><span id="filename" class="muted">Nenhum pacote selecionado</span></div>
+</section>
+<section class="panel">
+ <h2>1. Diagnóstico do APK</h2><p id="status" class="muted" role="status">Aguardando arquivo.</p>
+ <div class="statgrid"><div class="stat"><b id="abi">—</b>ABI nativa</div><div class="stat"><b id="libs">0</b>Bibliotecas .so</div><div class="stat"><b id="imports">0</b>Imports analisados</div><div class="stat"><b id="assets">0</b>Arquivos assets</div></div>
+ <div class="grid" style="margin-top:12px">
+  <label class="field"><span>Biblioteca principal (.so)</span><select id="mainLib" disabled><option value="">Aguardando APK</option></select></label>
+  <label class="field"><span>Tipo de entrada detectada</span><input id="entryType" readonly value="Não analisado"></label>
+ </div>
+ <div id="compatStatus" class="notice">O diagnóstico de compatibilidade aparecerá aqui.</div>
+</section>
+<section class="panel">
+ <h2>2. Análise da biblioteca ARM64</h2>
+ <p class="muted">Mostra dependências, funções importadas e os indicadores usados pelo gerador de ports NextOS.</p>
+ <div class="row"><span id="symbolSummary" class="muted small">Nenhuma biblioteca analisada.</span></div>
+ <pre id="report">O relatório técnico aparecerá aqui.</pre>
+ <div style="overflow-x:auto"><table><thead><tr><th>Biblioteca</th><th>Arquitetura</th><th>Entrada</th><th>Imports</th><th>Compatibilidade inicial</th></tr></thead><tbody id="libRows"><tr><td colspan="5" class="muted">Carregue um APK para analisar.</td></tr></tbody></table></div>
+</section>
+<section class="panel">
+ <h2>3. Perfil de compatibilidade por jogo</h2>
+ <p class="muted">Salva as opções deste jogo neste navegador. Depois podemos ligar esses valores ao launcher NextOS compilado para o Linux ARM64 convidado.</p>
+ <div class="grid">
+  <label class="field"><span>Nome do jogo</span><input id="gameName" placeholder="Ex.: Meu jogo Android"></label>
+  <label class="field"><span>Package name (opcional)</span><input id="packageName" placeholder="com.estudio.jogo"></label>
+  <label class="field"><span>Biblioteca a carregar</span><select id="profileLib"><option value="">Nenhuma selecionada</option></select></label>
+  <label class="field"><span>Modelo de inicialização</span><select id="entryMode"><option value="auto">Automático / detectar</option><option value="nativeactivity">NativeActivity (android_main)</option><option value="jni">JNI / driver específico do jogo</option><option value="custom">Driver personalizado</option></select></label>
+  <label class="field"><span>API gráfica</span><select id="graphics"><option value="auto">Automático</option><option value="gles1">OpenGL ES 1.x</option><option value="gles2">OpenGL ES 2.0</option><option value="gles3">OpenGL ES 3.x</option></select></label>
+  <label class="field"><span>Resolução</span><select id="resolution"><option value="1280x720">1280 × 720</option><option value="960x540">960 × 540</option><option value="854x480">854 × 480</option><option value="640x360">640 × 360</option><option value="custom">Personalizada no perfil</option></select></label>
+  <label class="field"><span>Áudio</span><select id="audioMode"><option value="opensles-sdl2">OpenSL ES → SDL2 → WebAudio</option><option value="mute">Desativado (diagnóstico)</option><option value="custom">Driver específico</option></select></label>
+  <label class="field"><span>Renderizador</span><select id="renderer"><option value="gex-mesa">GEX Mesa → WebGPU</option><option value="software">Software (diagnóstico)</option></select></label>
+ </div>
+ <div class="row"><button id="saveProfile" type="button">Salvar perfil neste navegador</button><button id="exportProfile" class="secondary" type="button" disabled>Exportar perfil JSON</button><button id="loadProfile" class="secondary" type="button">Carregar perfil salvo</button></div>
+ <p id="profileStatus" class="muted small">Nenhum perfil salvo nesta sessão.</p>
+</section>
+<section class="panel">
+ <h2>4. Mapeamento de teclado e controle</h2>
+ <p class="muted">Defina a tabela de entrada do perfil. Clique em “Capturar tecla” e pressione a tecla desejada. O mapeamento fica salvo junto do perfil e poderá ser encaminhado ao android_shim quando o loader estiver integrado.</p>
+ <div style="overflow-x:auto"><table class="mapping"><thead><tr><th>Ação do jogo</th><th>Tecla</th><th>Captura</th><th>Botão de controle</th></tr></thead><tbody id="mappingRows"></tbody></table></div>
+ <div class="row" style="margin-top:12px"><button id="detectPad" class="secondary" type="button">Detectar controle conectado</button><span id="padStatus" class="muted small">Nenhum controle detectado.</span></div>
+</section>
+<section class="panel">
+ <h2>5. Importar seu .conf / .cfg</h2>
+ <p class="muted">O arquivo original é preservado no perfil. Ainda não vou impor uma interpretação fixa: quando você enviar seu exemplo, adapto o leitor ao formato real dele.</p>
+ <div class="row"><label class="filelabel" for="mappingFile">Importar .conf / .cfg</label><input id="mappingFile" type="file" accept=".conf,.cfg,.ini,.json,.txt"><span id="mappingFileName" class="muted">Nenhum arquivo importado</span></div>
+ <pre id="mappingPreview">O conteúdo do arquivo de mapeamento aparecerá aqui.</pre>
+</section>
+<section class="panel">
+ <h2>6. Gerar pacote de preparação</h2>
+ <p class="muted">Gera um ZIP com os arquivos extraídos, relatório ELF, plano NextOS, perfil e configuração de controle. Não é ainda um port executável: o loader e os shims precisam ser compilados e validados no runtime.</p>
+ <div class="row"><button id="exportBundle" disabled>Extrair APK e gerar pacote NextOS</button><button id="clear" class="secondary" type="button">Limpar sessão</button></div>
+ <p id="bundleStatus" class="muted small">Selecione um APK para habilitar a exportação.</p>
+</section>
+<section class="panel">
+ <h2>Como será a execução no navegador</h2>
+ <div class="runtime-flow">
+  <div class="step"><b>APK</b>Extrair APK e assets</div>
+  <div class="step"><b>ELF ARM64</b>SO Loader NextOS</div>
+  <div class="step"><b>Compatibilidade</b>JNI · Bionic · Android</div>
+  <div class="step"><b>SDL2 / EGL</b>GEX Mesa · OpenSL shim</div>
+  <div class="step"><b>Navegador</b>WebGPU · WebAudio · Gamepad</div>
+ </div>
+ <div class="notice"><b>Estado real desta etapa:</b> extração, leitura ELF, diagnóstico, perfil e importação do arquivo de mapeamento funcionam no navegador. O próximo bloco de engenharia é compilar o loader ARM64 do NextOS para o Linux convidado GEX e conectar os shims às APIs gráficas, de áudio e de entrada do GEX. Ainda não há execução de APK nesta página. NativeActivity será o primeiro alvo; jogos JNI-heavy ou dependentes de Java/Play Services exigem drivers e adaptações por jogo.</div>
+</section>
+</main>
+<footer>
+ VulkanGames NextOS APK Porter · NextOS ports_android (Apache-2.0) · GEX runtime (AGPL-3.0-only). Fontes: <a href="https://github.com/initdream/nextos_ports_android" target="_blank" rel="noopener">NextOS</a> · <a href="https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491" target="_blank" rel="noopener">GEX pin</a>. Use apenas APKs e dados que você tem direito de utilizar.
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);let loaded=null,entries=[];
-function reset(){loaded=null;entries=[];$('filename').textContent='Nenhum APK selecionado';$('status').textContent='Aguardando APK.';$('abi').textContent='—';$('libs').textContent='0';$('dex').textContent='0';$('assets').textContent='0';$('report').textContent='O relatório aparecerá aqui.';$('export').disabled=true;}
-$('clear').onclick=reset;
-$('apk').addEventListener('change',async e=>{
- const file=e.target.files?.[0];if(!file)return;reset();$('filename').textContent=file.name;$('status').textContent='Lendo e analisando pacote…';
+'use strict';
+const $=id=>document.getElementById(id);
+let loaded=null,entries=[],analyses=[],activeProfile=null,mappingRaw='',mappingName='',pendingKeyAction=null,selectedGamepad=null;
+const actions=[
+ ['A','KeyZ','button-0'],['B','KeyX','button-1'],['X','KeyA','button-2'],['Y','KeyS','button-3'],
+ ['L1','KeyQ','button-4'],['R1','KeyW','button-5'],['L2','Digit1','button-6'],['R2','Digit2','button-7'],
+ ['START','Enter','button-9'],['SELECT','ShiftRight','button-8'],
+ ['DPAD_UP','ArrowUp','dpad-up'],['DPAD_DOWN','ArrowDown','dpad-down'],
+ ['DPAD_LEFT','ArrowLeft','dpad-left'],['DPAD_RIGHT','ArrowRight','dpad-right']
+];
+const defaultKeys=()=>Object.fromEntries(actions.map(x=>[x[0],x[1]]));
+const defaultPads=()=>Object.fromEntries(actions.map(x=>[x[0],x[2]]));
+function currentProfile(){
+ const resolution=$('resolution').value.split('x');
+ const previous=activeProfile||{};
+ return {
+  schema:'vulkangames.nextos.profile.v1',gameName:$('gameName').value.trim()||$('filename').textContent||'Jogo Android',
+  packageName:$('packageName').value.trim(),library:$('profileLib').value,
+  entryMode:$('entryMode').value,graphics:$('graphics').value,resolution:$('resolution').value,
+  width:resolution.length===2?Number(resolution[0]):Number(previous.width||1280),
+  height:resolution.length===2?Number(resolution[1]):Number(previous.height||720),
+  audioMode:$('audioMode').value,renderer:$('renderer').value,
+  keyMap:{...(previous.keyMap||defaultKeys())},gamepadMap:{...(previous.gamepadMap||defaultPads())},
+  mappingFileName:mappingName,mappingText:mappingRaw,
+  selectedLibraryAnalysis:analyses.find(x=>x.path===$('profileLib').value)||null,
+  updatedAt:new Date().toISOString()
+ };
+}
+function profileKey(){
+ const p=currentProfile();
+ const base=(p.packageName||p.gameName||'game').toLowerCase().replace(/[^a-z0-9._-]+/g,'-');
+ return 'vg.nextos.profile.'+base;
+}
+function saveProfile(silent){
  try{
-  if(!window.JSZip)throw Error('Biblioteca ZIP não carregou. Atualize a página e tente novamente.');
+  activeProfile=currentProfile();
+  localStorage.setItem(profileKey(),JSON.stringify(activeProfile));
+  $('profileStatus').textContent='Perfil salvo localmente: '+profileKey();
+  $('exportProfile').disabled=false;
+  if(!silent)alert('Perfil salvo neste navegador.');
+  return true;
+ }catch(e){
+  $('profileStatus').textContent='Não foi possível salvar no armazenamento local: '+e.message;
+  return false;
+ }
+}
+function applyProfile(p){
+ activeProfile=p;
+ $('gameName').value=p.gameName||'';$('packageName').value=p.packageName||'';
+ $('mainLib').value=p.library||'';$('profileLib').value=p.library||'';
+ for(const id of ['entryMode','graphics','resolution','audioMode','renderer'])if(p[id])$(id).value=p[id];
+ mappingRaw=p.mappingText||'';mappingName=p.mappingFileName||'';
+ $('mappingFileName').textContent=mappingName||'Nenhum arquivo importado';
+ $('mappingPreview').textContent=mappingRaw||'O perfil não contém .conf/.cfg importado.';
+ renderMappings(p.keyMap||defaultKeys(),p.gamepadMap||defaultPads());
+ $('profileStatus').textContent='Perfil carregado: '+(p.gameName||'Jogo');
+ $('exportProfile').disabled=false;
+}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function safeText(bytes,off){
+ let end=off;while(end<bytes.length&&bytes[end]!==0)end++;
+ return new TextDecoder().decode(bytes.subarray(off,end));
+}
+function analyzeElf(bytes,path){
+ const fail=reason=>({path,valid:false,reason,abi:'não reconhecida',needed:[],imports:[],exports:[],categories:{},nativeActivity:false,jniOnLoad:false,javaExports:[]});
+ try{
+  if(bytes.length<64||bytes[0]!==0x7f||bytes[1]!==0x45||bytes[2]!==0x4c||bytes[3]!==0x46)return fail('Não é ELF.');
+  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(bytes[4]!==2)return fail('ELF não é 64-bit.');
+  if(bytes[5]!==1)return fail('ELF não é little-endian.');
+  const machine=d.getUint16(18,true),type=d.getUint16(16,true);
+  if(machine!==183)return {...fail('Arquitetura ELF não é AArch64 (e_machine='+machine+').'),abi:'outra'};
+  const shoff=Number(d.getBigUint64(40,true)),shentsize=d.getUint16(58,true),shnum=d.getUint16(60,true),shstrndx=d.getUint16(62,true);
+  if(!Number.isSafeInteger(shoff)||shentsize<64||shnum===0||shoff+shentsize*shnum>bytes.length)return {...fail('Tabela de seções ausente ou inválida; não foi possível enumerar símbolos.'),abi:'arm64-v8a',type};
+  const sections=[];
+  for(let i=0;i<shnum;i++){
+   const o=shoff+i*shentsize;
+   sections.push({nameOff:d.getUint32(o,true),type:d.getUint32(o+4,true),addr:Number(d.getBigUint64(o+16,true)),offset:Number(d.getBigUint64(o+24,true)),size:Number(d.getBigUint64(o+32,true)),link:d.getUint32(o+40,true),entsize:Number(d.getBigUint64(o+56,true))});
+  }
+  const shstr=sections[shstrndx];
+  if(!shstr||shstr.offset+shstr.size>bytes.length)return fail('String table de seções inválida.');
+  for(const s of sections)s.name=safeText(bytes,shstr.offset+s.nameOff);
+  const imports=[],exports=[],needed=[];
+  for(const s of sections){
+   if(s.type===11&&s.link<sections.length){
+    const strings=sections[s.link],ent=s.entsize||24;
+    if(strings.offset+strings.size>bytes.length||s.offset+s.size>bytes.length||ent<24)continue;
+    for(let o=s.offset;o+24<=s.offset+s.size;o+=ent){
+     const nameOff=d.getUint32(o,true),shndx=d.getUint16(o+6,true);
+     if(nameOff>=strings.size)continue;
+     const name=safeText(bytes,strings.offset+nameOff);if(!name)continue;
+     if(shndx===0)imports.push(name);else exports.push(name);
+    }
+   }
+   if(s.type===6&&s.link<sections.length){
+    const strings=sections[s.link],ent=s.entsize||16;
+    if(strings.offset+strings.size>bytes.length||s.offset+s.size>bytes.length||ent<16)continue;
+    for(let o=s.offset;o+16<=s.offset+s.size;o+=ent){
+     const tag=Number(d.getBigInt64(o,true)),val=Number(d.getBigUint64(o+8,true));
+     if(tag===0)break;if(tag===1&&val<strings.size)needed.push(safeText(bytes,strings.offset+val));
+    }
+   }
+  }
+  const uniq=a=>[...new Set(a)].sort();
+  const im=uniq(imports),ex=uniq(exports),nd=uniq(needed);
+  const rules=[
+   ['JNI',/^(JNI_|Java_|_JNIEnv_)/],['Android Native',/^(ANative|A[A-Z]|android_app_|android_main$)/],
+   ['Android Log',/^__android_log_/],['EGL',/^egl[A-Z_]/],['OpenGL ES',/^gl[A-Z]/],
+   ['OpenSL ES',/^(sl[A-Z_]|SL_)/],['pthread / sem',/^(pthread_|sem_)/],
+   ['ARM ABI',/^(__aeabi_|__gnu_|__stack_chk_)/],['C++ ABI',/^(__cxa_|__gxx_|_Z)/],
+   ['Bionic libc',/^(__system_property_|__sF$|__errno$|__assert2$|arc4random|getprogname|strlcpy|strlcat)/]
+  ];
+  const categories={};for(const name of im){const hit=rules.find(r=>r[1].test(name));const cat=hit?hit[0]:'libc / outro';categories[cat]=(categories[cat]||0)+1;}
+  const nativeActivity=ex.includes('android_main'),jniOnLoad=ex.includes('JNI_OnLoad'),javaExports=ex.filter(x=>x.startsWith('Java_'));
+  return {path,valid:true,reason:'ELF64 AArch64',abi:'arm64-v8a',type:type===3?'ET_DYN':'ELF type '+type,needed:nd,imports:im,exports:ex,categories,nativeActivity,jniOnLoad,javaExports};
+ }catch(e){return fail('Erro ao ler ELF: '+e.message);}
+}
+function describeCompat(a){
+ if(!a||!a.valid)return 'ELF não analisável';
+ if(a.nativeActivity)return 'Candidato NativeActivity — template NextOS';
+ if(a.jniOnLoad||a.javaExports.length)return 'Driver JNI específico necessário';
+ return 'ARM64 sem entrada NativeActivity/JNI reconhecida';
+}
+function makeReport(a){
+ if(!a)return 'Selecione uma biblioteca ARM64.';
+ const lines=['Biblioteca: '+a.path,'Formato: '+a.reason,'ABI: '+a.abi,'Tipo: '+(a.type||'—'),'NativeActivity android_main: '+(a.nativeActivity?'SIM':'não'),'JNI_OnLoad: '+(a.jniOnLoad?'SIM':'não'),'Exports Java_*: '+a.javaExports.length,'','DT_NEEDED',...(a.needed.length?a.needed:['(não encontrados)']),'','CATEGORIAS DE IMPORTS',...Object.entries(a.categories).map(x=>x[0]+': '+x[1]),'','IMPORTS (primeiros 300)',...a.imports.slice(0,300),'','EXPORTS relevantes',...a.exports.filter(x=>/android_main|JNI_OnLoad|^Java_/.test(x))];
+ return lines.join('\n');
+}
+function updateAnalysis(){
+ const selected=$('mainLib').value||$('profileLib').value;
+ const a=analyses.find(x=>x.path===selected)||analyses[0];
+ $('report').textContent=makeReport(a);
+ $('symbolSummary').textContent=a?(a.imports.length+' imports · '+a.exports.length+' exports · '+a.needed.length+' dependências'): 'Nenhuma biblioteca analisada.';
+ $('entryType').value=a?(a.nativeActivity?'NativeActivity/android_main':(a.jniOnLoad||a.javaExports.length?'JNI':'Entrada não identificada')):'Não analisado';
+ $('compatStatus').textContent=a?(describeCompat(a)+'. A análise não garante que o jogo será executável; dependências, símbolos desconhecidos e chamadas JNI ainda precisam de validação.'): 'Nenhuma biblioteca ARM64 compatível encontrada.';
+}
+async function inspectPackage(file){
+ loaded=null;entries=[];analyses=[];activeProfile=null;mappingRaw='';mappingName='';
+ $('filename').textContent=file.name;$('status').textContent='Lendo contêiner e analisando bibliotecas…';
+ $('mainLib').replaceChildren();$('profileLib').replaceChildren();
+ try{
+  if(!window.JSZip)throw new Error('JSZip não carregou. Atualize a página.');
   const zip=await JSZip.loadAsync(file);const files=Object.values(zip.files).filter(x=>!x.dir);
-  const paths=files.map(x=>x.name);const libs=paths.filter(x=>/\.so$/i.test(x));const dex=paths.filter(x=>/(^|\/)classes\d*\.dex$/i.test(x));const assets=paths.filter(x=>/^assets\//i.test(x));
-  const abis=[...new Set(libs.map(x=>{const m=x.match(/lib\/([^/]+)\//);return m?.[1]||'ABI não identificada';}))];
-  const manifest=zip.file('AndroidManifest.xml');let manifestInfo='AndroidManifest.xml: '+(manifest?'presente (normalmente binário AXML)':'ausente');
-  const report=['Arquivo: '+file.name,'Tamanho: '+(file.size/1048576).toFixed(2)+' MiB','Entradas: '+files.length,'ABI(s): '+(abis.join(', ')||'nenhuma biblioteca nativa encontrada'),manifestInfo,'','BIBLIOTECAS NATIVAS',...(libs.length?libs:['Nenhuma .so encontrada']),'','DEX',...(dex.length?dex:['Nenhum classes*.dex encontrado']),'','ASSETS (primeiros 250)',...(assets.slice(0,250).length?assets.slice(0,250):['Nenhum asset encontrado'])];
-  loaded=zip;entries=paths;$('abi').textContent=abis.join(', ')||'não nativa';$('libs').textContent=libs.length;$('dex').textContent=dex.length;$('assets').textContent=assets.length;$('report').textContent=report.join('\n');$('status').textContent='Análise concluída. Nenhum arquivo foi enviado.';$('export').disabled=false;
- }catch(err){$('status').textContent='Falha ao analisar: '+err.message;$('status').className='bad';}
-});
-$('export').onclick=async()=>{
- if(!loaded)return;$('export').disabled=true;$('status').textContent='Extraindo arquivos…';
+  entries=files.map(x=>x.name);
+  const libs=files.filter(x=>/^lib\/arm64-v8a\/.*\.so$/i.test(x.name));
+  const assets=files.filter(x=>/^assets\//i.test(x.name));
+  for(const f of libs){const b=await f.async('uint8array');analyses.push(analyzeElf(b,f.name));}
+  const abiDirs=[...new Set(files.map(x=>{const m=x.name.match(/^lib\/([^/]+)\//i);return m?m[1]:null;}).filter(Boolean))];
+  $('abi').textContent=abiDirs.join(', ')||'sem libs';
+  $('libs').textContent=files.filter(x=>/\.so$/i.test(x.name)).length;
+  $('imports').textContent=analyses.reduce((n,a)=>n+a.imports.length,0);
+  $('assets').textContent=assets.length;
+  const choices=analyses.slice().sort((a,b)=>{
+   const fa=files.find(x=>x.name===a.path),fb=files.find(x=>x.name===b.path);
+   return (fb?fb._data?.uncompressedSize||0:0)-(fa?fa._data?.uncompressedSize||0:0);
+  });
+  for(const [id,arr] of [['mainLib',choices],['profileLib',choices]]){
+   const el=$(id);const none=document.createElement('option');none.value='';none.textContent=arr.length?'Selecione uma biblioteca':'Nenhuma lib/arm64-v8a/*.so';el.append(none);
+   for(const a of arr){const o=document.createElement('option');o.value=a.path;o.textContent=a.path+' · '+describeCompat(a);el.append(o);}
+   el.disabled=!arr.length;
+  }
+  const best=choices.find(a=>a.nativeActivity)||choices[0];
+  if(best){$('mainLib').value=best.path;$('profileLib').value=best.path;}
+  loaded=zip;
+  $('libRows').replaceChildren();
+  if(!analyses.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="5" class="muted">Não foram encontradas bibliotecas em lib/arm64-v8a/.</td>';$('libRows').append(tr);}
+  for(const a of analyses){
+   const tr=document.createElement('tr');
+   for(const val of [a.path,a.abi,a.nativeActivity?'android_main':a.jniOnLoad?'JNI_OnLoad':a.javaExports.length?'Java_*':'—',String(a.imports.length),describeCompat(a)]){
+    const td=document.createElement('td');td.textContent=val;tr.append(td);
+   }
+   $('libRows').append(tr);
+  }
+  $('status').textContent='Pacote analisado no navegador. Nenhum APK foi enviado.';
+  $('status').className='good';
+  $('exportBundle').disabled=false;
+  $('bundleStatus').textContent=entries.length+' arquivos prontos para exportação.';
+  $('entryType').value='Selecione uma lib para ver o tipo de entrada';
+  updateAnalysis();
+  loadSavedProfile();
+ }catch(e){$('status').textContent='Falha: '+e.message;$('status').className='bad';loaded=null;$('exportBundle').disabled=true;}
+}
+function loadSavedProfile(){
+ const key=profileKey();
  try{
-  const out=new JSZip();const base='nextos-port-source/';
-  const manifest={format:'VulkanGames NextOS source extraction',created:new Date().toISOString(),notice:'Extraction only; not a runnable port. Requires SO loader and per-game compatibility work.',files:entries};
-  out.file(base+'EXTRACTION-REPORT.json',JSON.stringify(manifest,null,2));
-  for(const path of entries){const data=await loaded.file(path).async('uint8array');out.file(base+'apk/'+path,data);}
-  out.file(base+'README.txt','NEXTOS UNIVERSAL WEB — SOURCE EXTRACTION\n\nThe original APK contents are preserved under apk/. Native libraries are not automatically converted into a Linux port. A compatible ARM64 SO loader, JNI shim, graphics/audio shims and per-game fixes are still required.\n');
-  const blob=await out.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3}});
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(($('filename').textContent||'android-game.apk').replace(/\.(apk|xapk|apks|zip)$/i,''))+'-nextos-source.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$('status').textContent='Pacote de extração gerado e baixado.';$('status').className='good';
- }catch(err){$('status').textContent='Erro na extração: '+err.message;$('status').className='bad';}
- finally{$('export').disabled=false;}
+  const raw=localStorage.getItem(key);
+  if(raw){const p=JSON.parse(raw);applyProfile(p);}
+  else{activeProfile=null;renderMappings(defaultKeys(),defaultPads());$('profileStatus').textContent='Ainda não existe perfil salvo para este jogo.';$('exportProfile').disabled=true;}
+ }catch(e){$('profileStatus').textContent='Não foi possível ler o perfil salvo.';}
+}
+function renderMappings(keys,pads){
+ const body=$('mappingRows');body.replaceChildren();
+ for(const [action] of actions){
+  const tr=document.createElement('tr');
+  const name=document.createElement('td');name.textContent=action;
+  const key=document.createElement('td');key.textContent=keys[action]||'—';
+  const capture=document.createElement('td');const btn=document.createElement('button');btn.type='button';btn.textContent='Capturar tecla';btn.className='secondary';btn.dataset.keyAction=action;capture.append(btn);
+  const gp=document.createElement('td');const gbtn=document.createElement('button');gbtn.type='button';gbtn.textContent=pads[action]||'—';gbtn.className='secondary';gbtn.dataset.padAction=action;gp.append(gbtn);
+  tr.append(name,key,capture,gp);body.append(tr);
+ }
+}
+function startKeyCapture(action){
+ pendingKeyAction=action;$('padStatus').textContent='Pressione uma tecla para '+action+' (Esc cancela).';
+}
+document.addEventListener('keydown',e=>{
+ if(!pendingKeyAction)return;
+ e.preventDefault();if(e.code==='Escape'){pendingKeyAction=null;$('padStatus').textContent='Captura cancelada.';return;}
+ const p=currentProfile();p.keyMap=p.keyMap||defaultKeys();p.keyMap[pendingKeyAction]=e.code;activeProfile=p;pendingKeyAction=null;
+ renderMappings(p.keyMap,p.gamepadMap||defaultPads());$('padStatus').textContent='Tecla '+e.code+' atribuída.';saveProfile(true);
+},true);
+$('mappingRows').addEventListener('click',e=>{
+ const a=e.target.dataset.keyAction;if(a)startKeyCapture(a);
+ const gp=e.target.dataset.padAction;if(gp)detectPadButton(gp);
+});
+function detectPadButton(action){
+ const start=performance.now();$('padStatus').textContent='Pressione um botão no controle…';
+ const before=navigator.getGamepads?navigator.getGamepads():[];
+ if(![...before].some(Boolean)){$('padStatus').textContent='Conecte um controle e tente novamente.';return;}
+ const prior=new Map();
+ const poll=()=>{
+  const list=navigator.getGamepads?navigator.getGamepads():[];
+  for(const pad of list){if(!pad)continue;const last=prior.get(pad.index)||[];
+   for(let i=0;i<pad.buttons.length;i++){const pressed=pad.buttons[i].pressed;if(pressed&&!last[i]){const p=currentProfile();p.gamepadMap=p.gamepadMap||defaultPads();p.gamepadMap[action]='button-'+i;activeProfile=p;renderMappings(p.keyMap||defaultKeys(),p.gamepadMap);$('padStatus').textContent=pad.id+': '+action+' = button-'+i;saveProfile(true);return;}}
+   prior.set(pad.index,pad.buttons.map(b=>b.pressed));
+  }
+  if(performance.now()-start<7000)requestAnimationFrame(poll);else $('padStatus').textContent='Tempo esgotado. Tente novamente.';
+ };
+ requestAnimationFrame(poll);
+}
+$('detectPad').onclick=()=>{
+ const pads=navigator.getGamepads?navigator.getGamepads():[];
+ const p=[...pads].find(Boolean);
+ $('padStatus').textContent=p?'Conectado: '+p.id+' · '+p.buttons.length+' botões · '+p.axes.length+' eixos':'Nenhum controle detectado. Conecte por USB/Bluetooth e pressione um botão.';
 };
+$('apk').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)inspectPackage(f);});
+$('mainLib').addEventListener('change',()=>{$('profileLib').value=$('mainLib').value;updateAnalysis();});
+$('profileLib').addEventListener('change',()=>{$('mainLib').value=$('profileLib').value;updateAnalysis();});
+$('saveProfile').onclick=()=>saveProfile(false);
+$('loadProfile').onclick=loadSavedProfile;
+$('exportProfile').onclick=()=>{
+ const p=currentProfile();const payload={...p,analysis:analyses.find(a=>a.path===p.library)||null};
+ downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),(p.gameName||'nextos-game').replace(/[^a-z0-9_-]+/gi,'_')+'.nextos-profile.json');
+};
+$('mappingFile').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ mappingRaw=await f.text();mappingName=f.name;
+ $('mappingFileName').textContent=f.name+' · '+f.size+' bytes';
+ $('mappingPreview').textContent=mappingRaw.slice(0,12000)+(mappingRaw.length>12000?'\n\n[prévia limitada; conteúdo completo será guardado no perfil]':'');
+ const p=currentProfile();p.mappingText=mappingRaw;p.mappingFileName=mappingName;activeProfile=p;
+ $('profileStatus').textContent='Arquivo '+f.name+' anexado ao perfil. O interpretador específico será ajustado quando o formato for confirmado.';
+ saveProfile(true);
+});
+$('exportBundle').onclick=async()=>{
+ if(!loaded)return;
+ const btn=$('exportBundle');btn.disabled=true;$('bundleStatus').textContent='Gerando pacote…';
+ try{
+  const out=new JSZip(),p=currentProfile(),chosen=analyses.find(a=>a.path===p.library)||null;
+  const plan={
+   format:'VulkanGames NextOS port preparation v1',createdAt:new Date().toISOString(),
+   sourcePackage:$('filename').textContent,source:'User-provided APK; files are not uploaded',
+   runtimeTarget:'GEX Linux AArch64 guest; NextOS loader must be built as a Linux AArch64 executable',
+   sourcePins:{nextos:'https://github.com/initdream/nextos_ports_android',nextosLicense:'Apache-2.0',gex:'95fb079c93bb1e46835e5fa6d807db5d01dd1491',gexLicense:'AGPL-3.0-only'},
+   selectedLibrary:chosen,allLibraries:analyses,profile:p,
+   compatibility:{nativeActivity:!!(chosen&&chosen.nativeActivity),jniDriverRequired:!!(chosen&&(!chosen.nativeActivity&&(chosen.jniOnLoad||chosen.javaExports.length))),unresolvedImports:chosen?chosen.imports.filter(s=>/^(A|ANative|egl|sl|JNI_|Java_|__system_property_)/.test(s)):[]},
+   stages:{apkExtraction:'implemented',elfAnalysis:'implemented',perGameProfiles:'implemented',mappingImport:'raw file preserved; parser pending actual sample',nextosLoaderInGex:'not built',runtimeExecution:'not implemented'}
+  };
+  out.file('nextos/PORT-PLAN.json',JSON.stringify(plan,null,2));
+  out.file('nextos/PROFILE.json',JSON.stringify(p,null,2));
+  out.file('nextos/README.txt','VulkanGames NextOS APK PORT PREPARATION\n\nThis archive contains extracted user-provided APK files and an ELF analysis/profile.\nIt is NOT a runnable port. The NextOS ARM64 loader still has to be built for the GEX Linux AArch64 guest and validated against the selected game.\nNativeActivity (android_main) is the first compatibility target. JNI-heavy apps need per-game work.\n\nNextOS source: https://github.com/initdream/nextos_ports_android (Apache-2.0)\nGEX runtime: https://github.com/BrowserPorts/stellite-gex (AGPL-3.0-only)\n');
+  if(mappingRaw)out.file('nextos/config/'+mappingName,mappingRaw);
+  for(const path of entries){const f=loaded.file(path);if(f&&!f.dir)out.file('apk/'+path,await f.async('uint8array'));}
+  const blob=await out.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:2},streamFiles:true});
+  downloadBlob(blob,(p.gameName||'android-game').replace(/[^a-z0-9_-]+/gi,'_')+'-nextos-port-preparation.zip');
+  $('bundleStatus').textContent='Pacote de preparação gerado. Ele ainda não é executável.';
+  $('bundleStatus').className='good';
+ }catch(e){$('bundleStatus').textContent='Erro ao gerar: '+e.message;$('bundleStatus').className='bad';}
+ finally{btn.disabled=false;}
+};
+$('clear').onclick=()=>{
+ loaded=null;entries=[];analyses=[];activeProfile=null;mappingRaw='';mappingName='';
+ $('apk').value='';$('mappingFile').value='';$('filename').textContent='Nenhum pacote selecionado';$('status').textContent='Aguardando arquivo.';
+ $('abi').textContent='—';$('libs').textContent='0';$('imports').textContent='0';$('assets').textContent='0';$('entryType').value='Não analisado';
+ $('report').textContent='O relatório técnico aparecerá aqui.';$('symbolSummary').textContent='Nenhuma biblioteca analisada.';
+ $('libRows').innerHTML='<tr><td colspan="5" class="muted">Carregue um APK para analisar.</td></tr>';$('mainLib').innerHTML='<option value="">Aguardando APK</option>';$('profileLib').innerHTML='<option value="">Nenhuma selecionada</option>';
+ $('compatStatus').textContent='O diagnóstico de compatibilidade aparecerá aqui.';$('mappingPreview').textContent='O conteúdo do arquivo de mapeamento aparecerá aqui.';$('mappingFileName').textContent='Nenhum arquivo importado';
+ $('exportBundle').disabled=true;$('exportProfile').disabled=true;$('bundleStatus').textContent='Selecione um APK para habilitar a exportação.';$('profileStatus').textContent='Nenhum perfil salvo nesta sessão.';
+ renderMappings(defaultKeys(),defaultPads());
+};
+renderMappings(defaultKeys(),defaultPads());
 </script></body></html>
