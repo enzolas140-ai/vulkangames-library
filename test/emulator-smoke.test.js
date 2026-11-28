@@ -13,14 +13,22 @@ test('application JavaScript parses', () => {
   assert.doesNotThrow(() => new vm.Script(inline));
 });
 
-test('all eight systems use documented EmulatorJS system identifiers', () => {
+test('all nine systems use documented EmulatorJS system identifiers', () => {
   const match = inline.match(/const CORE=(\{[^\n]+\});/);
   assert.ok(match, 'CORE map exists');
   const core = vm.runInNewContext('(' + match[1] + ')');
   assert.deepEqual({ ...core }, {
     gb: 'gb', gbc: 'gb', gba: 'gba', nes: 'nes',
-    snes: 'snes', megadrive: 'segaMD', psx: 'psx', nds: 'nds'
+    snes: 'snes', megadrive: 'segaMD', psx: 'psx', psp: 'psp', nds: 'nds'
   });
+});
+
+test('PSP uses PPSSPP threads and requests browser isolation before launching', () => {
+  assert.match(html, /data-system="psp"/);
+  assert.match(inline, /window\.EJS_threads=system==='psp'/);
+  assert.match(inline, /params\.set\('isolatePsp','1'\)/);
+  assert.match(inline, /function resumePspLaunch\(\)/);
+  assert.match(html, /isolatePsp/);
 });
 
 test('game IDs are numeric and stable', () => {
