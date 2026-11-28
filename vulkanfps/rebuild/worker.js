@@ -482,9 +482,35 @@ export class MatchRoom extends DurableObject {
       crouchHeld: crouch, slidePressed: crouch && !p.lastCrouchHeld,
       dashPressed: dash && !p.lastDashHeld, sprintHeld: input.sprintHeld === true,
     }, dt, {
-      resolveMotion(position, delta) {
-        const x = clamp(position.x + delta.x, -45, 45);
-        const z = clamp(position.z + delta.z, -45, 45);
+      resolveMotion(position, delta, capsule) {
+        const bounds = 27.3;
+        let x = position.x + delta.x;
+        let z = position.z + delta.z;
+        const radius = Math.hypot(x, z);
+        if (radius > bounds) {
+          const scale = bounds / radius;
+          x *= scale;
+          z *= scale;
+        }
+        const playerRadius = capsule.sliding ? 0.42 : capsule.crouched ? 0.46 : 0.52;
+        for (let index = 0; index < 8; index++) {
+          const angle = (index / 8) * Math.PI * 2 + Math.PI / 8;
+          const ox = Math.cos(angle) * 19.5;
+          const oz = Math.sin(angle) * 19.5;
+          const dx = x - ox;
+          const dz = z - oz;
+          const minDistance = 1.65 + playerRadius;
+          const distance = Math.hypot(dx, dz);
+          if (distance < minDistance && distance > 0.0001) {
+            const scale = minDistance / distance;
+            const pushedX = ox + dx * scale;
+            const pushedZ = oz + dz * scale;
+            const tryX = Math.hypot(pushedX - position.x, z - position.z);
+            const tryZ = Math.hypot(x - position.x, pushedZ - position.z);
+            if (tryX >= tryZ) x = pushedX;
+            else z = pushedZ;
+          }
+        }
         let y = position.y + delta.y;
         const grounded = y <= 0;
         if (grounded) y = 0;
@@ -499,7 +525,7 @@ export class MatchRoom extends DurableObject {
     p.lastFireHeld = firing;
     const events = [];
     if (p.weapon === 0) {
-      if (pressed && now - p.lastScytheAt >= WEAPONS[0].cooldown) {
+      if (firing && now - p.lastScytheAt >= WEAPONS[0].cooldown) {
         p.lastScytheAt = now;
         p.scytheCombo = p.scytheCombo % 3 + 1;
         const victim = this.findTarget(p, WEAPONS[0]);
