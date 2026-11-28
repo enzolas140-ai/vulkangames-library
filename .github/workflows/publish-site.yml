@@ -93,6 +93,21 @@ jobs:
       - name: Patch PS2 player for the VulkanGames storage gateway
         run: node scripts/patch-ps2-storage.mjs
 
+      - name: Preserve generated ARM64 runtime assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git fetch origin gh-pages; then
+            if git cat-file -e origin/gh-pages:arm64 2>/dev/null; then
+              git archive origin/gh-pages arm64 | tar -x -C .
+              echo "Preserved existing ARM64 runtime assets from gh-pages."
+            else
+              echo "No previously published ARM64 runtime assets; the ARM64 build workflow will add them."
+            fi
+          else
+            echo "gh-pages does not exist yet; the ARM64 build workflow will add its generated assets."
+          fi
+
       - name: Publish GitHub Pages branch
         uses: peaceiris/actions-gh-pages@v4
         with:
