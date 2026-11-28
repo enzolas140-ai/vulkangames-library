@@ -334,7 +334,7 @@ async function createRoom(request, env) {
 async function joinRoom(request, env, player, code) {
   const url = new URL(request.url);
   const map = MAPS.has(url.searchParams.get("map")) ? url.searchParams.get("map") : "caldera";
-  const mode = url.searchParams.get("mode") === "ranked" ? "ranked" : "casual";
+  const mode = "casual"; // Ranked is only enabled through validated matchmaking, never a client query parameter.
   const headers = new Headers(request.headers);
   headers.set("X-Vulkan-Player-Id", player.player_id);
   headers.set("X-Vulkan-Player-Name", player.username);

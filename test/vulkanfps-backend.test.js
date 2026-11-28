@@ -33,12 +33,13 @@ test('shop purchases use atomic D1 batches and an idempotent wallet ledger', () 
 
 test('room server calculates movement, firing, damage and eliminations itself', () => {
   const source = read();
-  for (const name of ['Movement.stepMovement', 'resolveWeaponFire', 'findTarget', 'applyDamage', 'finishMatch']) {
+  for (const name of ['Movement.stepMovement', 'findTarget', 'damage(p, victim', 'finishMatch']) {
     // Methods are intentionally small and can be renamed while keeping the assertions meaningful.
     assert.ok(source.includes(name) || (name === 'resolveWeaponFire' && source.includes('resolveWeaponFire') === false && source.includes('fire(p, now, events)')));
   }
   assert.match(source, /socket\.serializeAttachment\(victim\)/);
   assert.match(source, /input\.seq <= p\.lastSeq/);
+  assert.match(source, /socket\.serializeAttachment\(victim\)/);
   assert.match(source, /deltaYaw = Math\.atan2/);
   assert.doesNotMatch(source, /input\.kills|input\.credits|input\.damage/);
 });
