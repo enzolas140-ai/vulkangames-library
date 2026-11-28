@@ -1,0 +1,43 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const gameHtml = fs.readFileSync('vulkanfps/index.html', 'utf8');
+const gameJs = fs.readFileSync('vulkanfps/game.js', 'utf8');
+const worker = fs.readFileSync('vulkanfps/worker.js', 'utf8');
+const catalog = JSON.parse(fs.readFileSync('catalog.json', 'utf8'));
+
+test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', () => {
+  const entry = catalog.games.find(game => game.title === 'VulkanFPS: Arena de Lava');
+  assert.ok(entry);
+  assert.equal(entry.system, 'html');
+  assert.equal(entry.type, 'html');
+  assert.equal(entry.url, './vulkanfps/index.html');
+  assert.ok(fs.existsSync('vulkanfps/index.html'));
+  assert.ok(fs.existsSync('vulkanfps/cover.svg'));
+});
+
+test('VulkanFPS includes three original volcanic arenas and three weapons', () => {
+  for (const name of ['CRATERA RUBRA', 'FORNALHA 09', 'CÂNION OBSIDIANA']) assert.ok(gameJs.includes(name));
+  for (const name of ['MAGMA-9', 'OBSIDIAN AR', 'FISSURE SG']) assert.ok(gameJs.includes(name));
+  assert.match(gameHtml, /id="game-canvas"/);
+  assert.match(gameHtml, /id="joystick"/);
+  assert.match(gameHtml, /id="fire-btn"/);
+});
+
+test('VulkanFPS multiplayer has room-based WebSockets and eight-player capacity', () => {
+  assert.match(worker, /class GameRoom extends DurableObject/);
+  assert.match(worker, /acceptWebSocket/);
+  assert.match(worker, /webSocketMessage/);
+  assert.match(worker, /getByName\(roomCode\)/);
+  assert.match(worker, /MAX_PLAYERS = 8/);
+  assert.match(gameJs, /SERVER_URL/);
+  assert.match(gameJs, /new WebSocket/);
+});
+
+test('VulkanFPS client contains keyboard, touch, and authoritative network input paths', () => {
+  assert.match(gameJs, /function movePlayer/);
+  assert.match(gameJs, /function updateJoystick/);
+  assert.match(gameJs, /function sendNetwork/);
+  assert.match(gameJs, /fire: state\.fireHeld \|\| key\.has\('Mouse0'\)/);
+});
