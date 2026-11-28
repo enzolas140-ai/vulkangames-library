@@ -5636,6 +5636,18 @@
 			chooseDisc({ kind: 'file', file, name: file.name, size: file.size }, handle || null);
 			ensureRuntime();
 		},
+		// Remote discs are streamed from the VulkanGames Worker; only the ISO header is checked here.
+		insertUrl(url, name, hold) {
+			audioUnlock();
+			hideDiscMenu();
+			pageLog(`Disc library: ${name}`);
+			page.autoBoot = !hold;
+			page.bootHeld = !!hold;
+			page.litWait = true;
+			page.lit = false;
+			loadDiscFromUrl(url);
+			ensureRuntime();
+		},
 		// The held boot goes.
 		release() {
 			if (!page.bootHeld)
