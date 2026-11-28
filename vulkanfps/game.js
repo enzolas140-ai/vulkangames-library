@@ -31,13 +31,13 @@ const state = {
   running: false, paused: false, keys: new Set(), bots: [], remote: new Map(), obstacles: [],
   effects: [], particles: [], weaponIndex: 0, ammo: [24, 36, 8], reserve: [144, 216, 48],
   hp: 100, armor: 50, kills: 0, deaths: 0, score: 0, wave: 1,
-  yaw: 0, pitch: 0, x: 0, y: 0, z: 14, vy: 0, onGround: true,
+  yaw: 0, pitch: -0.10, x: 0, y: 0, z: 14, vy: 0, onGround: true,
   fireHeld: false, jumpHeld: false, reloadHeld: false, lastShot: 0, lastNet: 0,
   lastBotSpawn: 0, lastSnapshot: 0, clock: 0, duration: 300, shake: 0,
   touchMove: { x: 0, y: 0 }, touchLook: null, joystickPointer: null,
   selfName: 'VULKAN PILOT', renderer: null, scene: null, camera: null, weaponRig: null,
   raycaster: new THREE.Raycaster(), botMeshes: [], remoteMeshes: new Map(), localPlayer: null,
-  mapGroup: null, arenaRadius: 46, lavaZones: [], mouseLocked: false, snd: null, lastHud: 0, lookSensitivity: 0.85, weaponModels: []
+  mapGroup: null, basaltTexture: null, arenaRadius: 46, lavaZones: [], mouseLocked: false, snd: null, lastHud: 0, lookSensitivity: 0.85, weaponModels: []
 };
 
 const mat = (color, roughness = 0.86, metalness = 0.12, emissive = 0x000000, intensity = 0) =>
@@ -295,12 +295,14 @@ function addDeadTree(group, x, z, scale = 1) {
   group.add(scar);
 }
 function addTerrace(group, inner, outer, y, color) {
-  const material = rockMaterial(color);
+  const material = new THREE.MeshStandardMaterial({
+    map: state.basaltTexture, color, roughness: 0.97, metalness: 0.02, flatShading: true
+  });
   const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 112, 1), material);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = y;
   group.add(ring);
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(outer, outer, 0.28, 112, 1, true), rockMaterial(0x282a35));
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(outer, outer, 0.28, 112, 1, true), rockMaterial(0x34313c));
   wall.position.y = y - 0.1;
   group.add(wall);
 }
@@ -314,7 +316,7 @@ function addStonePavement(group) {
       if(inLava) continue;
       const shape=new THREE.Shape();
       const count=5+Math.floor(Math.random()*3);
-      const rx=1.9+Math.random()*0.65, rz=1.55+Math.random()*0.65;
+      const rx=2.15+Math.random()*0.72, rz=1.9+Math.random()*0.72;
       for(let k=0;k<count;k++){
         const a=k/count*Math.PI*2+(Math.random()-0.5)*0.18;
         const r=0.78+Math.random()*0.22;
@@ -359,6 +361,7 @@ function buildArena(mapId) {
   state.scene.fog = new THREE.Fog(0x83c3ea, 64, 150);
 
   const texture = createBasaltTexture();
+  state.basaltTexture = texture;
   const floorMat = new THREE.MeshStandardMaterial({ map: texture, color: 0xffffff, roughness: 0.98, metalness: 0.02, flatShading: true });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), floorMat);
   floor.rotation.x = -Math.PI / 2;
@@ -451,7 +454,7 @@ function buildWeapon() {
   arm.add(forearm);
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.19,0.22,7),sleeve);
   cuff.rotation.x=-0.88; cuff.rotation.z=-0.26; cuff.position.set(0.01,-0.33,0.25); arm.add(cuff);
-  arm.position.set(0.31,-0.48,-0.5); arm.scale.setScalar(0.82);
+  arm.position.set(0.27,-0.50,-0.52); arm.scale.setScalar(0.76);
   state.camera.add(arm);
 
   for (let i=0;i<3;i++) {
@@ -489,9 +492,9 @@ function buildWeapon() {
       const pump=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.42,7),orange);
       pump.rotation.x=Math.PI/2; pump.position.set(0,-0.02,-0.68); rig.add(pump);
     }
-    rig.position.set(0.47,-0.39,-0.82);
+    rig.position.set(0.52,-0.45,-0.92);
     rig.rotation.set(-0.04,0.02,-0.025);
-    rig.scale.setScalar((i===2?0.93:1)*0.76);
+    rig.scale.setScalar((i===2?0.93:1)*0.62);
     rig.visible=i===0;
     state.camera.add(rig);
     state.weaponModels.push(rig);
@@ -573,11 +576,11 @@ function createMonster() {
 }
 function addBot(index) {
   const closeSpawns = [
-    {x:-2,z:-5},{x:7,z:-12},{x:16,z:-18},{x:-15,z:3},{x:25,z:-5},{x:-25,z:5}
+    {x:0,z:0},{x:7,z:-12},{x:16,z:-18},{x:-15,z:3},{x:25,z:-5},{x:-25,z:5}
   ];
   const p = closeSpawns[index % closeSpawns.length] || spawnPoint(index + 3);
   const mesh = createMonster();
-  mesh.scale.setScalar(1.42);
+  mesh.scale.setScalar(1.72);
   mesh.position.set(p.x, 0, p.z);
   state.scene.add(mesh);
   const bot = { mesh, x: p.x, z: p.z, hp: 100, alive: true, targetAt: 0, fireAt: performance.now() + 1300 + Math.random() * 1200, name: 'LAVA BEAST-' + (index + 1), phase: Math.random() * 5 };
