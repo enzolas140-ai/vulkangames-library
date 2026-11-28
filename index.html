@@ -60,16 +60,12 @@ button,.btn,select,input{touch-action:manipulation}
 .active-category{align-self:center;color:#e8a1af;font-size:13px;font-weight:800;margin-right:auto}
 @media(max-width:850px){.library-layout{grid-template-columns:1fr;gap:12px}.platform-sidebar{position:static;padding:11px}.sidebar-title{padding-bottom:8px}.platform-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.platform-link{font-size:13px;padding:9px}.sidebar-note{display:none}}
 @media(max-width:440px){.platform-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-link{font-size:12px;padding:8px 7px}.active-category{width:100%;order:3}}
-/* Página inicial dedicada ao Zombie Tsunami */
-.site-nav,.platform-sidebar,.hero label.btn,.hero a.btn,.toolbar,#romFile,.panel,.notice{display:none!important}
 </style></head>
 <body>
 <header>
 <div class="brand">VULKAN<span>GAMES</span> <small style="font-size:14px;color:#a8b2c5">ARCADE</small></div>
 <p>Seu espaço para jogar clássicos retrô no navegador.</p>
-<nav class="site-nav" aria-label="Navegação principal">
-
-</nav>
+<nav class="site-nav" aria-label="Navegação principal"><a class="active" href="./">JOGOS</a></nav>
 </header>
 <main>
 <div class="library-layout">
@@ -92,8 +88,7 @@ button,.btn,select,input{touch-action:manipulation}
 <div class="sidebar-note">Cada console tem sua própria categoria. Jogos HTML ficam separados das ROMs de console.</div>
 </aside>
 <div class="library-content">
-<section class="hero"><div><h1>Zombie Tsunami</h1><div class="muted">Jogue a adaptação independente em HTML5 diretamente no navegador.</div></div><label class="btn" for="romFile">＋ Abrir ROM / ZIP</label><a class="btn secondary" href="./arm64.html">CARREGAR PORTS</a><input id="romFile" type="file" hidden accept=".gb,.gbc,.gba,.nes,.sfc,.smc,.md,.smd,.gen,.cue,.ccd,.m3u,.chd,.pbp,.img,.mdf,.toc,.cbn,.nds,.zip" multiple></section>
-<div class="toolbar" style="justify-content:flex-end"><a class="btn secondary" href="./admin.html">⚙ Cadastrar jogos autorizados</a></div>
+<section class="hero"><div><h1>Biblioteca de jogos</h1><div class="muted">Escolha um jogo e jogue diretamente no navegador.</div></div></section>
 <div class="toolbar"><input id="search" placeholder="Buscar jogo…"><span class="active-category" id="activeCategory">Todos os jogos</span><button class="secondary" id="refresh">Atualizar catálogo</button></div>
 <div id="status" class="muted" role="status">Carregando catálogo…</div><section id="games" class="grid"></section>
 <section id="playerWrap"><div id="playerHead"><strong id="playing">Emulador</strong><button class="secondary" id="close">Fechar jogo</button></div><div id="game"></div></section>
@@ -101,7 +96,7 @@ button,.btn,select,input{touch-action:manipulation}
 <div class="notice"><strong>Compatibilidade:</strong> EmulatorJS oferece menu próprio para controles, gamepads, volume, tela cheia e salvamento. O navegador pode bloquear áudio até o primeiro clique. ZIP comum é extraído no navegador; discos PS1 com vários arquivos dependem da estrutura CUE/BIN e do núcleo. Jogos e BIOS comerciais não são fornecidos aqui.</div>
 </div>
 </div>
-</main><footer>VulkanGames · Zombie Tsunami HTML5 independente por Tiino14 · Não é uma versão oficial da Mobigame. <a href="https://github.com/Tiino14/zombie-tsunami" target="_blank" rel="noopener" style="color:#e85c70">Código-fonte e créditos</a>.</footer>
+</main><footer>VulkanGames · Emulação por EmulatorJS · Use apenas arquivos que você possui ou tem autorização para usar.</footer>
 
 <script>
 const CORE={gb:'gb',gbc:'gb',gba:'gba',nes:'nes',snes:'snes',megadrive:'segaMD',psx:'psx',nds:'nds'};
