@@ -684,10 +684,7 @@ export default {
       if (path === "/api/purchase" && request.method === "POST") return purchase(request, env, player);
       if (path === "/api/loadout" && request.method === "PUT") return equip(request, env, player);
       if (path === "/api/rooms" && request.method === "POST") return createRoom(request, env, player);
-      const match = path.match(/^\/ws\/room\/([A-Z2-9]{6})$/);
-      if (match && request.method === "GET" && request.headers.get("Upgrade") === "websocket") {
-        return joinRoom(request, env, player, match[1]);
-      }
+      if (path === "/api/ws-ticket" && request.method === "POST") return issueWebSocketTicket(request, env, player);
       return respond(request, env, { error: "NOT_FOUND" }, 404);
     } catch (error) {
       console.error(JSON.stringify({ event: "request_error", path, error: String(error) }));
