@@ -50,7 +50,8 @@ replaceAfter(
   'BIOS auto boot control'
 );
 
-replaceExactly(
+replaceAfter(
+  'async function loadBiosFromUrl(param, autoBoot = true)',
   "const response = await fetch(url.href, { credentials: 'same-origin', cache: 'no-store' });",
   "const response = await fetch(url.href, { credentials: url.origin === location.origin ? 'same-origin' : 'omit', cache: 'no-store' });",
   'BIOS fetch credentials'
