@@ -17,6 +17,12 @@ test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', 
   assert.ok(fs.existsSync('vulkanfps/cover.svg'));
 });
 
+test('VulkanFPS spawns the player at the caldera center and turns training beasts toward the player', () => {
+  assert.match(gameJs, /const p = \{ x: 0, z: 0 \}/);
+  assert.match(gameJs, /bot\.mesh\.rotation\.y = Math\.atan2\(dx, -dz\)/);
+  assert.match(gameJs, /\{x:-4,z:-12\},\{x:10,z:-18\}/);
+});
+
 test('VulkanFPS overlays basalt texture onto the caldera terraces and pitches the camera toward the battlefield', () => {
   assert.match(gameJs, /state\.basaltTexture = texture/);
   assert.match(gameJs, /map: state\.basaltTexture/);

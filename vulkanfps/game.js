@@ -576,7 +576,7 @@ function createMonster() {
 }
 function addBot(index) {
   const closeSpawns = [
-    {x:0,z:0},{x:7,z:-12},{x:16,z:-18},{x:-15,z:3},{x:25,z:-5},{x:-25,z:5}
+    {x:-4,z:-12},{x:10,z:-18},{x:18,z:-25},{x:-10,z:6},{x:28,z:-6},{x:-28,z:8}
   ];
   const p = closeSpawns[index % closeSpawns.length] || spawnPoint(index + 3);
   const mesh = createMonster();
@@ -604,7 +604,7 @@ function collisionAt(x, z, radius = 0.48) {
   return false;
 }
 function respawnLocal() {
-  const p = { x: 0, z: 13 };
+  const p = { x: 0, z: 0 };
   state.x = p.x; state.z = p.z; state.y = 0; state.vy = 0; state.hp = 100; state.armor = 50;
   $('damage-overlay').classList.remove('active');
 }
@@ -896,7 +896,7 @@ function updateBots(dt, now) {
       if (!collisionAt(bot.x, nz, 0.5)) bot.z = nz;
     }
     bot.mesh.position.set(bot.x, 0, bot.z);
-    bot.mesh.rotation.y = Math.atan2(dx, dz);
+    bot.mesh.rotation.y = Math.atan2(dx, -dz);
     bot.mesh.position.y = 0.04 * Math.sin(now * 0.005 + bot.phase);
     if (dist < 27 && now > bot.fireAt) {
       bot.fireAt = now + 1350 + Math.random() * 850;
