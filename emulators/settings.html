@@ -67,7 +67,7 @@ button.secondary,.btn.secondary{background:#251923;color:var(--text);border:1px 
  function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  function inferProfile(){
-   const r=get(keys.renderer,'gpu'),u=get(keys.upscale,'1'),p=get(keys.picture,'crisp');
+   const r=get(keys.renderer,'auto'),u=get(keys.upscale,'1'),p=get(keys.picture,'smooth');
    if(r==='sw'&&u==='1'&&p==='smooth')return 'compatibility';
    if(r==='gpu'&&u==='1'&&p==='crisp')return 'performance';
    if(r==='gpu'&&u==='2'&&p==='crisp')return 'quality';
@@ -77,9 +77,9 @@ button.secondary,.btn.secondary{background:#251923;color:var(--text);border:1px 
  function load(){
    $('language').value=get('vg.uiLanguage','pt-BR');
    $('launchMode').value=get('vg.launchMode','page');
-   $('renderer').value=get(keys.renderer,'gpu');
+   $('renderer').value=get(keys.renderer,'auto');
    $('upscale').value=get(keys.upscale,'1');
-   $('picture').value=get(keys.picture,'crisp');
+   $('picture').value=get(keys.picture,'smooth');
    $('profile').value=inferProfile();
    applyLanguage();
  }
