@@ -6,7 +6,7 @@ const page = fs.readFileSync('index.html', 'utf8');
 const catalog = JSON.parse(fs.readFileSync('catalog.json', 'utf8'));
 
 test('library exposes a platform sidebar with separate console and HTML filters', () => {
-  for (const system of ['psx', 'gba', 'gb', 'gbc', 'nes', 'snes', 'megadrive', 'nds', 'html']) {
+  for (const system of ['psx', 'psp', 'gba', 'gb', 'gbc', 'nes', 'snes', 'megadrive', 'nds', 'html']) {
     assert.match(page, new RegExp('data-system="' + system + '"'));
   }
   assert.match(page, /class="platform-sidebar"/);
