@@ -432,9 +432,10 @@ export class MatchRoom extends DurableObject {
       p.move.yaw += clamp(deltaYaw, -maxTurn, maxTurn);
     }
     if (Number.isFinite(requestedPitch)) {
+      const currentPitch = Number.isFinite(p.move.pitch) ? p.move.pitch : 0;
       const maxPitch = 10.0 * Math.max(0.001, (now - p.lastInputAt) / 1000);
       p.move.pitch = clamp(
-        p.move.pitch + clamp(requestedPitch - (p.move.pitch || 0), -maxPitch, maxPitch),
+        currentPitch + clamp(requestedPitch - currentPitch, -maxPitch, maxPitch),
         -1.35, 1.35
       );
     }
@@ -572,12 +573,14 @@ export class MatchRoom extends DurableObject {
     room.endedAt = Date.now();
     await this.ctx.storage.put("room", room);
     const players = currentPlayers.sort((a, b) => b.kills - a.kills || b.score - a.score);
-    const winner = players[0]?.id || null;
+    const winnerPlayer = players[0] || null;
+    const winner = winnerPlayer?.id || null;
+    const winningTeam = winnerPlayer?.team || null;
     await this.env.GAME_DB.prepare(
       "INSERT OR IGNORE INTO matches (match_id,mode,map_id,season_id,status,started_at,ended_at,winning_team,result_hash) " +
       "VALUES (?,?,?,'caldera-preseason','finished',?,?,?,?)"
     ).bind(room.id, room.mode, room.map, Math.floor(room.startedAt / 1000), Math.floor(room.endedAt / 1000),
-      winner, await digest(JSON.stringify(players))).run();
+      winningTeam, await digest(JSON.stringify(players))).run();
     for (let i = 0; i < players.length; i++) {
       const p = players[i], won = p.id === winner;
       const xp = 60 + p.kills * 18 + (won ? 100 : 0);
