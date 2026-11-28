@@ -168,7 +168,7 @@ function createBasaltTexture() {
   return texture;
 }
 function addCrack(group, points, width = 0.055, color = 0xff5424) {
-  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0.06, p[1])));
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0.19, p[1])));
   const mesh = new THREE.Mesh(
     new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), width, 5, false),
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.94 })
@@ -278,6 +278,18 @@ function addDeadTree(group, x, z, scale = 1) {
     [[x + 0.2 * scale, 5.5 * scale, z], [x + 0.8 * scale, 7.7 * scale, z + 0.5 * scale]]
   ];
   for (const pair of branches) cylinderBetween(group, pair[0], pair[1], 0.23 * scale, 0.075 * scale, bark, 5);
+  // Glowing vertical fissures are embedded in the front faces of the stacked rocks.
+  for(let c=0;c<3;c++){
+    const cx=x+(c-1)*0.62*scale;
+    const front=z+base*0.72;
+    const curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(cx,0.8*scale,front),
+      new THREE.Vector3(cx-0.22*scale,2.0*scale,front+0.04),
+      new THREE.Vector3(cx+0.14*scale,3.2*scale,front+0.08),
+      new THREE.Vector3(cx-0.1*scale,4.6*scale,front+0.1)
+    ]);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,0.045*scale,5,false),new THREE.MeshBasicMaterial({color:0xff5424})));
+  }
   const scar = new THREE.Mesh(new THREE.TorusGeometry(0.14 * scale, 0.045 * scale, 4, 7), glow);
   scar.position.set(x + 0.25 * scale, 2.4 * scale, z + 0.45 * scale);
   group.add(scar);
@@ -288,10 +300,39 @@ function addTerrace(group, inner, outer, y, color) {
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = y;
   group.add(ring);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(outer, 0.16, 5, 112), rockMaterial(0x171b25));
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = y + 0.08;
-  group.add(rim);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(outer, outer, 0.28, 112, 1, true), rockMaterial(0x282a35));
+  wall.position.y = y - 0.1;
+  group.add(wall);
+}
+function addStonePavement(group) {
+  const palette = [0x343440,0x45404a,0x393844,0x292e3a,0x504650,0x3c414c,0x2e303b];
+  for (let x=-45; x<=45; x+=5.7) {
+    for (let z=-45; z<=45; z+=5.7) {
+      const px=x+(Math.random()-0.5)*1.15, pz=z+(Math.random()-0.5)*1.15;
+      if (Math.hypot(px,pz)>47) continue;
+      const inLava=state.lavaZones.some(zone=>Math.abs(px-zone.x)<zone.w*0.5+1.0&&Math.abs(pz-zone.z)<zone.d*0.5+1.0);
+      if(inLava) continue;
+      const shape=new THREE.Shape();
+      const count=5+Math.floor(Math.random()*3);
+      const rx=1.9+Math.random()*0.65, rz=1.55+Math.random()*0.65;
+      for(let k=0;k<count;k++){
+        const a=k/count*Math.PI*2+(Math.random()-0.5)*0.18;
+        const r=0.78+Math.random()*0.22;
+        const vx=Math.cos(a)*rx*r, vy=Math.sin(a)*rz*r;
+        if(k===0)shape.moveTo(vx,vy);else shape.lineTo(vx,vy);
+      }
+      shape.closePath();
+      const geometry=new THREE.ExtrudeGeometry(shape,{depth:0.13+Math.random()*0.07,bevelEnabled:false,curveSegments:1});
+      geometry.rotateX(-Math.PI/2);
+      geometry.computeVertexNormals();
+      const tile=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({
+        color:palette[Math.floor(Math.random()*palette.length)],roughness:0.98,metalness:0.02,flatShading:true,side:THREE.DoubleSide
+      }));
+      tile.position.set(px,0.015+Math.random()*0.035,pz);
+      tile.rotation.y=Math.random()*Math.PI;
+      group.add(tile);
+    }
+  }
 }
 function addDistantMountains(group) {
   const mountainMat = rockMaterial(0x53677c);
@@ -323,6 +364,7 @@ function buildArena(mapId) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.2;
   group.add(floor);
+  addStonePavement(group);
 
   // Layered volcanic caldera: broad rings create the amphitheatre seen in the reference.
   addTerrace(group, 6, 10, 0.02, 0x393641);
@@ -409,7 +451,7 @@ function buildWeapon() {
   arm.add(forearm);
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.19,0.22,7),sleeve);
   cuff.rotation.x=-0.88; cuff.rotation.z=-0.26; cuff.position.set(0.01,-0.33,0.25); arm.add(cuff);
-  arm.position.set(0.26,-0.43,-0.48);
+  arm.position.set(0.31,-0.48,-0.5); arm.scale.setScalar(0.82);
   state.camera.add(arm);
 
   for (let i=0;i<3;i++) {
@@ -447,9 +489,9 @@ function buildWeapon() {
       const pump=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.42,7),orange);
       pump.rotation.x=Math.PI/2; pump.position.set(0,-0.02,-0.68); rig.add(pump);
     }
-    rig.position.set(0.39,-0.31,-0.7);
+    rig.position.set(0.47,-0.39,-0.82);
     rig.rotation.set(-0.04,0.02,-0.025);
-    rig.scale.setScalar(i===2?0.93:1);
+    rig.scale.setScalar((i===2?0.93:1)*0.76);
     rig.visible=i===0;
     state.camera.add(rig);
     state.weaponModels.push(rig);
@@ -530,8 +572,12 @@ function createMonster() {
   return root;
 }
 function addBot(index) {
-  const p = spawnPoint(index + 3);
+  const closeSpawns = [
+    {x:-2,z:-5},{x:7,z:-12},{x:-8,z:-17},{x:15,z:-23},{x:25,z:3},{x:-25,z:5}
+  ];
+  const p = closeSpawns[index % closeSpawns.length] || spawnPoint(index + 3);
   const mesh = createMonster();
+  mesh.scale.setScalar(1.42);
   mesh.position.set(p.x, 0, p.z);
   state.scene.add(mesh);
   const bot = { mesh, x: p.x, z: p.z, hp: 100, alive: true, targetAt: 0, fireAt: performance.now() + 1300 + Math.random() * 1200, name: 'LAVA BEAST-' + (index + 1), phase: Math.random() * 5 };
@@ -592,7 +638,7 @@ function showGame() {
   updateHud(true);
   requestAnimationFrame(frame);
   if (!matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints === 0) {
-    $('game-canvas').requestPointerLock?.();
+    $('lock-hint').classList.remove('hidden');
   }
 }
 function leaveGame() {
