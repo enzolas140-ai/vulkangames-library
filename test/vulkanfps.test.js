@@ -28,7 +28,7 @@ test('VulkanFPS has visible irregular basalt floor slabs and closer low-poly bea
   assert.match(gameJs, /function addStonePavement/);
   assert.match(gameJs, /new THREE\.ExtrudeGeometry\(shape/);
   assert.match(gameJs, /const closeSpawns = \[/);
-  assert.match(gameJs, /mesh\.scale\.setScalar\(1\.42\)/);
+  assert.match(gameJs, /mesh\.scale\.setScalar\(1\.72\)/);
   assert.match(gameJs, /rig\.scale\.setScalar\(\(i===2\?0\.93:1\)\*0\.76\)/);
 });
 
