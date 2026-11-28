@@ -218,7 +218,8 @@ export function createLavaScythes(camera) {
   rig.add(swingGlow);
 
   const hands = [left.userData.hand, right.userData.hand];
-  let attackTime = 0;
+  let attackTime = 1;
+  let attackCooldown = 0;
   let attackSide = 1;
   let dashPulse = 0;
   let combo = 0;
@@ -235,7 +236,8 @@ export function createLavaScythes(camera) {
 
   function update(dt, flags = {}) {
     clock += dt;
-    if (flags.fireHeld && !lastFire) attack();
+    attackCooldown = Math.max(0, attackCooldown - dt);
+    if (flags.fireHeld && attackCooldown <= 0) { attack(); attackCooldown = 0.42; }
     lastFire = Boolean(flags.fireHeld);
     if (flags.dash) dashPulse = 1;
     dashPulse = Math.max(0, dashPulse - dt * 4.5);
