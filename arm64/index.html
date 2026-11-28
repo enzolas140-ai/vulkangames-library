@@ -307,7 +307,12 @@ async function readGuestGraphics() {
 async function bootRuntime() {
   if (initialized) return;
   if (!navigator.gpu) throw new Error('Este navegador não expõe WebGPU. Use uma versão atual do Chrome ou Edge com aceleração gráfica ativada.');
-  sys = new System({ arch: 'aarch64', baseUrl: new URL('./runtime/', location.href).href, xcache: true });
+  // GEX resolves its kernel/shim/seed through page-env.js, independently of System.baseUrl.
+  // Pass the packaged runtime directory to the page and its system Worker before construction.
+  globalThis.GEX_ASSET_BASE = new URL('./runtime/', location.href).href;
+  globalThis.GEX_PAGE_PATH = location.pathname;
+  log('GEX assets: ' + new URL('gex/gex_kernel.wasm', globalThis.GEX_ASSET_BASE).href);
+  sys = new System({ arch: 'aarch64', baseUrl: globalThis.GEX_ASSET_BASE, xcache: true });
   systemCreated = true;
   fs = new MemoryFilesystem(sys, { max: MAX_UPLOAD + 64 * 1024 * 1024 });
   $('screen').style.display = 'block';
