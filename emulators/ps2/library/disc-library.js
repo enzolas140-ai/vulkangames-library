@@ -31,6 +31,7 @@ import { discSvg, hash } from './disc-art.js';
 import { makeDataSide, BOTTLE_SVG, BOTTLE_SIZE, NOZZLE, CLOTH_SVG, CLOTH_SIZE } from './disc-clean.js';
 
 const PHOTO_URL = new URL('./ps2.webp', import.meta.url).href;
+const ROMS_ORIGIN = 'https://vulkangames-roms.enzolas140.workers.dev';
 
 // Measured on the photo (1100 × 662): the tray's front panel, and how far and which way it travels
 // when the tray opens (along the console's side edges, about 136 mm of its 182 mm depth). The tray
@@ -193,6 +194,7 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 	let G = LAYOUTS.wide;
 	let mode = 'empty'; // empty | scanning | shelf | inserting | inserted | ejecting
 	let discs = [];
+	let remoteDiscs = [];
 	let pos = 0;
 	let target = 0;
 	let current = null;
@@ -448,6 +450,41 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 
 	// ------------------------------------------------------------------ reading a folder
 
+	async function loadRemoteShelf() {
+		try {
+			const response = await fetch(`${ROMS_ORIGIN}/api/ps2`, { mode: 'cors', cache: 'no-store' });
+			if (!response.ok)
+				throw new Error(`HTTP ${response.status}`);
+			const catalog = await response.json();
+			remoteDiscs = (catalog.files || [])
+				.filter((file) => /\\.(?:iso|chd|cso|zso|gz|bin|img)$/i.test(file.name || ''))
+				.map((file) => {
+					const fileName = String(file.name || file.key || 'PS2 game').split('/').pop();
+					const title = fileName.replace(/\\.(?:iso|chd|cso|zso|gz|bin|img)$/i, '').replace(/[-_]+/g, ' ').trim();
+					return {
+						file: null, handle: null, remote: true,
+						url: `${ROMS_ORIGIN}/file/${encodeURIComponent(file.key)}`,
+						fileName, title: title || fileName, size: Number(file.size) || 0,
+						serial: '', platform: 'ps2', media: 'Online', region: 'Online', cover: null,
+					};
+				});
+			if (!remoteDiscs.length)
+				return;
+			const localDiscs = discs.filter((disc) => !disc.remote);
+			if (mode === 'empty' || mode === 'shelf') {
+				discs = [...remoteDiscs, ...localDiscs];
+				showShelf();
+			}
+		} catch (error) {
+			if (mode === 'empty') {
+				els.intakeAside.textContent = 'Online library unavailable';
+				els.intakeError.textContent = 'Could not load the games from VulkanGames. You can still choose a local folder.';
+				els.intakeError.hidden = false;
+			}
+			console.warn('VulkanGames PS2 catalog:', error);
+		}
+	}
+
 	async function scan(files, handles = null) {
 		if (mode !== 'empty' && mode !== 'shelf' && mode !== 'scanning')
 			return;
@@ -457,7 +494,7 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 		const result = await readFolder(files, (done, total) => {
 			els.intakeAside.textContent = COPY.reading(done, total);
 		}, handles);
-		if (!result.discs.length) {
+		if (!result.discs.length && !remoteDiscs.length) {
 			els.intakeAside.textContent = COPY.drop;
 			els.intakeError.textContent = noDiscsText();
 			els.intakeError.hidden = false;
@@ -466,7 +503,7 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 				els.intakeTitle.focus();
 			return;
 		}
-		discs = result.discs;
+		discs = [...remoteDiscs, ...result.discs];
 		showShelf();
 	}
 
@@ -614,7 +651,10 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 			}
 			// Inside the press: the player starts its sound here, then opens the disc and boots it while
 			// the disc goes in.
-			host.insert(d.file, d.handle || null, cleaning);
+			if (d.url)
+				host.insertUrl(d.url, d.fileName, cleaning);
+			else
+				host.insert(d.file, d.handle || null, cleaning);
 		}
 		note('');
 		current = d;
@@ -1131,6 +1171,7 @@ export function createDiscLibrary(root, { host = null, onBooted = () => {}, clea
 	applyLayout();
 	setMode('empty');
 	restoreFolder();
+	loadRemoteShelf();
 	if (host && host.bios) {
 		renderBios();
 		setInterval(renderBios, 300);
