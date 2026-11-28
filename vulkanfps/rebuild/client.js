@@ -497,12 +497,9 @@ function handleServerMessage(message) {
       if (event.type === "damage" && event.victim === state.selfId) {
         audio.playDamage();
         $("game-screen").classList.add("damaged");
+        setTimeout(() => $("game-screen").classList.remove("damaged"), 120);
       } else if (event.type === "damage" && event.attacker === state.selfId) {
         audio.playHit();
-      }
-      if (event.type === "damage" && event.victim === state.selfId) {
-        $("game-screen").classList.add("damaged");
-        setTimeout(() => $("game-screen").classList.remove("damaged"), 120);
       }
     }
     return;

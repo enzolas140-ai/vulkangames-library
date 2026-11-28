@@ -513,8 +513,19 @@ export function createWorld(canvas, mapId = "caldera") {
     scene, camera, renderer, obstacles, spawn, resolveMotion, setCamera, addRemote, updateRemote, render, resize,
     dispose() {
       window.removeEventListener("resize", resize);
+      scene.traverse(node => {
+        if (node.geometry) node.geometry.dispose();
+        if (node.material) {
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          for (const material of materials) {
+            for (const value of Object.values(material)) {
+              if (value && value.isTexture) value.dispose();
+            }
+            material.dispose();
+          }
+        }
+      });
       renderer.dispose();
-      for (const avatar of avatars.values()) scene.remove(avatar);
       avatars.clear();
     },
   };

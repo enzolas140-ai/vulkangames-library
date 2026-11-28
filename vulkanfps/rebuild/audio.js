@@ -85,6 +85,9 @@ export class VulkanAudio {
     this.unlock().then(ok => {
       if (!ok || this.started) return;
       this.started = true;
+      const now = this.context.currentTime;
+      this.musicBus.gain.cancelScheduledValues(now);
+      this.musicBus.gain.setTargetAtTime(0.34, now, 0.12);
       this.step = 0;
       this.nextStepTime = this.context.currentTime + 0.12;
       this.scheduleAhead();
