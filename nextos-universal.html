@@ -91,6 +91,7 @@ footer{max-width:1100px;margin:26px auto;padding:0 18px 30px;color:var(--muted);
  VulkanGames NextOS APK Porter · NextOS ports_android (Apache-2.0) · GEX runtime (AGPL-3.0-only). Fontes: <a href="https://github.com/initdream/nextos_ports_android" target="_blank" rel="noopener">NextOS</a> · <a href="https://github.com/BrowserPorts/stellite-gex/tree/95fb079c93bb1e46835e5fa6d807db5d01dd1491" target="_blank" rel="noopener">GEX pin</a>. Use apenas APKs e dados que você tem direito de utilizar.
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="./nextos-web/elf-analyzer.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -154,64 +155,7 @@ function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-function safeText(bytes,off){
- let end=off;while(end<bytes.length&&bytes[end]!==0)end++;
- return new TextDecoder().decode(bytes.subarray(off,end));
-}
-function analyzeElf(bytes,path){
- const fail=reason=>({path,valid:false,reason,abi:'não reconhecida',needed:[],imports:[],exports:[],categories:{},nativeActivity:false,jniOnLoad:false,javaExports:[]});
- try{
-  if(bytes.length<64||bytes[0]!==0x7f||bytes[1]!==0x45||bytes[2]!==0x4c||bytes[3]!==0x46)return fail('Não é ELF.');
-  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-  if(bytes[4]!==2)return fail('ELF não é 64-bit.');
-  if(bytes[5]!==1)return fail('ELF não é little-endian.');
-  const machine=d.getUint16(18,true),type=d.getUint16(16,true);
-  if(machine!==183)return {...fail('Arquitetura ELF não é AArch64 (e_machine='+machine+').'),abi:'outra'};
-  const shoff=Number(d.getBigUint64(40,true)),shentsize=d.getUint16(58,true),shnum=d.getUint16(60,true),shstrndx=d.getUint16(62,true);
-  if(!Number.isSafeInteger(shoff)||shentsize<64||shnum===0||shoff+shentsize*shnum>bytes.length)return {...fail('Tabela de seções ausente ou inválida; não foi possível enumerar símbolos.'),abi:'arm64-v8a',type};
-  const sections=[];
-  for(let i=0;i<shnum;i++){
-   const o=shoff+i*shentsize;
-   sections.push({nameOff:d.getUint32(o,true),type:d.getUint32(o+4,true),addr:Number(d.getBigUint64(o+16,true)),offset:Number(d.getBigUint64(o+24,true)),size:Number(d.getBigUint64(o+32,true)),link:d.getUint32(o+40,true),entsize:Number(d.getBigUint64(o+56,true))});
-  }
-  const shstr=sections[shstrndx];
-  if(!shstr||shstr.offset+shstr.size>bytes.length)return fail('String table de seções inválida.');
-  for(const s of sections)s.name=safeText(bytes,shstr.offset+s.nameOff);
-  const imports=[],exports=[],needed=[];
-  for(const s of sections){
-   if(s.type===11&&s.link<sections.length){
-    const strings=sections[s.link],ent=s.entsize||24;
-    if(strings.offset+strings.size>bytes.length||s.offset+s.size>bytes.length||ent<24)continue;
-    for(let o=s.offset;o+24<=s.offset+s.size;o+=ent){
-     const nameOff=d.getUint32(o,true),shndx=d.getUint16(o+6,true);
-     if(nameOff>=strings.size)continue;
-     const name=safeText(bytes,strings.offset+nameOff);if(!name)continue;
-     if(shndx===0)imports.push(name);else exports.push(name);
-    }
-   }
-   if(s.type===6&&s.link<sections.length){
-    const strings=sections[s.link],ent=s.entsize||16;
-    if(strings.offset+strings.size>bytes.length||s.offset+s.size>bytes.length||ent<16)continue;
-    for(let o=s.offset;o+16<=s.offset+s.size;o+=ent){
-     const tag=Number(d.getBigInt64(o,true)),val=Number(d.getBigUint64(o+8,true));
-     if(tag===0)break;if(tag===1&&val<strings.size)needed.push(safeText(bytes,strings.offset+val));
-    }
-   }
-  }
-  const uniq=a=>[...new Set(a)].sort();
-  const im=uniq(imports),ex=uniq(exports),nd=uniq(needed);
-  const rules=[
-   ['JNI',/^(JNI_|Java_|_JNIEnv_)/],['Android Native',/^(ANative|A[A-Z]|android_app_|android_main$)/],
-   ['Android Log',/^__android_log_/],['EGL',/^egl[A-Z_]/],['OpenGL ES',/^gl[A-Z]/],
-   ['OpenSL ES',/^(sl[A-Z_]|SL_)/],['pthread / sem',/^(pthread_|sem_)/],
-   ['ARM ABI',/^(__aeabi_|__gnu_|__stack_chk_)/],['C++ ABI',/^(__cxa_|__gxx_|_Z)/],
-   ['Bionic libc',/^(__system_property_|__sF$|__errno$|__assert2$|arc4random|getprogname|strlcpy|strlcat)/]
-  ];
-  const categories={};for(const name of im){const hit=rules.find(r=>r[1].test(name));const cat=hit?hit[0]:'libc / outro';categories[cat]=(categories[cat]||0)+1;}
-  const nativeActivity=ex.includes('android_main'),jniOnLoad=ex.includes('JNI_OnLoad'),javaExports=ex.filter(x=>x.startsWith('Java_'));
-  return {path,valid:true,reason:'ELF64 AArch64',abi:'arm64-v8a',type:type===3?'ET_DYN':'ELF type '+type,needed:nd,imports:im,exports:ex,categories,nativeActivity,jniOnLoad,javaExports};
- }catch(e){return fail('Erro ao ler ELF: '+e.message);}
-}
+const analyzeElf = window.NextOSElfAnalyzer.analyzeElf;
 function describeCompat(a){
  if(!a||!a.valid)return 'ELF não analisável';
  if(a.nativeActivity)return 'Candidato NativeActivity — template NextOS';

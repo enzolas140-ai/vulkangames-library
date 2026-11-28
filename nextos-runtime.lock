@@ -1,0 +1,8 @@
+nextos_repository=https://github.com/initdream/nextos_ports_android
+nextos_commit=16690ca320116d24fef3b8a4a82878b0cef1fa61
+nextos_license=Apache-2.0
+gex_repository=https://github.com/BrowserPorts/stellite-gex
+gex_commit=95fb079c93bb1e46835e5fa6d807db5d01dd1491
+gex_license=AGPL-3.0-only
+integration_target=Linux AArch64 glibc guest inside GEX WebAssembly runtime
+status=APK analyzer and profile preparation only; NextOS loader bridge not yet built

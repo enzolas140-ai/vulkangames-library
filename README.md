@@ -29,6 +29,18 @@ A rota **Ports Linux ARM64 (experimental)** abre um launcher baseado no runtime 
 
 **Status:** camada genérica Linux AArch64 experimental. O launcher contém um teste inicial `uname -m`; a compatibilidade de cada jogo ainda precisa ser comprovada individualmente. Em particular, um port com bibliotecas Android/JNI não passa a ser compatível apenas por ter um loader ARM64.
 
+## Preparação de ports Android ARM64 (NextOS, experimental)
+
+A página **NEXTOS APK PORTER** (nextos-universal.html) recebe APK/XAPK/APKS localmente, identifica bibliotecas ELF64 AArch64, dependências DT_NEEDED, imports/exports e indicadores android_main / JNI_OnLoad. Ela mantém perfis de compatibilidade por jogo, captura mapeamento de teclado/controle e guarda o arquivo .conf/.cfg original para integração posterior.
+
+**Isto ainda não executa APKs.** A arquitetura planejada é compilar o loader NextOS como executável Linux AArch64 dentro do userspace glibc do GEX. O loader carregaria as .so ARM64 e usaria shims Android/JNI, EGL→SDL2/Mesa e OpenSL ES→SDL2. O GEX já fornece a tradução AArch64 para WebAssembly e integra Mesa/WebGPU, áudio WebAudio e controles de jogo no navegador, mas a ponte NextOS→GEX ainda precisa ser compilada e testada. NativeActivity será o primeiro alvo; jogos JNI-heavy exigem drivers específicos.
+
+- NextOS: Apache-2.0; preservar LICENSE/NOTICE e atribuições ao redistribuir.
+- GEX: AGPL-3.0-only; preservar avisos e disponibilizar fontes correspondentes das modificações distribuídas.
+- O relatório e o ZIP são preparação de port, não um executável. O arquivo .conf/.cfg é preservado; seu parser específico será concluído quando o formato real for fornecido.
+
+Plano técnico e revisões fixadas: nextos-web/PORTING-PLAN.md e nextos-runtime.lock.
+
 ## Formatos reconhecidos
 - GB/GBC: `.gb`, `.gbc`
 - GBA: `.gba`
