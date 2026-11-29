@@ -86,14 +86,57 @@ button,.btn,select,input{touch-action:manipulation}
 .active-category{align-self:center;color:#e8a1af;font-size:13px;font-weight:800;margin-right:auto}
 @media(max-width:850px){.library-layout{grid-template-columns:1fr;gap:12px}.platform-sidebar{position:static;padding:11px}.sidebar-title{padding-bottom:8px}.platform-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.platform-link{font-size:13px;padding:9px}.sidebar-note{display:none}}
 @media(max-width:440px){.platform-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-link{font-size:12px;padding:8px 7px}.active-category{width:100%;order:3}}
+
+/* Seção promocional 1VPN */
+.vpn-banner{margin:0 0 22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:24px;align-items:center;padding:clamp(20px,3.5vw,34px);border:1px solid #713047;border-radius:18px;background:radial-gradient(ellipse at 88% 12%,#67253b 0,#351b29 42%,#17151c 82%);box-shadow:0 12px 30px #0008;scroll-margin-top:18px}
+.vpn-kicker{color:#ff9aaa;font-size:11px;font-weight:950;letter-spacing:.18em;margin-bottom:9px}
+.vpn-pill{display:inline-flex;padding:5px 9px;border:1px solid #a94860;border-radius:999px;background:#200f19;color:#ffd6df;font-size:10px;font-weight:900;letter-spacing:.08em}
+.vpn-copy h2{font-size:clamp(27px,4vw,42px);line-height:1.08;margin:13px 0 9px;font-weight:950;letter-spacing:-.035em}
+.vpn-copy p{max-width:620px;margin:0;color:#e0d5dc;font-size:15px}
+.vpn-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.vpn-download{background:linear-gradient(135deg,#e44763,#a91e3d);box-shadow:0 5px 18px #b82b4a55}
+.vpn-source{background:#241923!important;border:1px solid #704051!important}
+.vpn-note{margin-top:12px;color:#bdb0b8;font-size:11px}
+.vpn-install{padding:18px;border:1px solid #623248;border-radius:13px;background:#100f16d9}
+.vpn-install-title{color:#ff9aaa;font-size:10px;font-weight:950;letter-spacing:.13em;margin-bottom:10px}
+.vpn-install ol{margin:0;padding-left:20px;color:#ded6de;font-size:13px}
+.vpn-install li{padding:4px 0}
+.vpn-install code{padding:2px 5px;border-radius:4px;background:#2b202a;color:#ffd3dc;font-size:12px}
+.vpn-version{margin-top:12px;padding-top:10px;border-top:1px solid #492837;color:#b7aab3;font-size:10px;letter-spacing:.07em}
+.vpn-version strong{color:#fff}
+@media(max-width:760px){.vpn-banner{grid-template-columns:1fr;gap:18px}.vpn-install{padding:15px}}
 </style></head>
 <body>
 <header>
 <div class="brand">VULKAN<span>GAMES</span> <small style="font-size:14px;color:#a8b2c5">ARCADE</small></div>
 <p>Seu espaço para jogar clássicos retrô no navegador.</p>
-<nav class="site-nav" aria-label="Navegação principal"><a class="active" href="./">JOGOS</a></nav>
+<nav class="site-nav" aria-label="Navegação principal"><a class="active" href="./">JOGOS</a><a href="#vpn">VPN</a></nav>
 </header>
 <main>
+<section class="vpn-banner" id="vpn" aria-labelledby="vpn-title">
+  <div class="vpn-copy">
+    <div class="vpn-kicker">VULKANGAMES • VPN</div>
+    <div class="vpn-pill">1VPN · EXTENSÃO PARA CHROME</div>
+    <h2 id="vpn-title">Cansado de bloqueios?</h2>
+    <p>Baixe o <strong>1VPN</strong> e navegue com mais liberdade. O pacote oficial para Chrome está disponível em ZIP.</p>
+    <div class="vpn-actions">
+      <a class="btn vpn-download" href="https://github.com/1vpn/browser-extension/releases/latest" target="_blank" rel="noopener noreferrer">⬇ Baixar ZIP do 1VPN</a>
+      <a class="btn secondary vpn-source" href="https://github.com/1vpn/browser-extension" target="_blank" rel="noopener noreferrer">Projeto oficial</a>
+    </div>
+    <div class="vpn-note">Download direcionado às releases oficiais do projeto 1VPN. Confira o arquivo Chrome na lista de assets.</div>
+  </div>
+  <div class="vpn-install">
+    <div class="vpn-install-title">COMO INSTALAR NO CHROME</div>
+    <ol>
+      <li><b>Baixe</b> o ZIP do Chrome na página oficial.</li>
+      <li><b>Extraia</b> o arquivo para uma pasta.</li>
+      <li>Abra <code>chrome://extensions</code>.</li>
+      <li>Ative o <b>Modo do desenvolvedor</b>.</li>
+      <li>Clique em <b>Carregar sem compactação</b> e selecione a pasta extraída.</li>
+    </ol>
+    <div class="vpn-version">VERSÃO MAIS RECENTE VERIFICADA: <strong>4.2.3</strong></div>
+  </div>
+</section>
 <div class="library-layout">
 <aside class="platform-sidebar" aria-label="Categorias de jogos">
 <div class="sidebar-title">BIBLIOTECA POR PLATAFORMA</div>
