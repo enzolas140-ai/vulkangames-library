@@ -200,15 +200,16 @@ function createScytheModel(parent, side) {
   return weapon;
 }
 
-export function createLavaScythes(camera) {
+export function createLavaScythes(camera, callbacks = {}) {
   const rig = new THREE.Group();
   rig.position.set(0, 0, 0);
   camera.add(rig);
   const left = createScytheModel(rig, -1);
   const right = createScytheModel(rig, 1);
-  right.position.x += 0.14;
-  right.position.y += 0.02;
-  left.rotation.z -= 0.09;
+  // One primary scythe in the operator's right hand; remove the crossed dual-weapon pose.
+  left.visible = false;
+  right.position.set(0.39, -0.25, -0.68);
+  right.rotation.set(0.05, -0.08, -0.24);
 
   const swingGlow = new THREE.Mesh(
     new THREE.TorusGeometry(0.8, 0.012, 5, 64, Math.PI * 1.1),
@@ -233,16 +234,17 @@ export function createLavaScythes(camera) {
       const center = bounds.getCenter(new THREE.Vector3());
       model.position.sub(center);
       model.position.set(0, -0.38, -0.72);
-      // Mount each weapon outside the reticle so the center of the screen stays readable.
-      for (const [name, side] of [["L Scythe Pivot", -1], ["R Scythe Pivot", 1]]) {
-        const pivot = model.getObjectByName(name);
-        if (!pivot) continue;
+      // The authored model contains two scythes. Keep only its right-hand pivot.
+      const leftPivot = model.getObjectByName("L Scythe Pivot");
+      if (leftPivot) leftPivot.visible = false;
+      const rightPivot = model.getObjectByName("R Scythe Pivot");
+      if (rightPivot) {
         const mount = new THREE.Group();
-        mount.position.set(side * 1.20, -0.08, 0.02);
-        mount.rotation.z = side * -0.14;
+        mount.position.set(0.42, -0.08, 0.02);
+        mount.rotation.set(0.02, -0.08, -0.22);
         model.add(mount);
-        pivot.parent.remove(pivot);
-        mount.add(pivot);
+        rightPivot.parent.remove(rightPivot);
+        mount.add(rightPivot);
       }
       model.rotation.set(0, 0, 0);
       model.traverse(node => {
@@ -288,7 +290,7 @@ export function createLavaScythes(camera) {
     activeGltfAction = action;
   }
 
-  const hands = [left.userData.hand, right.userData.hand];
+  const hands = [right.userData.hand];
   let attackTime = 1;
   let attackCooldown = 0;
   let attackSide = 1;
@@ -303,6 +305,7 @@ export function createLavaScythes(camera) {
     playGltfClip(combo === 3 ? "HeavyCombo" : "LightCombo");
     swingGlow.material.opacity = 0.9;
     swingGlow.scale.setScalar(0.7 + combo * 0.16);
+    callbacks.onAttack?.(combo);
   }
 
   function update(dt, flags = {}) {
@@ -337,12 +340,9 @@ export function createLavaScythes(camera) {
     const envelope = Math.sin(Math.PI * t);
     const swing = Math.sin(t * Math.PI) * envelope;
     const strike = attackTime < 0.42 ? swing * attackSide : 0;
-    left.rotation.y = -0.08 + strike * 1.08;
-    right.rotation.y = 0.08 - strike * 1.08;
-    left.rotation.z = -0.28 + strike * 0.72;
-    right.rotation.z = 0.28 - strike * 0.72;
-    left.rotation.x = Math.sin(clock * 2.4) * 0.014;
-    right.rotation.x = -Math.sin(clock * 2.4) * 0.014;
+    right.rotation.y = 0.08 - strike * 1.22;
+    right.rotation.z = 0.24 - strike * 0.88;
+    right.rotation.x = -Math.sin(clock * 2.4) * 0.014 + (attackTime < 0.42 ? envelope * 0.18 : 0);
     swingGlow.material.opacity = Math.max(0, swingGlow.material.opacity - dt * 3.6);
     swingGlow.rotation.z += dt * (attackSide * 5.0);
     for (const hand of hands) {
