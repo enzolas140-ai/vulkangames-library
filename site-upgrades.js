@@ -125,11 +125,6 @@ $('vg-review-form').addEventListener('submit',e=>{
  if(!writeReviews(all)){alert('Não foi possível salvar a avaliação neste navegador.');return}
  openReview(activeReview.title,activeReview.description);updateStats();
 });
-function openTraining(){
- if(typeof window.openEmbeddedFrame==='function')window.openEmbeddedFrame('./html-games/subwaysurfers-training.html?v=20261129-nocoin3','Subway Surfers: San Francisco · Modo Treino','game-frame');
- const touch=$('touchControls');if(touch){touch.classList.remove('enabled');touch.setAttribute('aria-pressed','false')}
- const touchButton=$('toggleTouchControls');if(touchButton)touchButton.setAttribute('aria-pressed','false');
-}
 function enrich(card){
  if(card.dataset.vgEnriched==='1')return;
  const body=card.querySelector('.gamebody'),heading=body?.querySelector('h3');if(!body||!heading)return;
@@ -137,18 +132,12 @@ function enrich(card){
  const play=body.querySelector(':scope > button'),actions=document.createElement('div');actions.className='vg-card-actions';
  if(play){play.classList.add('vg-play');actions.append(play)}
  const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.className='vg-secondary';reviewButton.textContent='Resenhas';reviewButton.onclick=()=>openReview(title,description);actions.append(reviewButton);
- if(/subway surfers/i.test(title)){const train=document.createElement('button');train.type='button';train.className='vg-secondary';train.textContent='Treinar';train.title='Abrir a variante de treino do Subway Surfers';train.onclick=e=>{e.stopPropagation();openTraining()};actions.append(train)}
  const meta=document.createElement('div');meta.className='vg-card-meta';const rating=document.createElement('span'),count=document.createElement('span');rating.className='vg-rating';count.className='vg-count';meta.append(rating,count);
  body.append(actions);if(play)body.insertBefore(meta,actions);else body.append(meta);
 }
 const grid=$('games');
 function decorate(){if(!grid)return;let added=false;grid.querySelectorAll('.game').forEach(card=>{if(card.dataset.vgEnriched!=='1'){enrich(card);added=true}});if(added)updateStats()}
 if(grid){new MutationObserver(decorate).observe(grid,{childList:true,subtree:true});decorate()}
-const playing=$('playing'),tools=document.querySelector('.player-tools');
-if(playing&&tools&&!$('vg-open-training')){
- const b=document.createElement('button');b.type='button';b.id='vg-open-training';b.className='secondary';b.textContent='Treinar';b.style.display='none';b.onclick=openTraining;tools.insertBefore(b,$('close'));
- const sync=()=>{b.style.display=/subway surfers/i.test(playing.textContent)?'inline-flex':'none'};
- new MutationObserver(sync).observe(playing,{childList:true,subtree:true,characterData:true});sync();
-}
+const playing=$('playing');
 window.addEventListener('storage',e=>{if(e.key==='vg-theme')applyTheme(get('vg-theme','volcano'));if(e.key==='vg-layout')applyLayout(get('vg-layout','grid'))});
 })();
