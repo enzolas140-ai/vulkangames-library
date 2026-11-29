@@ -53,7 +53,7 @@ let vgRemaining=180,vgInterval=null,vgRunning=false,vgEnd=0;
 const vgDuration=$('vg-duration'),vgTimer=$('vg-timer'),vgTrainStatus=$('vg-training-status');
 const vgFormat=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const vgUpdateTimer=()=>vgTimer.textContent=vgFormat(vgRemaining);
-const vgFinish=(complete)=>{if(!vgRunning)return;vgRunning=false;clearInterval(vgInterval);vgInterval=null;const elapsed=Math.max(0,Number(vgDuration.value)-vgRemaining);let sessions=[];try{sessions=JSON.parse(localStorage.getItem('vg-training-sessions')||'[]')}catch(e){}sessions.unshift({date:new Date().toISOString(),seconds:elapsed,noCoin:$('vg-nocoin').checked,completed:!!complete,game:vgGameTitle()});localStorage.setItem('vg-training-sessions',JSON.stringify(sessions.slice(0,60)));vgTrainStatus.textContent=complete?'Treino concluído! Cronômetro encerrado automaticamente.':'Sessão encerrada. Tempo registrado.';if($('vg-nocoin').checked)vgTrainStatus.textContent+=' Desafio No Coin registrado.'};
+const vgFinish=(complete)=>{if(!vgRunning)return;vgRunning=false;clearInterval(vgInterval);vgInterval=null;const elapsed=Math.max(0,Number(vgDuration.value)-vgRemaining);let sessions=[];try{sessions=JSON.parse(localStorage.getItem('vg-training-sessions')||'[]')}catch(e){}sessions.unshift({date:new Date().toISOString(),seconds:elapsed,noCoin:$('vg-nocoin').checked,completed:!!complete,game:vgGameTitle()});localStorage.setItem('vg-training-sessions',JSON.stringify(sessions.slice(0,60)));const stats=$('vg-profile-stats');if(stats){const total=sessions.reduce((n,x)=>n+x.seconds,0);stats.textContent='Sessões: '+sessions.length+' · tempo de treino: '+Math.floor(total/60)+' min.'}vgTrainStatus.textContent=complete?'Treino concluído! Cronômetro encerrado automaticamente.':'Sessão encerrada. Tempo registrado.';if($('vg-nocoin').checked)vgTrainStatus.textContent+=' Desafio No Coin registrado.'};
 const vgTick=()=>{vgRemaining=Math.max(0,Math.ceil((vgEnd-Date.now())/1000));vgUpdateTimer();if(vgRemaining<=0)vgFinish(true)};
 $('vg-training-start').onclick=()=>{if(vgRunning)return;vgRemaining=Number(vgDuration.value);vgEnd=Date.now()+vgRemaining*1000;vgRunning=true;vgTrainStatus.textContent=$('vg-nocoin').checked?'Desafio No Coin em andamento…':'Treino em andamento…';vgUpdateTimer();vgInterval=setInterval(vgTick,200)};
 $('vg-training-stop').onclick=()=>vgFinish(false);
@@ -65,5 +65,14 @@ const vgUpdateProfileStats=()=>{let ss=[];try{ss=JSON.parse(localStorage.getItem
 vgUpdateProfileStats();
 const vgGameNode=$('game');
 if(vgGameNode){const vgEnsureHud=()=>{if(!$('vg-hud'))vgGameNode.append(hud);if(!$('vg-loading'))vgGameNode.append(load)};new MutationObserver(vgEnsureHud).observe(vgGameNode,{childList:true})}
+
+
+const vgSetHeading=(id,kind,label)=>{const el=document.querySelector('#'+id+' h3');if(el)el.innerHTML=vgIcon(kind)+'<span>'+label+'</span>'};
+vgSetHeading('vg-control','pad','Central de controles');
+vgSetHeading('vg-extras','star','Recursos extras');
+vgSetHeading('vg-training','train','Modo treino');
+const vgProfileHeading=vgProfile.querySelector('b');if(vgProfileHeading)vgProfileHeading.innerHTML=vgIcon('hacker')+'<span>Perfil e progresso</span>';
+const vgLibraryHeading=lib.querySelector('b');if(vgLibraryHeading)vgLibraryHeading.innerHTML=vgIcon('star')+'<span>Minha biblioteca</span>';
+if(grid){const vgFavObserver=new MutationObserver(()=>grid.querySelectorAll('.vg-fav').forEach(btn=>{if(btn.textContent.trim()==='★'||btn.textContent.trim()==='☆')btn.innerHTML=vgIcon('star')}));vgFavObserver.observe(grid,{childList:true,subtree:true});grid.querySelectorAll('.vg-fav').forEach(btn=>{if(btn.textContent.trim()==='★'||btn.textContent.trim()==='☆')btn.innerHTML=vgIcon('star')})}
 
 })();
