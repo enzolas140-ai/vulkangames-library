@@ -507,7 +507,7 @@ const titleExt=ext(title||'');const format=EXT[titleExt]?titleExt:ext(gameUrl);c
 loaderScript=document.createElement('script');loaderScript.src=window.EJS_pathtodata+'loader.js';loaderScript.onload=()=>console.info('EmulatorJS loader carregado; aguarde a inicialização do núcleo.');loaderScript.onerror=()=>alert('Não foi possível carregar EmulatorJS. Confira a conexão e tente novamente.');document.body.append(loaderScript)}
 async function activateNoCoinWorker(){
  if(!('serviceWorker'in navigator))throw new Error('Service Worker não disponível');
- const scriptUrl=new URL('./html-games/training-worker.js?v=20261129-wasd2',location.href);
+ const scriptUrl=new URL('./html-games/training-worker.js?v=20261129-wasd3',location.href);
  const scopeUrl=new URL('./html-games/',location.href);
  const registration=await navigator.serviceWorker.register(scriptUrl.href,{scope:scopeUrl.pathname,updateViaCache:'none'});
  const worker=registration.installing||registration.waiting||registration.active;
