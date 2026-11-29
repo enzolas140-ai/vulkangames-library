@@ -1,5 +1,5 @@
 (()=>{'use strict';const $=id=>document.getElementById(id);
-const css='.vg-fav{position:absolute;top:8px;right:8px;z-index:4;padding:5px 9px!important;min-height:32px!important;background:#080a0dcc!important}.vg-fav[aria-pressed=true]{color:#ffe16b!important}#vg-library{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#11151d}#vg-library button{padding:7px 10px;font-size:12px}.player-tools button{width:42px;height:42px;min-width:42px;padding:8px!important;border:1px solid #66534a!important;background:linear-gradient(145deg,#292725,#101012)!important;color:#fff!important;border-radius:11px!important;box-shadow:inset 0 1px #ffffff18,0 4px 12px #0009}.player-tools button:hover{border-color:#ff762b!important;box-shadow:0 0 14px #ff762b55}.vg-icon{width:22px;height:22px;display:block;filter:drop-shadow(0 0 4px #ff762b99)}.vg-action{display:inline-flex!important;align-items:center;justify-content:center}#touchControls .touch-pad{width:var(--vg-touch-pad-size,150px);height:var(--vg-touch-pad-size,150px)}#touchControls .touch-actions{grid-template-columns:repeat(3,var(--vg-touch-action-size,54px));grid-auto-rows:var(--vg-touch-action-size,54px)}#vg-player-settings-dialog{width:min(460px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid #66534a;border-radius:16px;background:linear-gradient(145deg,#211f1e,#101012);color:#f5f7fb;padding:0;box-shadow:0 25px 90px #000d}#vg-player-settings-dialog::backdrop{background:#05070bd9;backdrop-filter:blur(5px)}.vg-player-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #514039;color:#ffc078;font-weight:900}.vg-player-settings-head button{width:34px;height:34px;border-radius:8px;background:#292725;color:white;border:1px solid #66534a;font-size:20px}.vg-player-settings-body{display:grid;gap:14px;padding:16px}.vg-player-setting{display:grid;gap:7px;color:#e8e1dc;font-size:14px;font-weight:700}.vg-player-setting select{width:100%;padding:10px;border:1px solid #66534a;border-radius:9px;background:#090a0c;color:#fff}.vg-player-setting-check{display:flex;gap:9px;align-items:center;color:#e8e1dc;font-size:14px}.vg-player-setting-note{font-size:12px;line-height:1.5;color:#b6b0ba}.vg-player-settings-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.vg-player-settings-actions button{padding:9px 13px;border:1px solid #66534a;border-radius:9px;background:#292725;color:#fff;font-weight:800}.vg-player-settings-actions button.primary{background:#9c3b23;border-color:#d36b3c}';
+const css='.vg-fav{position:absolute;top:8px;right:8px;z-index:4;padding:5px 9px!important;min-height:32px!important;background:#080a0dcc!important}.vg-fav[aria-pressed=true]{color:#ffe16b!important}#vg-library{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#11151d}#vg-library button{padding:7px 10px;font-size:12px}.player-tools button{width:42px;height:42px;min-width:42px;padding:8px!important;border:1px solid #66534a!important;background:linear-gradient(145deg,#292725,#101012)!important;color:#fff!important;border-radius:11px!important;box-shadow:inset 0 1px #ffffff18,0 4px 12px #0009}.player-tools button:hover{border-color:#ff762b!important;box-shadow:0 0 14px #ff762b55}.vg-icon{width:22px;height:22px;display:block;filter:drop-shadow(0 0 4px #ff762b99)}.vg-action{display:inline-flex!important;align-items:center;justify-content:center}#touchControls .touch-pad{width:var(--vg-touch-pad-size,150px);height:var(--vg-touch-pad-size,150px)}#touchControls .touch-actions{grid-template-columns:repeat(3,var(--vg-touch-action-size,54px));grid-auto-rows:var(--vg-touch-action-size,54px)}#vg-player-settings-dialog{width:min(460px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid #66534a;border-radius:16px;background:linear-gradient(145deg,#211f1e,#101012);color:#f5f7fb;padding:0;box-shadow:0 25px 90px #000d}#vg-player-settings-dialog::backdrop{background:#05070bd9;backdrop-filter:blur(5px)}.vg-player-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #514039;color:#ffc078;font-weight:900}.vg-player-settings-head button{width:34px;height:34px;border-radius:8px;background:#292725;color:white;border:1px solid #66534a;font-size:20px}.vg-player-settings-body{display:grid;gap:14px;padding:16px}.vg-player-setting{display:grid;gap:7px;color:#e8e1dc;font-size:14px;font-weight:700}.vg-player-setting select{width:100%;padding:10px;border:1px solid #66534a;border-radius:9px;background:#090a0c;color:#fff}.vg-player-setting-check{display:flex;gap:9px;align-items:center;color:#e8e1dc;font-size:14px}.vg-player-setting-note{font-size:12px;line-height:1.5;color:#b6b0ba}.vg-player-settings-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.vg-player-settings-actions button{padding:9px 13px;border:1px solid #66534a;border-radius:9px;background:#292725;color:#fff;font-weight:800}.vg-player-settings-actions button.primary{background:#9c3b23;border-color:#d36b3c}#vg-nocoin-hud{position:absolute;z-index:35;top:12px;left:12px;width:min(290px,calc(100% - 24px));padding:11px 13px 10px;border:1px solid #ffffff30;border-left:3px solid #ffb52e;border-radius:12px;background:#080a14e8;color:#fff;box-shadow:0 7px 24px #0009;backdrop-filter:blur(10px);pointer-events:auto}#vg-nocoin-hud[hidden]{display:none!important}.vg-nocoin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;font-weight:950;letter-spacing:.15em;color:#ffca67}.vg-nocoin-state{font-size:9px;letter-spacing:.1em;color:#b9c0cc;font-weight:900;margin-top:4px}.vg-nocoin-timer{font-size:clamp(25px,4vw,34px);font-weight:950;letter-spacing:.035em;color:#ffbf4b;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:3px}.vg-nocoin-line{display:flex;justify-content:space-between;gap:10px;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff24;font-size:10px;color:#adb5c2;font-weight:800}.vg-nocoin-line strong{color:#fff;font-variant-numeric:tabular-nums}.vg-nocoin-history{display:grid;gap:4px;margin-top:7px;font-size:10px;color:#adb5c2}.vg-nocoin-history div{display:flex;justify-content:space-between;gap:8px}.vg-nocoin-actions{display:flex;gap:6px;margin-top:8px}.vg-nocoin-actions button{padding:6px 9px;border:1px solid #ffffff35;border-radius:7px;background:#222838;color:#fff;font-size:10px;font-weight:800}.vg-nocoin-status{color:#b6c0cb;font-size:10px;line-height:1.4;margin-top:5px}#playerWrap:fullscreen #vg-nocoin-hud,#playerWrap.fullscreen-active #vg-nocoin-hud{top:10px;left:10px}';
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
 const tools=document.querySelector('.player-tools');
 document.body.classList.remove('hacker-mode');
@@ -36,16 +36,102 @@ $('vg-settings-apply-player')?.addEventListener('click',()=>settingsDialog.close
 settingsDialog.addEventListener('click',e=>{if(e.target===settingsDialog)settingsDialog.close()});
 
 const watchButton=$('vg-stopwatch');
-let watchRunning=false,watchStarted=0,watchElapsed=0,watchGame='';
-const updateWatchButton=()=>{if(!watchButton)return;watchButton.setAttribute('aria-pressed',watchRunning?'true':'false');watchButton.title=watchRunning?'Cronômetro ativo, sem mostrador — clique para pausar':'Cronômetro silencioso — clique para iniciar'};
-const saveWatch=()=>{try{const rows=JSON.parse(localStorage.getItem('vg-stopwatch-history-v1')||'[]');rows.unshift({game:watchGame,milliseconds:Math.round(watchElapsed),date:new Date().toISOString()});localStorage.setItem('vg-stopwatch-history-v1',JSON.stringify(rows.slice(0,30)))}catch(e){}};
-const startWatch=reset=>{if(reset)watchElapsed=0;if(!watchRunning){watchStarted=performance.now();watchRunning=true}updateWatchButton()};
-const stopWatch=()=>{if(watchRunning){watchElapsed+=performance.now()-watchStarted;watchRunning=false;saveWatch()}updateWatchButton()};
-watchButton?.addEventListener('click',()=>{if(watchRunning)stopWatch();else startWatch(false)});
-const playerWrap=$('playerWrap'),playingTitle=$('playing');
-const startForCurrentGame=()=>{const title=(playingTitle?.textContent||'').trim();if(!title||title==='Jogo')return;watchGame=title;startWatch(true)};
-if(playerWrap){new MutationObserver(()=>{if(playerWrap.classList.contains('is-open'))startForCurrentGame();else stopWatch()}).observe(playerWrap,{attributes:true,attributeFilter:['class']})}
-if(playingTitle)new MutationObserver(()=>{if(playerWrap?.classList.contains('is-open'))startForCurrentGame()}).observe(playingTitle,{childList:true,subtree:true,characterData:true});
+const gameRoot=$('game'),playerWrap=$('playerWrap'),playingTitle=$('playing');
+const noCoinHud=document.createElement('section');
+noCoinHud.id='vg-nocoin-hud';noCoinHud.hidden=true;
+noCoinHud.innerHTML='<div class="vg-nocoin-head"><span id="vg-nocoin-heading">NO COIN · SUBWAY SURFERS</span><span id="vg-nocoin-mode">AUTO</span></div><div class="vg-nocoin-timer" id="vg-nocoin-timer">00:00.00</div><div class="vg-nocoin-state" id="vg-nocoin-state">AGUARDANDO PARTIDA</div><div class="vg-nocoin-line"><span>RECORDE</span><strong id="vg-nocoin-best">--:--.--</strong></div><div class="vg-nocoin-line"><span>TENTATIVAS</span><strong id="vg-nocoin-count">0</strong></div><div class="vg-nocoin-history" id="vg-nocoin-history"></div><div class="vg-nocoin-status" id="vg-nocoin-note">O tempo começa quando a corrida iniciar e para ao coletar uma moeda.</div><div class="vg-nocoin-actions" id="vg-nocoin-manual" hidden><button type="button" id="vg-nocoin-start">Iniciar</button><button type="button" id="vg-nocoin-stop">Parar</button><button type="button" id="vg-nocoin-reset">Zerar</button></div>';
+gameRoot?.append(noCoinHud);
+const noCoinEls={heading:$('vg-nocoin-heading'),mode:$('vg-nocoin-mode'),timer:$('vg-nocoin-timer'),state:$('vg-nocoin-state'),best:$('vg-nocoin-best'),count:$('vg-nocoin-count'),history:$('vg-nocoin-history'),note:$('vg-nocoin-note'),manual:$('vg-nocoin-manual')};
+let currentStopwatchGame='',currentIsSubway=false,noCoinState='idle',noCoinStartedAt=0,noCoinElapsed=0,noCoinFrame=0;
+const noCoinFmt=ms=>{const t=Math.max(0,ms)/1000,m=Math.floor(t/60),s=Math.floor(t%60),cs=Math.floor(t%1*100);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')};
+const noCoinKeys=()=>currentIsSubway?{best:'vg-subway-nocoin-best-v1',attempts:'vg-subway-nocoin-attempts-v1'}:{best:'vg-stopwatch-best-'+currentStopwatchGame.toLowerCase().replace(/[^a-z0-9]+/g,'-'),attempts:'vg-stopwatch-attempts-'+currentStopwatchGame.toLowerCase().replace(/[^a-z0-9]+/g,'-')};
+const noCoinReadAttempts=()=>{try{return JSON.parse(localStorage.getItem(noCoinKeys().attempts)||'[]')}catch(e){return []}};
+const noCoinReadBest=()=>{try{return Number(localStorage.getItem(noCoinKeys().best))||0}catch(e){return 0}};
+function noCoinRefreshHistory(){
+ const rows=noCoinReadAttempts(),best=noCoinReadBest();
+ noCoinEls.best.textContent=best?noCoinFmt(best):'--:--.--';
+ noCoinEls.count.textContent=String(rows.length);
+ noCoinEls.history.replaceChildren();
+ rows.slice(0,3).forEach(item=>{
+  const line=document.createElement('div'),left=document.createElement('span'),right=document.createElement('strong');
+  left.textContent=item.reason==='coin'?'MOEDA COLETADA':item.reason==='end'?'CORRIDA FINALIZADA':'SESSÃO MANUAL';
+  right.textContent=noCoinFmt(item.milliseconds||0);line.append(left,right);noCoinEls.history.append(line);
+ });
+ if(!rows.length){const empty=document.createElement('div');empty.textContent='Nenhuma tentativa registrada ainda.';noCoinEls.history.append(empty)}
+}
+function noCoinUpdateButton(){
+ if(!watchButton)return;
+ watchButton.setAttribute('aria-pressed',String(!noCoinHud.hidden));
+ watchButton.title=noCoinHud.hidden?'Abrir cronômetro No Coin':'Ocultar cronômetro No Coin';
+}
+function noCoinDraw(){
+ const value=noCoinElapsed+(noCoinState==='running'?performance.now()-noCoinStartedAt:0);
+ noCoinEls.timer.textContent=noCoinFmt(value);
+ if(noCoinState==='running')noCoinFrame=requestAnimationFrame(noCoinDraw);
+}
+function noCoinStopLoop(){if(noCoinFrame)cancelAnimationFrame(noCoinFrame);noCoinFrame=0}
+function noCoinSetState(label){noCoinEls.state.textContent=label}
+function noCoinStart(reset){
+ if(noCoinState==='running')return;
+ noCoinStopLoop();
+ if(reset)noCoinElapsed=0;
+ noCoinStartedAt=performance.now();noCoinState='running';
+ noCoinHud.classList.remove('failed');noCoinHud.classList.add('running');
+ noCoinSetState(currentIsSubway?'CORRIDA ATIVA':'CRONÔMETRO EM ANDAMENTO');
+ noCoinDraw();
+}
+function noCoinStop(reason){
+ if(noCoinState!=='running')return;
+ noCoinElapsed+=performance.now()-noCoinStartedAt;noCoinStopLoop();
+ noCoinState=reason==='coin'?'coin':'ended';
+ noCoinHud.classList.remove('running');
+ if(reason==='coin'){noCoinHud.classList.add('failed');noCoinSetState('MOEDA COLETADA · FIM')}
+ else noCoinSetState(reason==='manual'?'TEMPO REGISTRADO':'FIM DA CORRIDA');
+ const keys=noCoinKeys(),rows=noCoinReadAttempts();
+ rows.unshift({date:new Date().toISOString(),milliseconds:Math.round(noCoinElapsed),reason});
+ try{localStorage.setItem(keys.attempts,JSON.stringify(rows.slice(0,100)))}catch(e){}
+ if(reason!=='coin'&&noCoinElapsed>noCoinReadBest()){try{localStorage.setItem(keys.best,String(Math.round(noCoinElapsed)))}catch(e){}}
+ noCoinEls.timer.textContent=noCoinFmt(noCoinElapsed);noCoinRefreshHistory();
+}
+function noCoinReset(){
+ noCoinStopLoop();noCoinState='idle';noCoinElapsed=0;noCoinHud.classList.remove('running','failed');
+ noCoinEls.timer.textContent='00:00.00';noCoinSetState(currentIsSubway?'AGUARDANDO PARTIDA':'PRONTO PARA INICIAR');noCoinRefreshHistory();
+}
+function noCoinSyncGame(){
+ const title=(playingTitle?.textContent||'').trim();
+ if(!title||title==='Jogo'||title===currentStopwatchGame)return;
+ currentStopwatchGame=title;currentIsSubway=/subway\s*surfers/i.test(title);
+ noCoinReset();
+ noCoinEls.heading.textContent=currentIsSubway?'NO COIN · SUBWAY SURFERS':'CRONÔMETRO';
+ noCoinEls.mode.textContent=currentIsSubway?'AUTO':'MANUAL';
+ noCoinEls.manual.hidden=currentIsSubway;
+ noCoinEls.note.textContent=currentIsSubway?'O tempo começa automaticamente no início da corrida e para quando uma moeda é coletada.':'Para este jogo, use Iniciar, Parar e Zerar. A detecção automática de moedas é específica do Subway Surfers.';
+ noCoinRefreshHistory();
+}
+watchButton?.addEventListener('click',()=>{
+ noCoinSyncGame();noCoinHud.hidden=!noCoinHud.hidden;noCoinUpdateButton();noCoinRefreshHistory();
+});
+$('vg-nocoin-start')?.addEventListener('click',()=>noCoinStart(true));
+$('vg-nocoin-stop')?.addEventListener('click',()=>noCoinStop('manual'));
+$('vg-nocoin-reset')?.addEventListener('click',noCoinReset);
+if(playingTitle)new MutationObserver(noCoinSyncGame).observe(playingTitle,{childList:true,subtree:true,characterData:true});
+if(playerWrap)new MutationObserver(()=>{
+ if(playerWrap.classList.contains('is-open'))noCoinSyncGame();
+ else noCoinReset();
+}).observe(playerWrap,{attributes:true,attributeFilter:['class']});
+window.addEventListener('message',event=>{
+ const frame=gameRoot?.querySelector('iframe[data-vg-nocoin="1"]');
+ if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin)return;
+ const message=event.data;
+ if(!message||message.source!=='vg-nocoin')return;
+ noCoinSyncGame();
+ if(message.type==='vg-nocoin-start')noCoinStart(true);
+ else if(message.type==='vg-nocoin-coin')noCoinStop('coin');
+ else if(message.type==='vg-nocoin-end')noCoinStop('end');
+});
+window.addEventListener('storage',event=>{if(event.key===noCoinKeys().best||event.key===noCoinKeys().attempts)noCoinRefreshHistory()});
+noCoinRefreshHistory();
+noCoinUpdateButton();
 
 const defaults={scale:1,reduceEffects:false,touchSize:'medium'};
 let playerSettings={...defaults};
