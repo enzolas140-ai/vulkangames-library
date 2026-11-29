@@ -448,7 +448,7 @@ function openEmbeddedFrame(url,title,kind){
  frame.allow='fullscreen; autoplay; gamepad; pointer-lock';
  frame.setAttribute('allowfullscreen','');
  frame.loading='eager';
- const subway=/subway\\s*surfers/i.test(title||'')&&/subwaysurferssanfrancisco.html/i.test(url||'');
+ const subway=/subway\s*surfers/i.test(title||'')&&/subwaysurferssanfrancisco.html/i.test(url||'');
  if(subway){
   frame.dataset.vgNocoin='1';
   frame.src='about:blank';
