@@ -151,6 +151,10 @@ test("legacy worker and game source remain in place for existing build checks", 
 });
 
 
+test("local catalog safely iterates the unlocked operator Set", () => {
+  assert.ok(client.includes("[...unlocked].filter(id => id !== \"pyrebound\")"));
+});
+
 test("WASD movement and weapon aim match the camera's forward direction", () => {
   assert.ok(movement.includes("const x = -sin * f + cos * s"));
   assert.ok(movement.includes("const z = -cos * f - sin * s"));
