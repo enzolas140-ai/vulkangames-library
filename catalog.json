@@ -221,6 +221,30 @@
       "url": "./serverbuild/index.html",
       "description": "Port WebGL de ULTRAKILL, versão 1.7a.",
       "cover": "https://cdn.akamai.steamstatic.com/steam/apps/1229490/library_600x900.jpg"
+    },
+    {
+      "title": "Quake III Arena",
+      "system": "html",
+      "type": "external",
+      "url": "https://quake.wolcott.cc/",
+      "description": "Quake 3 no navegador — entre em partidas e crie salas com amigos no site do projeto.",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/2200/library_600x900.jpg"
+    },
+    {
+      "title": "Grand Theft Auto: San Andreas",
+      "system": "html",
+      "type": "external",
+      "url": "https://quenq.com/apps/san-andreas/",
+      "description": "Explore San Andreas diretamente no navegador. O jogo abre no site do projeto.",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/12120/library_600x900.jpg"
+    },
+    {
+      "title": "Resident Evil 4",
+      "system": "html",
+      "type": "external",
+      "url": "https://residentevil4.online/",
+      "description": "Resident Evil 4 clássico no navegador. O jogo abre no site do projeto.",
+      "cover": "https://cdn.akamai.steamstatic.com/steam/apps/254700/library_600x900.jpg"
     }
   ]
 }
