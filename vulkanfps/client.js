@@ -125,7 +125,7 @@ function renderLocalCatalog() {
   state.inventory = [
     { item_id: "pyrebound-default", display_name: "PYREBOUND · FORJADO", item_type: "character_skin" },
     ...[...ownedItems].map(id => ({ item_id: id, display_name: id === "scythe-blue" ? "FOICES · AZURE FISSURE" : "FOICES · EMBER CORE", item_type: "scythe_skin" })),
-    ...unlocked.filter(id => id !== "pyrebound").map(id => ({ item_id: id, display_name: id === "ashen-guard" ? "ASHEN GUARD" : "OBSIDIAN CHOIR", item_type: "character_skin" })),
+    ...[...unlocked].filter(id => id !== "pyrebound").map(id => ({ item_id: id, display_name: id === "ashen-guard" ? "ASHEN GUARD" : "OBSIDIAN CHOIR", item_type: "character_skin" })),
   ];
   state.loadout = [];
   renderStore();
