@@ -89,12 +89,13 @@ test("3D operator previews include articulated finger bones and triangle countin
   assert.match(world, /OBSIDIAN CHOIR/);
 });
 
-test("lava scythes load the authored GLB and combat animation clips", () => {
-  assert.match(scythes, /vulkan-lava-scythes\.glb/);
-  assert.match(scythes, /LightCombo/);
-  assert.match(scythes, /HeavyCombo/);
-  assert.match(scythes, /DashStrike/);
-  assert.match(scythes, /GripFlex/);
+test("lava scythe uses one procedural right-hand weapon with animated fingers and swings", () => {
+  assert.doesNotMatch(scythes, /GLTFLoader|vulkan-lava-scythes\.glb/);
+  assert.match(scythes, /left\.visible = false/);
+  assert.match(scythes, /right\.position\.set\(0\.39, -0\.25, -0\.68\)/);
+  assert.match(scythes, /function attack\(\)/);
+  assert.match(scythes, /attackCooldown/);
+  assert.match(scythes, /hand\.userData\.fingers/);
   assert.match(scythes, /createLavaScythes/);
 });
 
