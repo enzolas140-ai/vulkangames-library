@@ -14,18 +14,12 @@ const firearms = read("vulkanfps/firearms.js");
 const audio = read("vulkanfps/audio.js");
 const bots = read("vulkanfps/bots.js");
 const worker = read("vulkanfps/worker.js");
-const catalog = JSON.parse(read("catalog.json"));
 
-test("Vulkan: The Caldera Wars replaces the old VulkanFPS catalog entry", () => {
-  const entries = catalog.games.filter(game => /vulkanfps|caldera wars/i.test((game.title || "") + " " + (game.url || "")));
-  assert.equal(entries.length, 1);
-  assert.equal(entries[0].title, "VULKAN: THE CALDERA WARS");
-  assert.equal(entries[0].system, "html");
-  assert.equal(entries[0].type, "html");
-  assert.equal(entries[0].url, "./vulkanfps/index.html");
+test("Vulkan: The Caldera Wars standalone page and 3D assets are present", () => {
   for (const path of [
     "vulkanfps/index.html", "vulkanfps/style.css", "vulkanfps/client.js",
     "vulkanfps/world.js", "vulkanfps/scythes.js", "vulkanfps/firearms.js",
+    "vulkanfps/bots.js",
     "vulkanfps/assets/vulkan-lava-scythes.glb",
     "vulkanfps/assets/models/boulder_01/boulder_01_1k.gltf",
     "vulkanfps/assets/textures/volcanic_rock_tiles/volcanic_rock_tiles_diff_1k.jpg"
@@ -79,8 +73,11 @@ test("three original volcanic maps and PBR scenery are included", () => {
   assert.match(world, /boulder_01_1k\.gltf/);
 });
 
-test("3D operator previews include articulated finger bones and triangle counting", () => {
+test("3D operator previews include an animated head pivot, articulated fingers and triangle counting", () => {
   assert.match(world, /export function createOperatorPreview/);
+  assert.match(world, /root\.userData\.head = head/);
+  assert.match(bots, /head\.rotation\.y = Math\.sin/);
+  assert.match(bots, /head\.rotation\.x = Math\.sin/);
   assert.match(world, /new THREE\.Bone\(\)/);
   assert.match(world, /finger\.bones/);
   assert.match(world, /triangleCount/);

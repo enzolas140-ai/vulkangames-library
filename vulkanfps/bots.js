@@ -43,6 +43,13 @@ export function createPracticeBots(world, player, callbacks = {}) {
     bot.mesh.userData.animTime += dt * (moving ? 9.5 : 2.0);
     const t = bot.mesh.userData.animTime;
     bot.mesh.position.y = moving ? Math.abs(Math.sin(t * 2)) * 0.035 : Math.sin(now * 1.8 + bot.phase) * 0.018;
+    const head = bot.mesh.userData.head;
+    if (head) {
+      const attack = bot.attackUntil > now ? 1 : 0;
+      head.rotation.y = Math.sin(t * 0.72 + bot.phase) * 0.15;
+      head.rotation.x = Math.sin(t * 0.9 + bot.phase) * 0.035 - attack * 0.1;
+      head.rotation.z = Math.sin(t * 0.52 + bot.phase) * 0.025;
+    }
     bot.mesh.userData.legs?.forEach(leg => {
       leg.rotation.x = moving ? Math.sin(t + leg.userData.side * Math.PI) * 0.52 : Math.sin(t * 0.6) * 0.025;
     });
