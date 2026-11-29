@@ -75,7 +75,7 @@ function loadGame(){
 }
 async function prepare(){
  if(!('serviceWorker'in navigator)){loadGame();state.textContent='SEM SINCRONIZAÇÃO';return}
- try{await navigator.serviceWorker.register('./training-worker.js',{scope:'./'});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await Promise.race([new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,4000))]);loadGame()}
+ try{await navigator.serviceWorker.register('./training-worker.js?v=20261129-nocoin2',{scope:'./'});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await Promise.race([new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true})),new Promise(resolve=>setTimeout(resolve,4000))]);loadGame()}
  catch(error){loadGame();state.textContent='SEM SINCRONIZAÇÃO'}
 }
 showBest();timer.textContent='00:00.00';prepare();window.addEventListener('beforeunload',stopLoop);
