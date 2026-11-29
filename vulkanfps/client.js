@@ -3,6 +3,7 @@ import "./input.js";
 import { createWorld, createOperatorPreview } from "./world.js";
 import { createLavaScythes } from "./scythes.js";
 import { createFirearmRig } from "./firearms.js";
+import { createPracticeBots } from "./bots.js";
 import { audio } from "./audio.js";
 
 const PROFILE_KEY = "vulkanfps-guest-profile-v1";
@@ -54,6 +55,8 @@ const state = {
   storeFilter: "all", activePanel: "play", game: null, scythes: null, firearms: null, currentWeapon: 0,
   controller: null, inputState: null, movement: null, sequence: 0, menuPreview: null,
   animationFrame: 0, running: false, paused: false, lastToast: 0, hudToastTimer: 0,
+  practiceBots: null, practiceKills: 0, practiceDeaths: 0,
+  localVitals: { hp: 100, shield: 50, respawning: false },
 };
 
 function toast(message, duration = 2600) {
@@ -70,6 +73,14 @@ function hudToast(message, duration = 1500) {
   element.classList.remove("hidden");
   clearTimeout(state.hudToastTimer);
   state.hudToastTimer = setTimeout(() => element.classList.add("hidden"), duration);
+}
+
+function updateWeaponQuickbar() {
+  document.querySelectorAll(".weapon-slot").forEach(slot => {
+    const selected = Number(slot.dataset.weaponSlot) === state.currentWeapon;
+    slot.classList.toggle("active", selected);
+    slot.setAttribute("aria-current", selected ? "true" : "false");
+  });
 }
 
 function showAuthMessage(message, error = false) {
@@ -407,9 +418,78 @@ function startGame() {
   $("hud-room").textContent = state.roomCode || "------";
   state.game = createWorld($("arena-canvas"), state.map);
   state.movement = Movement.createMovementState({ x: state.game.spawn.x, y: 0, z: state.game.spawn.z, yaw: 0 });
-  state.scythes = createLavaScythes(state.game.camera);
-  state.firearms = createFirearmRig(state.game.camera, { onFire: weapon => audio.playGun(weapon), onReload: () => audio.playReload() });
+  state.localVitals = { hp: 100, shield: 50, respawning: false };
+  state.practiceKills = 0;
+  state.practiceDeaths = 0;
+  state.practiceBots = state.roomCode === "TREINO" ? createPracticeBots(state.game, state.movement, {
+    onDamage: amount => {
+      if (state.localVitals.respawning) return;
+      const shieldLoss = Math.min(state.localVitals.shield, amount * 0.7);
+      state.localVitals.shield = Math.max(0, state.localVitals.shield - shieldLoss);
+      state.localVitals.hp = Math.max(0, state.localVitals.hp - (amount - shieldLoss));
+      $("hud-hp").textContent = Math.ceil(state.localVitals.hp);
+      $("hud-shield").textContent = Math.ceil(state.localVitals.shield);
+      $("hp-meter").style.width = state.localVitals.hp + "%";
+      $("shield-meter").style.width = (state.localVitals.shield / 50 * 100) + "%";
+      $("game-screen").classList.add("damaged");
+      setTimeout(() => $("game-screen").classList.remove("damaged"), 120);
+      audio.playDamage();
+      if (state.localVitals.hp <= 0) {
+        state.localVitals.respawning = true;
+        state.practiceDeaths++;
+        $("hud-deaths").textContent = state.practiceDeaths;
+        hudToast("OPERADOR DERRUBADO · RENASCENDO", 1800);
+        setTimeout(() => {
+          if (!state.running || !state.game || !state.movement) return;
+          state.movement.x = state.game.spawn.x;
+          state.movement.y = 0;
+          state.movement.z = state.game.spawn.z;
+          state.movement.vx = 0;
+          state.movement.vz = 0;
+          state.localVitals = { hp: 100, shield: 50, respawning: false };
+          $("hud-hp").textContent = "100";
+          $("hud-shield").textContent = "50";
+          $("hp-meter").style.width = "100%";
+          $("shield-meter").style.width = "100%";
+          hudToast("VOCÊ VOLTOU À ARENA");
+        }, 1350);
+      }
+    },
+    onEliminate: () => {
+      state.practiceKills++;
+      $("hud-kills").textContent = state.practiceKills;
+      if (state.profile) {
+        state.profile.kills = (state.profile.kills || 0) + 1;
+        state.profile.xp = (state.profile.xp || 0) + 30;
+        state.profile.credits = (state.profile.credits || 0) + 20;
+        state.profile.level = Math.min(100, 1 + Math.floor(state.profile.xp / 500));
+        saveGuestProfile();
+        updateProfileUI();
+      }
+      hudToast("INIMIGO ELIMINADO · +30 XP · +20 CINDER", 1900);
+    },
+    onPickup: value => {
+      if (state.profile) {
+        state.profile.credits = (state.profile.credits || 0) + value;
+        state.profile.xp = (state.profile.xp || 0) + 5;
+        saveGuestProfile();
+        updateProfileUI();
+      }
+      hudToast("CINDER COLETADO · +" + value, 1400);
+    },
+  }) : null;
+  state.scythes = createLavaScythes(state.game.camera, {
+    onAttack: () => state.practiceBots?.melee(),
+  });
+  state.firearms = createFirearmRig(state.game.camera, {
+    onFire: weapon => {
+      audio.playGun(weapon);
+      state.practiceBots?.shoot(weapon);
+    },
+    onReload: () => audio.playReload(),
+  });
   state.currentWeapon = 0;
+  updateWeaponQuickbar();
   state.inputState = Input.createInputState({ sensitivity: 0.0018, deadZone: 0.13 });
   state.controller = Input.bindInputControls(state.inputState, {
     canvas: $("arena-canvas"),
@@ -466,8 +546,10 @@ function startGame() {
         state.movement.pitch = Math.max(-1.35, Math.min(1.35, state.movement.pitch - controls.lookY * 0.00175));
         const result = Movement.stepMovement(state.movement, controls, fixedStep, state.game);
         if (controls.weaponSlot != null) state.currentWeapon = controls.weaponSlot;
+        if (controls.weaponDelta) state.currentWeapon = (state.currentWeapon + controls.weaponDelta + 5) % 5;
         state.currentWeapon = Math.max(0, Math.min(4, state.currentWeapon));
         state.firearms.setWeapon(state.currentWeapon);
+        updateWeaponQuickbar();
         state.firearms.setFiring(controls.fireHeld && state.currentWeapon !== 0);
         if (controls.reloadPressed) state.firearms.reload();
         state.firearms.update(fixedStep);
@@ -477,7 +559,7 @@ function startGame() {
           audio.playScythe((localCombo++ % 3) + 1);
           scytheSoundCooldown = 0.42;
         }
-        const weaponNames = ["LAVA SCYTHES", "EMBER RIFLE", "CINDER SHOTGUN", "OBSIDIAN RAIL", "FORGE PISTOL"];
+        const weaponNames = ["LAVA SCYTHE", "EMBER RIFLE", "CINDER SHOTGUN", "OBSIDIAN RAIL", "FORGE PISTOL"];
         $("hud-weapon-name").textContent = weaponNames[state.currentWeapon];
         const localAmmo = state.firearms.getAmmo();
         $("hud-ammo").textContent = state.currentWeapon === 0 ? "∞" :
@@ -491,6 +573,7 @@ function startGame() {
           fireHeld: controls.fireHeld && state.currentWeapon === 0, sliding: state.movement.sliding,
           dash: result.events.includes("dash"),
         });
+        state.practiceBots?.update(fixedStep, now / 1000);
         netAccumulator += fixedStep;
         if (state.socket && state.socket.readyState === WebSocket.OPEN && netAccumulator >= 1 / 30) {
           netAccumulator = 0;
@@ -638,6 +721,8 @@ function exitGame() {
   cancelAnimationFrame(state.animationFrame);
   state.controller?.destroy();
   state.controller = null;
+  state.practiceBots?.dispose();
+  state.practiceBots = null;
   state.scythes?.dispose();
   state.scythes = null;
   state.firearms?.dispose();
