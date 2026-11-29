@@ -12,6 +12,8 @@ const world = read("vulkanfps/world.js");
 const scythes = read("vulkanfps/scythes.js");
 const firearms = read("vulkanfps/firearms.js");
 const audio = read("vulkanfps/audio.js");
+const bots = read("vulkanfps/bots.js");
+const worker = read("vulkanfps/worker.js");
 const catalog = JSON.parse(read("catalog.json"));
 
 test("Vulkan: The Caldera Wars replaces the old VulkanFPS catalog entry", () => {
@@ -146,4 +148,34 @@ test("music and original combat sounds remain wired into the game", () => {
 test("legacy worker and game source remain in place for existing build checks", () => {
   assert.ok(fs.existsSync("vulkanfps/game.js"));
   assert.ok(fs.existsSync("vulkanfps/worker.js"));
+});
+
+
+test("WASD movement and weapon aim match the camera's forward direction", () => {
+  assert.ok(movement.includes("const x = -sin * f + cos * s"));
+  assert.ok(movement.includes("const z = -cos * f - sin * s"));
+  assert.ok(worker.includes("const dx = -Math.sin(player.yaw)"));
+  assert.ok(worker.includes("const dirX = -Math.sin(shooter.yaw)"));
+});
+
+test("offline practice has articulated bots, hitscan, melee attacks and Cinder drops", () => {
+  assert.ok(client.includes("createPracticeBots"));
+  assert.ok(client.includes("practiceBots?.update"));
+  assert.ok(client.includes("practiceBots?.shoot"));
+  assert.ok(client.includes("practiceBots?.melee"));
+  assert.ok(bots.includes("createAvatar"));
+  assert.ok(bots.includes("userData.fingers"));
+  assert.ok(bots.includes("createPickup"));
+  assert.ok(bots.includes("callbacks.onDamage"));
+});
+
+test("right-hand scythe, numbered weapon slots and mouse-wheel switching are wired", () => {
+  assert.ok(scythes.includes("L Scythe Pivot"));
+  assert.ok(scythes.includes("R Scythe Pivot"));
+  assert.ok(scythes.includes("onAttack"));
+  assert.ok(input.includes("listen(documentRef, 'wheel'"));
+  assert.ok(input.includes("weaponDelta"));
+  assert.ok(client.includes("controls.weaponDelta"));
+  assert.ok(html.includes("weapon-quickbar"));
+  assert.ok(css.includes("weapon-quickbar"));
 });
