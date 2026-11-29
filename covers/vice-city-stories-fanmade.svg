@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#172c55"/><stop offset=".48" stop-color="#ed845f"/><stop offset="1" stop-color="#f6c27c"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#26849a"/><stop offset="1" stop-color="#102c4a"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#354052"/><stop offset="1" stop-color="#101726"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#ffbe73"/><stop offset="1" stop-color="#d64d4c"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#sky)"/>
+<circle cx="430" cy="240" r="100" fill="#ffc17d" opacity=".8"/>
+<circle cx="430" cy="240" r="130" fill="#ffc17d" opacity=".22" filter="url(#glow)"/>
+<path d="M0 390 Q120 340 230 380 T600 370 V800 H0Z" fill="#263c50"/>
+<g fill="#17283a">
+ <path d="M0 330h75v170H0zM82 280h58v220H82zM150 350h88v150h-88zM248 300h72v200h-72zM330 345h95v155h-95zM438 270h70v230h-70zM520 335h80v165h-80z"/>
+ <path d="M20 300h25v30H20zM105 248h14v32h-14zM178 318h18v32h-18zM270 267h20v33h-20zM463 238h20v32h-20z"/>
+</g>
+<g fill="#ffd09a" opacity=".8">
+ <path d="M15 360h8v15h-8zm26 0h8v15h-8zm54-33h8v15h-8zm22 0h8v15h-8zm58 30h8v15h-8zm28 0h8v15h-8zm70-42h8v15h-8zm23 0h8v15h-8zm75 35h8v15h-8zm27 0h8v15h-8zm68-60h8v15h-8zm24 0h8v15h-8zm58 48h8v15h-8z"/>
+</g>
+<path d="M0 475 Q170 440 315 470 T600 450 V800 H0Z" fill="url(#sea)"/>
+<g stroke="#9ce1de" opacity=".3" fill="none"><path d="M0 515q140-22 280 0t320-3M0 555q130-20 260 2t340-4M0 600q150-18 300 4t300-5"/></g>
+<path d="M0 635 L600 555 V800 H0Z" fill="url(#road)"/>
+<path d="M300 610 L330 610 L420 800 H360Z" fill="#e9b56f" opacity=".8"/>
+<path d="M0 681 L600 625" stroke="#e9b56f" stroke-width="7" stroke-dasharray="34 28" opacity=".8"/>
+<g transform="translate(140 585)">
+ <ellipse cx="170" cy="120" rx="180" ry="32" fill="#081323" opacity=".5"/>
+ <path d="M22 95 L48 47 Q65 25 110 18 L246 18 Q280 24 306 65 L326 100 L318 123 H24Z" fill="url(#car)" stroke="#271e2d" stroke-width="8"/>
+ <path d="M89 27 L116 27 L105 72 H52 L65 47Q72 34 89 27M129 27 H237Q258 31 281 69H117Z" fill="#203e56" stroke="#f8bb86" stroke-width="5"/>
+ <path d="M34 89H315" stroke="#ffe0aa" stroke-width="5" opacity=".7"/>
+ <rect x="42" y="102" width="45" height="19" rx="8" fill="#101521"/><rect x="259" y="102" width="45" height="19" rx="8" fill="#101521"/>
+ <rect x="40" y="77" width="20" height="10" rx="4" fill="#fff0c4"/><rect x="297" y="77" width="20" height="10" rx="4" fill="#fff0c4"/>
+</g>
+<rect x="24" y="24" width="552" height="752" rx="20" fill="none" stroke="#ffd9ac" stroke-opacity=".45" stroke-width="2"/>
+<text x="42" y="92" fill="#ffe0b6" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="6">VULKANGAMES • FAN PROJECT</text>
+<text x="40" y="180" fill="#fff4dc" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="-2">VICE CITY</text>
+<text x="42" y="238" fill="#ffd092" font-family="Arial,sans-serif" font-size="42" font-weight="900" letter-spacing="8">STORIES</text>
+<text x="44" y="278" fill="#fff1dc" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="5">FANMADE • OFFLINE • WEBGL 3D</text>
+<rect x="42" y="720" width="516" height="36" rx="8" fill="#101a2ccc"/>
+<text x="300" y="744" text-anchor="middle" fill="#f7d5b0" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3">INDEPENDENT FAN GAME • NOT OFFICIAL</text>
+</svg>
