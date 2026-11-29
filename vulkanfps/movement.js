@@ -121,8 +121,9 @@ function getWishDirection(input, yaw) {
   const f = forward / Math.max(1, length);
   const s = strafe / Math.max(1, length);
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
-  const x = sin * f + cos * s;
-  const z = -cos * f + sin * s;
+  // Match Three.js camera yaw: camera-local -Z is forward.
+  const x = -sin * f + cos * s;
+  const z = -cos * f - sin * s;
   const norm = Math.hypot(x, z) || 1;
   return { x: x / norm, z: z / norm, magnitude: Math.min(1, length) };
 }
