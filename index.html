@@ -286,6 +286,99 @@ function dispatchTouchKey(type,code){
   ctx.target.dispatchEvent(event);
  }catch(error){console.warn('Falha ao enviar tecla virtual',code,error)}
 }
+
+const SUBWAY_WASD_MAP={
+ KeyW:{key:'ArrowUp',code:'ArrowUp',keyCode:38},
+ KeyA:{key:'ArrowLeft',code:'ArrowLeft',keyCode:37},
+ KeyS:{key:'ArrowDown',code:'ArrowDown',keyCode:40},
+ KeyD:{key:'ArrowRight',code:'ArrowRight',keyCode:39}
+};
+const subwayWASDStates=new WeakMap();
+const parentSubwayWASDState={pressed:new Map()};
+function subwayWASDIsEnabled(){
+ try{const value=JSON.parse(localStorage.getItem('vg-player-settings-v1')||'{}');return value.subwayWASD!==false}catch(error){return true}
+}
+function subwayWASDInfo(event){
+ return SUBWAY_WASD_MAP[event.code]||SUBWAY_WASD_MAP[({w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD'})[String(event.key||'').toLowerCase()]];
+}
+function subwayWASDEditable(target){
+ return !!target&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName||''));
+}
+function sendSubwayArrow(frame,info,type){
+ try{
+  const doc=frame?.contentDocument,win=frame?.contentWindow;
+  const target=doc&&(doc.querySelector('canvas')||doc.activeElement||doc.body||doc.documentElement);
+  if(!target||!win?.KeyboardEvent)return false;
+  const mapped=new win.KeyboardEvent(type,{key:info.key,code:info.code,bubbles:true,cancelable:true,composed:true});
+  for(const key of ['keyCode','which']){try{Object.defineProperty(mapped,key,{get:()=>info.keyCode})}catch(error){}}
+  target.dispatchEvent(mapped);
+  return true;
+ }catch(error){return false}
+}
+function handleSubwayWASD(frame,state,event){
+ const info=subwayWASDInfo(event);
+ if(!info||subwayWASDEditable(event.target))return;
+ const key=info.code;
+ if(event.type==='keydown'){
+  if(!subwayWASDIsEnabled())return;
+  event.preventDefault();event.stopPropagation();
+  if(state.pressed.has(key))return;
+  state.pressed.set(key,info);
+  sendSubwayArrow(frame,info,'keydown');
+ }else{
+  if(!state.pressed.has(key))return;
+  event.preventDefault();event.stopPropagation();
+  state.pressed.delete(key);
+  sendSubwayArrow(frame,info,'keyup');
+ }
+}
+function releaseSubwayWASD(frame,state){
+ if(!state)return;
+ for(const [key,info] of state.pressed){sendSubwayArrow(frame,info,'keyup');state.pressed.delete(key)}
+}
+function installSubwayWASD(frame){
+ if(!frame||frame.dataset.vgNocoin!=='1')return;
+ const install=()=>{
+  try{
+   const doc=frame.contentDocument,win=frame.contentWindow;
+   if(!doc?.documentElement||!/subwaysurferssanfrancisco\.html/i.test(win.location.pathname))return;
+   const prior=subwayWASDStates.get(frame);
+   if(prior?.doc===doc)return;
+   if(prior)releaseSubwayWASD(frame,prior);
+   const state={doc,pressed:new Map()};
+   subwayWASDStates.set(frame,state);
+   doc.addEventListener('keydown',event=>handleSubwayWASD(frame,state,event),true);
+   doc.addEventListener('keyup',event=>handleSubwayWASD(frame,state,event),true);
+   win.addEventListener('blur',()=>releaseSubwayWASD(frame,state));
+   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)releaseSubwayWASD(frame,state)});
+  }catch(error){console.warn('Não foi possível instalar o WASD no Subway Surfers',error)}
+ };
+ frame.addEventListener('load',install);
+ install();
+}
+function activeSubwayFrame(){
+ const frame=$('game')?.querySelector('iframe[data-vg-nocoin="1"]');
+ return frame&&frame===activeGameFrame?frame:null;
+}
+function releaseParentSubwayWASD(){
+ const frame=activeSubwayFrame();
+ releaseSubwayWASD(frame,parentSubwayWASDState);
+}
+document.addEventListener('keydown',event=>{
+ const frame=activeSubwayFrame();
+ if(!frame)return;
+ handleSubwayWASD(frame,parentSubwayWASDState,event);
+},true);
+document.addEventListener('keyup',event=>{
+ const frame=activeSubwayFrame();
+ if(!frame)return;
+ handleSubwayWASD(frame,parentSubwayWASDState,event);
+},true);
+window.addEventListener('blur',releaseParentSubwayWASD);
+window.addEventListener('vg-subway-wasd-setting-changed',()=>{
+ if(!subwayWASDIsEnabled()){releaseParentSubwayWASD();const frame=activeSubwayFrame();releaseSubwayWASD(frame,frame&&subwayWASDStates.get(frame))}
+});
+
 function holdTouchKey(code){
  const count=heldTouchKeys.get(code)||0;heldTouchKeys.set(code,count+1);
  if(count===0)dispatchTouchKey('keydown',code);
@@ -408,7 +501,7 @@ function syncPlayerFullscreen(){
 document.addEventListener('fullscreenchange',syncPlayerFullscreen);
 document.addEventListener('webkitfullscreenchange',syncPlayerFullscreen);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.fullscreenElement)$('playerWrap')?.classList.remove('fullscreen-active','fullscreen-fallback')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllTouchInputs()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAllTouchInputs();releaseParentSubwayWASD();const frame=activeSubwayFrame();if(frame)releaseSubwayWASD(frame,subwayWASDStates.get(frame))}});
 function configureAndLoad(gameUrl,system,title){if(!CORE[system])throw Error('Sistema não suportado ou não identificado.');if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){console.warn('Falha ao encerrar emulador anterior',e)}}if(loaderScript){loaderScript.remove();loaderScript=null}$('game').replaceChildren();$('playerWrap').classList.add('is-open');$('playerWrap').style.display='flex';$('playing').textContent=title||'Jogo';configureTouchControls('emulator',title);$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
 const titleExt=ext(title||'');const format=EXT[titleExt]?titleExt:ext(gameUrl);const selectedCore=system==='psx'&&format==='chd'?'mednafen_psx_hw':CORE[system];if(selectedCore==='mednafen_psx_hw'&&!document.createElement('canvas').getContext('webgl2'))throw Error('O núcleo CHD do PlayStation exige WebGL 2 neste pacote. Use CUE/BIN com o núcleo padrão ou outro navegador/dispositivo.');window.EJS_player='#game';window.EJS_core=selectedCore;window.EJS_threads=system==='psp';window.EJS_gameUrl=gameUrl;window.EJS_biosUrl=biosUrl;window.EJS_gameName=title||'VulkanGames';window.EJS_gameID=stableGameId(system,title);window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_volume=0.8;window.EJS_color='#ff6b35';window.EJS_startOnLoaded=true;window.EJS_fullscreenOnLoaded=false;window.EJS_askBeforeExit=true;window.EJS_browserMode=('ontouchstart' in window||navigator.maxTouchPoints>0||matchMedia('(max-width: 800px)').matches)?'mobile':'desktop';window.EJS_onExit=()=>{if(loaderScript){loaderScript.remove();loaderScript=null}};
 loaderScript=document.createElement('script');loaderScript.src=window.EJS_pathtodata+'loader.js';loaderScript.onload=()=>console.info('EmulatorJS loader carregado; aguarde a inicialização do núcleo.');loaderScript.onerror=()=>alert('Não foi possível carregar EmulatorJS. Confira a conexão e tente novamente.');document.body.append(loaderScript)}
@@ -451,6 +544,7 @@ function openEmbeddedFrame(url,title,kind){
  const subway=/subway\s*surfers/i.test(title||'')&&/subwaysurferssanfrancisco.html/i.test(url||'');
  if(subway){
   frame.dataset.vgNocoin='1';
+  installSubwayWASD(frame);
   frame.src='about:blank';
   const target=new URL(url,location.href);
   target.searchParams.set('vgTraining','1');
@@ -533,6 +627,6 @@ if(['cue','ccd','m3u'].includes(ext(name))){await ensureJSZip();const type=ext(n
 if(!system){system=prompt('Escolha o sistema do arquivo: gb, gbc, gba, nes, snes, megadrive, psx ou nds')||''}if(!CORE[system])throw Error('Sistema não reconhecido ou não suportado.');const url=blobUrl(chosen);configureAndLoad(url,system,name)}
 $('biosFile').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;if(biosUrl)URL.revokeObjectURL(biosUrl);let f=files[0];if(files.length>1){try{await ensureJSZip()}catch(err){alert(err.message);return}const zip=new JSZip();files.forEach(x=>zip.file(x.name,x));f=await zip.generateAsync({type:'blob'})}biosUrl=URL.createObjectURL(f);$('biosStatus').textContent=files.map(x=>x.name).join(', ')+' (somente nesta sessão)'});
 $('clearBios').onclick=()=>{if(biosUrl)URL.revokeObjectURL(biosUrl);biosUrl='';$('biosFile').value='';$('biosStatus').textContent='Nenhuma BIOS selecionada'};
-$('search').addEventListener('input',render);$('refresh').onclick=loadCatalog;$('close').onclick=()=>{releaseAllTouchInputs();activeGameFrame=null;activePlayerKind='';if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){}}if(loaderScript)loaderScript.remove();$('game').replaceChildren();$('game').style.height='';$('game').style.minHeight='';$('playerWrap').classList.remove('is-open','fullscreen-active','fullscreen-fallback');$('playerWrap').style.display='none';setTouchControls(false);cleanUrls()};
+$('search').addEventListener('input',render);$('refresh').onclick=loadCatalog;$('close').onclick=()=>{releaseAllTouchInputs();releaseParentSubwayWASD();const oldSubwayFrame=activeSubwayFrame();if(oldSubwayFrame)releaseSubwayWASD(oldSubwayFrame,subwayWASDStates.get(oldSubwayFrame));activeGameFrame=null;activePlayerKind='';if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){}}if(loaderScript)loaderScript.remove();$('game').replaceChildren();$('game').style.height='';$('game').style.minHeight='';$('playerWrap').classList.remove('is-open','fullscreen-active','fullscreen-fallback');$('playerWrap').style.display='none';setTouchControls(false);cleanUrls()};
 $('scanGamepad').onclick=scanGamepads;$('testAudio').onclick=testAudio;loadCatalog();setInterval(()=>{if(!document.hidden)loadCatalog()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCatalog()});diagnostics();resumePs2Launch();resumePspLaunch();
 </script><footer id="site-credit" style="max-width:1180px;margin:22px auto 16px;padding:0 18px;text-align:center;color:#9198a5;font-size:11px;letter-spacing:.04em">Créditos · <strong style="color:#f2c27b">Enzo Batista dos Santos</strong></footer><script src="./enhancements.js?v=20261129-nocoin4" defer></script><script src="./site-upgrades.js?v=20261129-playerui1" defer></script></body></html>
