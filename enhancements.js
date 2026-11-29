@@ -186,7 +186,7 @@ function attachGameFrame(frame){
  const attach=()=>{try{const doc=frame.contentDocument;if(doc?.documentElement){observeGameDocument(doc);if(settingsNote)settingsNote.textContent='Escala aplicada ao canvas do jogo atual. As opções continuam salvas para os próximos jogos.'}else if(settingsNote)settingsNote.textContent='O navegador ainda está carregando o jogo. Abra as configurações novamente em instantes.'}catch(e){if(settingsNote)settingsNote.textContent='Este jogo bloqueia ajustes internos por estar em outro domínio. As opções serão aplicadas aos jogos compatíveis.'}};
  frame.addEventListener('load',attach);attach();
 }
-const gameRoot=$('game');
+// gameRoot já declarado no bloco do cronômetro No Coin.
 if(gameRoot){
  applyReducedEffects(document);
  const scanGameNode=node=>{
