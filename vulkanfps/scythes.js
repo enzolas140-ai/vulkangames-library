@@ -207,8 +207,8 @@ export function createLavaScythes(camera, callbacks = {}) {
   const right = createScytheModel(rig, 1);
   // One primary scythe in the operator's right hand; remove the crossed dual-weapon pose.
   left.visible = false;
-  right.position.set(0.43, -0.34, -0.68);
-  right.scale.setScalar(0.52);
+  right.position.set(0.48, -0.40, -0.68);
+  right.scale.setScalar(0.26);
   right.rotation.set(0.05, -0.08, -0.24);
 
   const swingGlow = new THREE.Mesh(
