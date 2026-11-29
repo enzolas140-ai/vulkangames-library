@@ -7,12 +7,12 @@ export function createFirearmRig(camera, callbacks = {}) {
   camera.add(rig);
   const scene = camera.parent;
 
-  const dark = new THREE.MeshStandardMaterial({ color: 0x171a21, metalness: 0.84, roughness: 0.31 });
-  const alloy = new THREE.MeshPhysicalMaterial({ color: 0x53515a, metalness: 0.94, roughness: 0.22, clearcoat: 0.9 });
-  const ceramic = new THREE.MeshStandardMaterial({ color: 0x242831, metalness: 0.58, roughness: 0.48 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x143b78, metalness: 0.82, roughness: 0.27 });
+  const alloy = new THREE.MeshPhysicalMaterial({ color: 0x75c9f6, metalness: 0.9, roughness: 0.19, clearcoat: 1 });
+  const ceramic = new THREE.MeshStandardMaterial({ color: 0x2258b4, metalness: 0.62, roughness: 0.34 });
   const brass = new THREE.MeshStandardMaterial({ color: 0xd7a34c, metalness: 0.86, roughness: 0.2 });
   const ember = new THREE.MeshStandardMaterial({ color: 0xff612b, emissive: 0xff2a10, emissiveIntensity: 2.4, metalness: 0.32, roughness: 0.22 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x192b33, metalness: 0.25, roughness: 0.08, transmission: 0.12, clearcoat: 1 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x8adfff, metalness: 0.22, roughness: 0.07, transmission: 0.12, clearcoat: 1, emissive: 0x0b4774, emissiveIntensity: 0.35 });
   function part(parent, geometry, material, position, scale = [1, 1, 1]) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(...position);

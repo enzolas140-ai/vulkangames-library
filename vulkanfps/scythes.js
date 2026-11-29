@@ -1,5 +1,4 @@
 ﻿import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const hotMetal = new THREE.MeshPhysicalMaterial({
   color: 0x28242d,
@@ -219,76 +218,8 @@ export function createLavaScythes(camera, callbacks = {}) {
   swingGlow.rotation.set(0.2, 0, 0.2);
   rig.add(swingGlow);
 
-  // Authored GLB takes over when loaded; procedural meshes remain a safe fallback.
-  let gltfMixer = null;
-  const gltfActions = new Map();
-  let activeGltfAction = null;
-  let attackSequence = 0;
-  const gltfLoader = new GLTFLoader();
-  gltfLoader.load(
-    new URL("./assets/vulkan-lava-scythes.glb", import.meta.url).href,
-    gltf => {
-      const model = gltf.scene;
-      model.scale.setScalar(0.36);
-      const bounds = new THREE.Box3().setFromObject(model);
-      const center = bounds.getCenter(new THREE.Vector3());
-      model.position.sub(center);
-      model.position.set(0, -0.38, -0.72);
-      // The authored model contains two scythes. Keep only its right-hand pivot.
-      const leftPivot = model.getObjectByName("L Scythe Pivot");
-      if (leftPivot) leftPivot.visible = false;
-      const rightPivot = model.getObjectByName("R Scythe Pivot");
-      if (rightPivot) {
-        const mount = new THREE.Group();
-        mount.position.set(0.42, -0.08, 0.02);
-        mount.rotation.set(0.02, -0.08, -0.22);
-        model.add(mount);
-        rightPivot.parent.remove(rightPivot);
-        mount.add(rightPivot);
-      }
-      model.rotation.set(0, 0, 0);
-      model.traverse(node => {
-        if (node.isMesh) {
-          node.frustumCulled = false;
-          node.castShadow = true;
-          node.receiveShadow = true;
-        }
-      });
-      rig.add(model);
-      left.visible = false;
-      right.visible = false;
-      gltfMixer = new THREE.AnimationMixer(model);
-      for (const clip of gltf.animations) gltfActions.set(clip.name, gltfMixer.clipAction(clip));
-      const idle = gltfActions.get("Idle");
-      const grip = gltfActions.get("GripFlex");
-      if (idle) { idle.setLoop(THREE.LoopRepeat, Infinity); idle.play(); }
-      if (grip) { grip.setLoop(THREE.LoopRepeat, Infinity); grip.play(); }
-      gltfMixer.addEventListener("finished", event => {
-        if (activeGltfAction !== event.action) return;
-        activeGltfAction = null;
-        if (idle) idle.reset().fadeIn(0.12).play();
-        if (grip) grip.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.12).play();
-      });
-      console.info("[VulkanFPS] authored scythe GLB loaded", gltf.animations.map(clip => clip.name));
-    },
-    undefined,
-    error => console.warn("[VulkanFPS] scythe GLB unavailable; using procedural fallback", error)
-  );
-
-  function playGltfClip(name) {
-    const action = gltfActions.get(name);
-    if (!action) return;
-    for (const playing of gltfActions.values()) {
-      if (playing !== action && playing.isRunning()) playing.fadeOut(0.07);
-    }
-    action.reset();
-    action.enabled = true;
-    action.setEffectiveWeight(1);
-    action.setLoop(THREE.LoopOnce, 1);
-    action.clampWhenFinished = false;
-    action.fadeIn(0.045).play();
-    activeGltfAction = action;
-  }
+  // Keep the single right-hand procedural weapon visible. The previous authored asset
+  // contained a crossed pair, so it no longer replaces this focused first-person rig.
 
   const hands = [right.userData.hand];
   let attackTime = 1;
@@ -302,7 +233,6 @@ export function createLavaScythes(camera, callbacks = {}) {
     attackTime = 0;
     attackSide *= -1;
     combo = (combo % 3) + 1;
-    playGltfClip(combo === 3 ? "HeavyCombo" : "LightCombo");
     swingGlow.material.opacity = 0.9;
     swingGlow.scale.setScalar(0.7 + combo * 0.16);
     callbacks.onAttack?.(combo);
@@ -316,11 +246,7 @@ export function createLavaScythes(camera, callbacks = {}) {
       attack();
       attackCooldown = 0.42;
     }
-    if (flags.dash) {
-      dashPulse = 1;
-      playGltfClip("DashStrike");
-    }
-    if (gltfMixer) gltfMixer.update(dt);
+    if (flags.dash) dashPulse = 1;
     dashPulse = Math.max(0, dashPulse - dt * 4.5);
     const movement = Math.min(1, Math.hypot(flags.forward || 0, flags.strafe || 0));
     const bob = Math.sin(clock * (flags.sliding ? 17 : 10)) * 0.014 * movement;
