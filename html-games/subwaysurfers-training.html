@@ -46,7 +46,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <label class="field">Velocidade do jogo
 <select id="speed"><option value="0.65">Treino leve · 0,65×</option><option value="0.8" selected>Treino normal · 0,80×</option><option value="1">Velocidade original · 1,00×</option></select></label>
 <label class="field">Formato do treino
-<select id="mode"><option value="practice">Prática livre</option><option value="time">Contra o cronômetro</option></select></label>
+<select id="mode"><option value="time" selected>Contra o cronômetro</option><option value="practice">Prática livre (contagem crescente)</option></select></label>
 <label class="coin"><input type="checkbox" id="noCoin"> Desafio No Coin — não coletar moedas</label>
 <div class="actions">
 <button class="primary" id="start">Iniciar treino</button>
@@ -77,14 +77,14 @@ crimson:['#12070b','#4a1522','#201016','#7f263c','#ff456e','#fff3f5','#d6aab6'],
 crt:['#020906','#0b2d1c','#07140d','#1c5538','#52ff9a','#eafff1','#91c8a8']
 };
 try{const chosen=localStorage.getItem('vg-theme')||'volcano';const p=palettes[chosen]||palettes.volcano;['--bg','--glow','--panel','--line','--accent','--text','--muted'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]))}catch(e){}
-const frame=$('game');let clockApi=null,clockReady=false,remaining=180,sessionLength=180,started=false,running=false,interval=null,lastTick=0,speed=0.8,noCoin=false;
+const frame=$('game');let clockApi=null,clockReady=false,remaining=180,sessionLength=180,elapsed=0,started=false,running=false,interval=null,lastTick=0,speed=0.8,noCoin=false;
 const fmt=n=>String(Math.floor(Math.max(0,n)/60)).padStart(2,'0')+':'+String(Math.max(0,n)%60).padStart(2,'0');
-const showTime=()=>{$('clock').textContent=fmt(remaining)};
+const showTime=()=>{$('clock').textContent=fmt($('mode').value==='practice'?elapsed:remaining);document.querySelector('.clock small').textContent=$('mode').value==='practice'?'TEMPO DE TREINO':'TEMPO RESTANTE'};
 const setGameScale=value=>{if(clockApi){try{clockApi.setScale(value);return true}catch(e){}}return false};
 function setStatus(message){$('status').textContent=message}
 function saveSession(completed){
  let sessions=[];try{sessions=JSON.parse(localStorage.getItem('vg-training-sessions')||'[]')}catch(e){}
- sessions.unshift({date:new Date().toISOString(),game:'Subway Surfers: San Francisco',seconds:Math.max(0,sessionLength-remaining),duration:sessionLength,speed:speed,noCoin:noCoin,mode:$('mode').value,completed:!!completed});
+ sessions.unshift({date:new Date().toISOString(),game:'Subway Surfers: San Francisco',seconds:$('mode').value==='practice'?elapsed:Math.max(0,sessionLength-remaining),duration:sessionLength,speed:speed,noCoin:noCoin,mode:$('mode').value,completed:!!completed});
  try{localStorage.setItem('vg-training-sessions',JSON.stringify(sessions.slice(0,100)))}catch(e){}
 }
 function stopTimer(){if(interval){clearInterval(interval);interval=null}}
@@ -98,10 +98,10 @@ function finishSession(completed){
  $('finishOverlay').classList.add('show');
  setStatus(completed?'Cronômetro finalizado automaticamente. O jogo foi pausado.':'Sessão encerrada e jogo pausado.');
 }
-function tick(){const now=Date.now();const delta=Math.floor((now-lastTick)/1000);if(delta<=0)return;lastTick+=delta*1000;remaining=Math.max(0,remaining-delta);showTime();if(remaining<=0)finishSession(true)}
+function tick(){const now=Date.now();const delta=Math.floor((now-lastTick)/1000);if(delta<=0)return;lastTick+=delta*1000;if($('mode').value==='practice'){elapsed+=delta;showTime();return}remaining=Math.max(0,remaining-delta);showTime();if(remaining<=0)finishSession(true)}
 function startSession(){
  if(started){if(!running)resumeSession();return}
- sessionLength=Number($('duration').value)||180;remaining=sessionLength;speed=Number($('speed').value)||0.8;noCoin=$('noCoin').checked;started=true;running=true;lastTick=Date.now();showTime();
+ sessionLength=Number($('duration').value)||180;remaining=sessionLength;elapsed=0;speed=Number($('speed').value)||0.8;noCoin=$('noCoin').checked;started=true;running=true;lastTick=Date.now();showTime();
  const ok=setGameScale(speed);
  $('start').disabled=true;$('pause').disabled=false;$('finish').disabled=false;
  setStatus('Treino ativo · velocidade '+speed.toFixed(2).replace('.',',')+'×'+(noCoin?' · desafio No Coin ligado':'')+(ok?' · controle de tempo ativo':' · sem ajuste de velocidade confirmado'));
@@ -119,10 +119,10 @@ function resumeSession(){
 $('start').onclick=startSession;
 $('pause').onclick=()=>running?pauseSession():resumeSession();
 $('finish').onclick=()=>finishSession(false);
-$('reset').onclick=()=>{stopTimer();started=false;running=false;remaining=Number($('duration').value)||180;showTime();$('finishOverlay').classList.remove('show');$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pausar';$('finish').disabled=true;setGameScale(1);loadGame();setStatus('Jogo reiniciado. Inicie uma nova sessão quando estiver pronto.')};
+$('reset').onclick=()=>{stopTimer();started=false;running=false;remaining=Number($('duration').value)||180;elapsed=0;showTime();$('finishOverlay').classList.remove('show');$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Pausar';$('finish').disabled=true;setGameScale(1);loadGame();setStatus('Jogo reiniciado. Inicie uma nova sessão quando estiver pronto.')};
 $('newAttempt').onclick=()=>{$('finishOverlay').classList.remove('show');$('reset').click()};
 $('returnLibrary').onclick=()=>location.href='../';
-$('duration').onchange=()=>{if(!started){remaining=Number($('duration').value)||180;showTime()}};
+$('duration').onchange=()=>{if(!started){sessionLength=Number($('duration').value)||180;remaining=sessionLength;showTime()}};$('mode').onchange=()=>{if(!started){remaining=Number($('duration').value)||180;elapsed=0;showTime()}};
 function loadGame(){
  clockApi=null;clockReady=false;
  const url=new URL('./subwaysurferssanfrancisco.html',location.href);url.searchParams.set('vgTraining','1');url.searchParams.set('vgVersion','2');
