@@ -381,10 +381,14 @@ export function createAvatar(THREERef, name = "PYREBOUND", team = "red") {
   part(new THREE.SphereGeometry(0.36, 18, 14), mats.visor, [0, 1.45, 0.37], [0.74, 0.76, 0.16]);
   part(new THREE.TorusGeometry(0.105, 0.026, 7, 24), mats.glow, [0, 1.45, 0.51], [1, 1, 0.55]);
   part(new THREE.SphereGeometry(0.072, 16, 12), mats.glow, [0, 1.45, 0.53], [1, 1, 0.55]);
-  part(new THREE.SphereGeometry(0.43, 22, 16), mats.alloy, [0, 2.25, 0], [0.88, 0.95, 0.8]);
-  part(new THREE.SphereGeometry(0.34, 20, 14), mats.dark, [0, 2.28, 0.22], [1, 0.66, 0.72]);
-  part(new THREE.SphereGeometry(0.24, 18, 12), mats.visor, [0, 2.28, 0.42], [1.18, 0.34, 0.18]);
-  part(new THREE.BoxGeometry(0.36, 0.035, 0.08), mats.glow, [0, 2.29, 0.58], [1, 1, 0.7]);
+  const head = new THREE.Group();
+  head.position.y = 2.18;
+  body.add(head);
+  part(new THREE.SphereGeometry(0.43, 22, 16), mats.alloy, [0, 0.07, 0], [0.88, 0.95, 0.8], head);
+  part(new THREE.SphereGeometry(0.34, 20, 14), mats.dark, [0, 0.10, 0.22], [1, 0.66, 0.72], head);
+  part(new THREE.SphereGeometry(0.24, 18, 12), mats.visor, [0, 0.10, 0.42], [1.18, 0.34, 0.18], head);
+  part(new THREE.BoxGeometry(0.36, 0.035, 0.08), mats.glow, [0, 0.11, 0.58], [1, 1, 0.7], head);
+  root.userData.head = head;
 
   root.userData.arms = [];
   root.userData.legs = [];
