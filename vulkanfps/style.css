@@ -251,3 +251,13 @@ em{font-style:normal;color:#f16c42}
 .operator-preview-caption small{font-size:7px;letter-spacing:.16em;color:#a7a4a3}
 .guest-card .auth-seal{color:#83c9a5}
 @media(max-width:760px){.auth-screen{grid-template-columns:1fr;gap:24px;padding:32px 0 45px}.auth-copy{padding:0 5px}.auth-copy h1{font-size:clamp(48px,13vw,78px)}.auth-facts{gap:20px}.auth-card{padding:22px}.operator-preview-wrap{height:175px}}
+
+/* Weapon quickbar */
+.weapon-quickbar{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px 7px;border:1px solid #ffffff24;background:#080b10c9;backdrop-filter:blur(9px);pointer-events:none;box-shadow:0 8px 28px #0008}
+.weapon-slot{min-width:58px;height:37px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;border:1px solid #ffffff18;background:#151922;color:#9b9ba2;transition:background .12s,border-color .12s,color .12s}
+.weapon-slot kbd{min-width:16px;height:18px;display:grid;place-items:center;border:1px solid #ffffff30;color:#e6c09a;font:800 9px/1 ui-monospace,monospace}
+.weapon-slot span{font-size:7px;font-weight:900;letter-spacing:.11em}
+.weapon-slot.active{color:#fff2e4;border-color:#f18b57;background:linear-gradient(135deg,#7a321fdd,#25191a);box-shadow:inset 0 0 18px #f05b3326,0 0 14px #e45b3028}
+.weapon-quickbar>small{padding:0 5px;color:#89838a;font-size:6px;letter-spacing:.12em;white-space:nowrap}
+@media(pointer:coarse){.weapon-quickbar{bottom:calc(292px + env(safe-area-inset-bottom));gap:3px;padding:4px}.weapon-slot{min-width:42px;height:31px;gap:3px;padding:0 4px}.weapon-slot span{font-size:6px}.weapon-quickbar>small{display:none}}
+@media(max-width:440px){.weapon-slot{min-width:35px;padding:0 3px}.weapon-slot span{font-size:5px;letter-spacing:.06em}.weapon-slot kbd{min-width:13px;height:15px;font-size:8px}}
