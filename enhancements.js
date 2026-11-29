@@ -1,35 +1,135 @@
-(()=>{'use strict';const $=id=>document.getElementById(id);
-const css='body.hacker-mode{--line:#1b7546;--accent:#20d66b;--muted:#a4d6b7;background:radial-gradient(ellipse at 50% -15%,#064126,#050b09 60%)}body.hacker-mode header{background:#050b09ed}body.hacker-mode .game,body.hacker-mode .hero{border-color:#20d66b;box-shadow:0 0 18px #20d66b22}body.hacker-mode .game:after,body.hacker-mode .panel:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(125deg,transparent 0 34px,#20d66b 35px,#20d66b 36px,transparent 37px 76px);animation:vgcrack 5s linear infinite}@keyframes vgcrack{0%{transform:translateX(-25%)}100%{transform:translateX(25%)}}#vg-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}.vg-panel{display:none;padding:14px;border:1px solid var(--line);border-radius:12px;background:#10151d}.vg-panel.open{display:block}.vg-panel h3{margin:0 0 9px}#vg-hud{position:absolute;z-index:30;top:8px;left:8px;display:none;gap:9px;padding:6px 9px;border-radius:8px;background:#05080ddd;color:#baffce;font:11px monospace;pointer-events:none}#vg-hud.show{display:flex}#vg-loading{display:none;position:absolute;z-index:31;right:10px;top:8px;padding:6px 9px;background:#090d13dd;color:white;border-radius:8px}#vg-loading.show{display:block}.vg-fav{position:absolute;top:8px;right:8px;z-index:4;padding:5px 9px!important;min-height:32px!important;background:#080a0dcc!important}.vg-fav[aria-pressed=true]{color:#ffe16b!important}#vg-library{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#11151d}#vg-library button{padding:7px 10px;font-size:12px}@media(prefers-reduced-motion:reduce){body.hacker-mode *{animation:none!important}}';
+const css='.vg-fav{position:absolute;top:8px;right:8px;z-index:4;padding:5px 9px!important;min-height:32px!important;background:#080a0dcc!important}.vg-fav[aria-pressed=true]{color:#ffe16b!important}#vg-library{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#11151d}#vg-library button{padding:7px 10px;font-size:12px}.player-tools button{width:42px;height:42px;min-width:42px;padding:8px!important;border:1px solid #66534a!important;background:linear-gradient(145deg,#292725,#101012)!important;color:#fff!important;border-radius:11px!important;box-shadow:inset 0 1px #ffffff18,0 4px 12px #0009}.player-tools button:hover{border-color:#ff762b!important;box-shadow:0 0 14px #ff762b55}.vg-icon{width:22px;height:22px;display:block;filter:drop-shadow(0 0 4px #ff762b99)}.vg-action{display:inline-flex!important;align-items:center;justify-content:center}#touchControls .touch-pad{width:var(--vg-touch-pad-size,150px);height:var(--vg-touch-pad-size,150px)}#touchControls .touch-actions{grid-template-columns:repeat(3,var(--vg-touch-action-size,54px));grid-auto-rows:var(--vg-touch-action-size,54px)}#vg-player-settings-dialog{width:min(460px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:1px solid #66534a;border-radius:16px;background:linear-gradient(145deg,#211f1e,#101012);color:#f5f7fb;padding:0;box-shadow:0 25px 90px #000d}#vg-player-settings-dialog::backdrop{background:#05070bd9;backdrop-filter:blur(5px)}.vg-player-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #514039;color:#ffc078;font-weight:900}.vg-player-settings-head button{width:34px;height:34px;border-radius:8px;background:#292725;color:white;border:1px solid #66534a;font-size:20px}.vg-player-settings-body{display:grid;gap:14px;padding:16px}.vg-player-setting{display:grid;gap:7px;color:#e8e1dc;font-size:14px;font-weight:700}.vg-player-setting select{width:100%;padding:10px;border:1px solid #66534a;border-radius:9px;background:#090a0c;color:#fff}.vg-player-setting-check{display:flex;gap:9px;align-items:center;color:#e8e1dc;font-size:14px}.vg-player-setting-note{font-size:12px;line-height:1.5;color:#b6b0ba}.vg-player-settings-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.vg-player-settings-actions button{padding:9px 13px;border:1px solid #66534a;border-radius:9px;background:#292725;color:#fff;font-weight:800}.vg-player-settings-actions button.primary{background:#9c3b23;border-color:#d36b3c}';
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
-const tools=document.querySelector('.player-tools');if(tools){const add=(id,label)=>{const b=document.createElement('button');b.className='secondary';b.type='button';b.id=id;b.textContent=label;tools.insertBefore(b,tools.lastElementChild);return b};const h=add('vg-hacker','⌘ Hacker');h.onclick=()=>{const on=document.body.classList.toggle('hacker-mode');h.textContent=on?'⌘ Hacker ON':'⌘ Hacker';h.setAttribute('aria-pressed',String(on));localStorage.setItem('vg-hacker',on?'1':'0')};if(localStorage.getItem('vg-hacker')==='1'){document.body.classList.add('hacker-mode');h.textContent='⌘ Hacker ON'}add('vg-controls','⚙ Controles').onclick=()=>{$('vg-control').classList.toggle('open');$('vg-extras').classList.remove('open')};add('vg-extras-btn','⌘ Extras').onclick=()=>{$('vg-extras').classList.toggle('open');$('vg-control').classList.remove('open')}}
-const panels=document.createElement('div');panels.id='vg-panels';panels.innerHTML='<section class="vg-panel" id="vg-control"><h3>🎮 Central de controles</h3><label>Sensibilidade do olhar: <b id="vg-sens-label">1,0×</b></label><input id="vg-sens" type="range" min=".4" max="2.5" step=".1" value="1"><button class="secondary" id="vg-pad-scan">Detectar controle USB/Bluetooth</button><span id="vg-pad-status" class="muted"> Conecte e pressione um botão.</span><p class="muted">Atalhos de teclado são definidos pelo próprio jogo. No EmulatorJS, abra o menu do emulador para remapear teclas e botões. Sites externos podem não permitir reconfiguração.</p></section><section class="vg-panel" id="vg-extras"><h3>🧪 Recursos extras</h3><p class="muted">Recursos dependem de cada jogo. Desbloqueios só funcionam quando o próprio jogo oferece suporte; isto não altera compras, moedas, contas ou servidores online.</p><label>Informações técnicas <input type="checkbox" id="vg-tech" checked></label><p id="vg-tech-info" class="muted">Jogos HTML, EmulatorJS e sites externos têm permissões diferentes.</p></section>';document.getElementById('playerWrap')?.after(panels);
-const hud=document.createElement('div');hud.id='vg-hud';hud.innerHTML='<span id="vg-fps">FPS da página: --</span><span id="vg-mem">Memória: indisponível</span><span id="vg-state">Estado: aguardando</span>';const load=document.createElement('div');load.id='vg-loading';load.textContent='Carregando jogo…';$('game')?.append(hud,load);
-let sens=Number(localStorage.getItem('vg-sensitivity')||1);const slider=$('vg-sens');if(slider){slider.value=sens;$('vg-sens-label').textContent=sens.toFixed(1)+'×';slider.oninput=()=>{sens=Number(slider.value);$('vg-sens-label').textContent=sens.toFixed(1)+'×';localStorage.setItem('vg-sensitivity',sens)}}if(typeof window.sendTouchMouseMove==='function'){const old=window.sendTouchMouseMove;window.sendTouchMouseMove=(x,y)=>old(x*sens,y*sens)}
-function pads(){const p=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);$('vg-pad-status').textContent=p.length?p.map(x=>x.id+' · '+x.buttons.length+' botões').join(' | '):'Nenhum controle detectado.'}$('vg-pad-scan').onclick=pads;window.addEventListener('gamepadconnected',pads);window.addEventListener('gamepaddisconnected',pads);$('vg-tech').onchange=e=>$('vg-tech-info').style.display=e.target.checked?'block':'none';
-let n=0,last=performance.now();function tick(t){n++;if(t-last>1000){$('vg-fps').textContent='FPS da página: '+Math.round(n*1000/(t-last));n=0;last=t;const m=performance.memory;$('vg-mem').textContent=m?'Memória JS: '+(m.usedJSHeapSize/1048576).toFixed(1)+' MB':'Memória: não exposta pelo navegador'}requestAnimationFrame(tick)}requestAnimationFrame(tick);
-const setHudState=value=>{const state=$('vg-state');if(state)state.textContent=value};const player=$('playerWrap');if(player)new MutationObserver(()=>{const on=player.classList.contains('is-open');hud.classList.toggle('show',on);if(!on){load.classList.remove('show');setHudState('Estado: aguardando');return}load.classList.add('show');setHudState('Estado: inicializando');const f=$('game').querySelector('iframe');if(f)f.addEventListener('load',()=>{load.classList.remove('show');setHudState('Estado: documento carregado')},{once:true});else setTimeout(()=>{load.classList.remove('show');setHudState('Estado: em inicialização')},1800)}).observe(player,{attributes:true,attributeFilter:['class']});
+const tools=document.querySelector('.player-tools');
+document.body.classList.remove('hacker-mode');
+try{localStorage.removeItem('vg-hacker')}catch(e){}
+['#vg-panels','#vg-hud','#vg-loading','#vg-training-btn','#vg-open-training','#vg-training'].forEach(sel=>document.querySelectorAll(sel).forEach(el=>el.remove()));
 const fav=new Set(JSON.parse(localStorage.getItem('vg-favorites')||'[]'));let hist=JSON.parse(localStorage.getItem('vg-history')||'[]');const grid=$('games');if(grid)new MutationObserver(()=>grid.querySelectorAll('.game').forEach(c=>{if(c.querySelector('.vg-fav'))return;const t=c.querySelector('h3')?.textContent||'Jogo',id=t,b=document.createElement('button');b.className='vg-fav';b.textContent=fav.has(id)?'★':'☆';b.setAttribute('aria-pressed',String(fav.has(id)));b.onclick=e=>{e.stopPropagation();fav.has(id)?fav.delete(id):fav.add(id);localStorage.setItem('vg-favorites',JSON.stringify([...fav]));b.textContent=fav.has(id)?'★':'☆';b.setAttribute('aria-pressed',String(fav.has(id)))};c.append(b)})).observe(grid,{childList:true,subtree:true});
 const lib=document.createElement('section');lib.id='vg-library';lib.innerHTML='<b>⭐ Minha biblioteca</b><div class="row"><button class="secondary" id="vg-favs">Favoritos</button><button class="secondary" id="vg-hist">Histórico recente</button><button class="secondary" id="vg-all">Todos</button></div><p id="vg-saved-list" class="muted">Favoritos e histórico ficam salvos neste navegador.</p>';grid?.before(lib);const show=k=>{const a=k==='fav'?[...fav]:hist;$('vg-saved-list').textContent=a.length?a.slice(0,15).join(' · '):'Ainda não há jogos nesta lista.'};$('vg-favs').onclick=()=>show('fav');$('vg-hist').onclick=()=>show('hist');$('vg-all').onclick=()=>$('vg-saved-list').textContent='Use a busca e os filtros por plataforma acima.';const playing=$('playing');if(playing)new MutationObserver(()=>{const t=playing.textContent;if(t&&t!=='Jogo'){hist=[t,...hist.filter(x=>x!==t)].slice(0,30);localStorage.setItem('vg-history',JSON.stringify(hist))}}).observe(playing,{childList:true,characterData:true,subtree:true});
 
-/* Volcanic basalt UI, local profile, per-game progress and training timer */
+/* Interface compacta do jogador e configurações globais de desempenho */
 const vgSkin=document.createElement('style');
-vgSkin.textContent=':root{--vg-magma:#ff762b;--vg-magma-soft:#ffc078;--vg-rock-edge:#66534a}body.hacker-mode{--vg-magma:#32ed78;--vg-magma-soft:#a6ffc5;--vg-rock-edge:#28784c}.player-tools button,#vg-panels button,#vg-library button,#vg-profile button{border:1px solid var(--vg-rock-edge)!important;background:linear-gradient(145deg,#292725,#101012)!important;color:#fff!important;border-radius:11px!important;box-shadow:inset 0 1px #ffffff18,0 4px 12px #0009,0 0 9px color-mix(in srgb,var(--vg-magma) 18%,transparent);transition:transform .16s,border-color .16s,box-shadow .16s}.player-tools button:hover,#vg-panels button:hover,#vg-library button:hover,#vg-profile button:hover{transform:translateY(-2px);border-color:var(--vg-magma)!important;box-shadow:0 0 15px color-mix(in srgb,var(--vg-magma) 48%,transparent)}.vg-icon{width:22px;height:22px;display:inline-block;vertical-align:middle;flex:none;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--vg-magma) 75%,transparent))}.vg-icon .rock{fill:#292624;stroke:#8b786b;stroke-width:1.4;stroke-linejoin:round}.vg-icon .lava{fill:none;stroke:var(--vg-magma);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--vg-magma))}.vg-action{display:inline-flex!important;align-items:center;justify-content:center;gap:7px}#vg-profile,#vg-library,#vg-panels .vg-panel{border:1px solid var(--vg-rock-edge);background:linear-gradient(145deg,#211f1e,#101012);box-shadow:inset 0 1px #ffffff12,0 8px 22px #0006}#vg-profile{margin:14px 0;padding:14px;border-radius:13px}#vg-profile>b,#vg-library>b,#vg-panels .vg-panel h3{color:var(--vg-magma-soft)}#vg-profile .vg-row,#vg-training .vg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}#vg-profile input,#vg-progress-note,#vg-training select{background:#090a0c;color:#fff;border:1px solid var(--vg-rock-edge);border-radius:8px;padding:9px}#vg-profile input{min-width:160px;flex:1}#vg-timer{font-size:clamp(28px,5vw,42px);font-weight:950;letter-spacing:.06em;color:var(--vg-magma);text-shadow:0 0 16px color-mix(in srgb,var(--vg-magma) 55%,transparent);font-variant-numeric:tabular-nums;margin:8px 0}#vg-training-status{font:12px monospace;color:var(--vg-magma-soft);margin-top:8px}#vg-progress-percent{width:90px;flex:0 0 90px}body.hacker-mode #vg-profile,body.hacker-mode #vg-library,body.hacker-mode #vg-panels .vg-panel{border-color:#28784c}@media(max-width:600px){.player-tools{gap:4px}.player-tools button{padding:6px 8px;min-height:36px}.vg-icon{width:19px;height:19px}}';
+vgSkin.textContent=':root{--vg-magma:#ff762b;--vg-magma-soft:#ffc078;--vg-rock-edge:#66534a}#vg-profile,#vg-library{border:1px solid var(--vg-rock-edge);background:linear-gradient(145deg,#211f1e,#101012);box-shadow:inset 0 1px #ffffff12,0 8px 22px #0006}#vg-profile{margin:14px 0;padding:14px;border-radius:13px}#vg-profile>b,#vg-library>b{color:var(--vg-magma-soft)}#vg-profile input{background:#090a0c;color:#fff;border:1px solid var(--vg-rock-edge);border-radius:8px;padding:9px}#vg-profile .vg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}#vg-profile button{border:1px solid var(--vg-rock-edge);border-radius:9px;background:#292725;color:#fff;padding:9px 12px}';
 document.head.append(vgSkin);
 const vgSvg={
-pad:'<path class="rock" d="M7 10h10l3 3 2 6q0 2-2 2l-4-3H8l-4 3q-2 0-2-2l2-6z"/><path class="lava" d="M7 13h4m-2-2v4m7-2h.1m3 2h.1M5 18l3-2"/>',
-full:'<path class="rock" d="M3 3h8L7 8l2 2-2 2-2-2-4 3zM21 3h-8l4 5-2 2 2 2 2-2 4 3zM3 21h8l-4-5 2-2-2-2-2 2-4-3zM21 21h-8l4-5-2-2 2-2 2 2 4-3z"/><path class="lava" d="m4 5 4 2-1 3m13-5-4 2 1 3M4 19l4-3m13 3-4-3"/>',
-hacker:'<path class="rock" d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path class="lava" d="m8 10 3 2-3 3m5 0h4m-3-8-2 3"/>',
-tools:'<path class="rock" d="M5 8h14l2 9q.5 3-2 3l-4-3H9l-4 3q-2.5 0-2-3z"/><path class="lava" d="M7 12h4m-2-2v4m5-2h.1m3 2h.1"/>',
-star:'<path class="rock" d="m12 2 3 6 7 1-5 5 1 8-6-3-6 3 1-8-5-5 7-1z"/><path class="lava" d="m10 8 2 3-2 3 4 2"/>',
-train:'<path class="rock" d="M3 5h18v14H3z"/><path class="lava" d="m6 15 4-6 3 4 2-2 3 4M8 22h8"/>'
+stop:'<circle class="lava" cx="12" cy="13" r="8"/><path class="rock" d="M9 2h6v3H9z"/><path class="lava" d="M12 5v2m5.7.3 1.4-1.4M12 13l3.5-2.5"/>',
+full:'<path class="lava" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+pad:'<path class="rock" d="M7 8h10l3 3 2 6q0 2-2 2l-4-3H8l-4 3q-2 0-2-2l2-6z"/><path class="lava" d="M7 12h4m-2-2v4m7-2h.1m3 2h.1"/>',
+settings:'<circle class="lava" cx="12" cy="12" r="3"/><path class="lava" d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.3l-.1.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.7-1.1l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.3-1.9l-.1-.1v-3.4l.2-.1a1.7 1.7 0 0 0 1.1-1.7l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.9-.3l.1-.1h3.4l.1.2a1.7 1.7 0 0 0 1.7 1.1l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .3 1.9l.1.1z"/>',
+star:'<path class="lava" d="m12 2 3 6 7 1-5 5 1 8-6-3-6 3 1-8-5-5 7-1z"/>'
 };
-const vgIcon=(kind)=>'<svg class="vg-icon" viewBox="0 0 24 24" aria-hidden="true">'+(vgSvg[kind]||vgSvg.star)+'</svg>';
-const vgLabel=(el,kind,label)=>{if(!el)return;el.innerHTML=vgIcon(kind)+'<span>'+label+'</span>';el.classList.add('vg-action')};
-vgLabel($('toggleTouchControls'),'pad','Controles');
+const vgIcon=kind=>'<svg class="vg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(vgSvg[kind]||vgSvg.star)+'</svg>';
+const vgLabel=(el,kind,label)=>{if(!el)return;el.innerHTML=vgIcon(kind);el.classList.add('vg-action');el.title=label;el.setAttribute('aria-label',label)};
+vgLabel($('vg-stopwatch'),'stop','Cronômetro silencioso');
 vgLabel($('fullscreenGame'),'full','Tela cheia');
-vgLabel($('vg-hacker'),'hacker','Hacker');
-vgLabel($('vg-controls'),'tools','Controles');
-vgLabel($('vg-extras-btn'),'star','Extras');
+vgLabel($('toggleTouchControls'),'pad','Controles touch');
+vgLabel($('vg-player-settings'),'settings','Configurações do jogo');
+
+const settingsDialog=document.createElement('dialog');
+settingsDialog.id='vg-player-settings-dialog';
+settingsDialog.innerHTML='<div class="vg-player-settings-head"><strong>Configurações do jogo</strong><button type="button" id="vg-player-settings-close" aria-label="Fechar">×</button></div><div class="vg-player-settings-body"><label class="vg-player-setting">Resolução interna<select id="vg-render-scale"><option value="0.5">0,5× — mais leve</option><option value="0.75">0,75× — leve</option><option value="1">1× — padrão</option><option value="1.5">1,5× — alta</option><option value="2">2× — máxima qualidade</option></select></label><label class="vg-player-setting-check"><input type="checkbox" id="vg-reduce-effects"> Reduzir animações e efeitos</label><label class="vg-player-setting">Tamanho dos controles touch<select id="vg-touch-size"><option value="small">Compacto</option><option value="medium">Médio</option><option value="large">Grande</option></select></label><p class="vg-player-setting-note" id="vg-player-settings-note" role="status">As opções ficam salvas e são reaplicadas em todos os jogos compatíveis.</p><div class="vg-player-settings-actions"><button type="button" id="vg-settings-reset-player">Padrão</button><button type="button" class="primary" id="vg-settings-apply-player">Concluído</button></div></div>';
+$('playerWrap')?.append(settingsDialog);
+$('vg-player-settings')?.addEventListener('click',()=>{if(!settingsDialog.open)settingsDialog.showModal()});
+$('vg-player-settings-close')?.addEventListener('click',()=>settingsDialog.close());
+$('vg-settings-apply-player')?.addEventListener('click',()=>settingsDialog.close());
+settingsDialog.addEventListener('click',e=>{if(e.target===settingsDialog)settingsDialog.close()});
+
+const watchButton=$('vg-stopwatch');
+let watchRunning=false,watchStarted=0,watchElapsed=0,watchGame='';
+const updateWatchButton=()=>{if(!watchButton)return;watchButton.setAttribute('aria-pressed',watchRunning?'true':'false');watchButton.title=watchRunning?'Cronômetro ativo, sem mostrador — clique para pausar':'Cronômetro silencioso — clique para iniciar'};
+const saveWatch=()=>{try{const rows=JSON.parse(localStorage.getItem('vg-stopwatch-history-v1')||'[]');rows.unshift({game:watchGame,milliseconds:Math.round(watchElapsed),date:new Date().toISOString()});localStorage.setItem('vg-stopwatch-history-v1',JSON.stringify(rows.slice(0,30)))}catch(e){}};
+const startWatch=reset=>{if(reset)watchElapsed=0;if(!watchRunning){watchStarted=performance.now();watchRunning=true}updateWatchButton()};
+const stopWatch=()=>{if(watchRunning){watchElapsed+=performance.now()-watchStarted;watchRunning=false;saveWatch()}updateWatchButton()};
+watchButton?.addEventListener('click',()=>{if(watchRunning)stopWatch();else startWatch(false)});
+const playerWrap=$('playerWrap'),playingTitle=$('playing');
+const startForCurrentGame=()=>{const title=(playingTitle?.textContent||'').trim();if(!title||title==='Jogo')return;watchGame=title;startWatch(true)};
+if(playerWrap){new MutationObserver(()=>{if(playerWrap.classList.contains('is-open'))startForCurrentGame();else stopWatch()}).observe(playerWrap,{attributes:true,attributeFilter:['class']})}
+if(playingTitle)new MutationObserver(()=>{if(playerWrap?.classList.contains('is-open'))startForCurrentGame()}).observe(playingTitle,{childList:true,subtree:true,characterData:true});
+
+const defaults={scale:1,reduceEffects:false,touchSize:'medium'};
+let playerSettings={...defaults};
+try{playerSettings={...defaults,...JSON.parse(localStorage.getItem('vg-player-settings-v1')||'{}')}}catch(e){}
+const scaleSelect=$('vg-render-scale'),effectsCheck=$('vg-reduce-effects'),touchSizeSelect=$('vg-touch-size'),settingsNote=$('vg-player-settings-note');
+if(scaleSelect)scaleSelect.value=String(playerSettings.scale);
+if(effectsCheck)effectsCheck.checked=!!playerSettings.reduceEffects;
+if(touchSizeSelect)touchSizeSelect.value=playerSettings.touchSize||'medium';
+
+const canvasStates=new WeakMap(),knownCanvases=new Set(),observedDocuments=new Set([document]);
+function scaleCanvas(canvas){
+ if(!canvas||canvas.tagName!=='CANVAS')return;
+ let state=canvasStates.get(canvas);
+ if(!state)state={baseWidth:Math.max(1,canvas.width||canvas.clientWidth||1),baseHeight:Math.max(1,canvas.height||canvas.clientHeight||1),lastWidth:canvas.width,lastHeight:canvas.height};
+ else if(canvas.width!==state.lastWidth||canvas.height!==state.lastHeight){state.baseWidth=Math.max(1,canvas.width||canvas.clientWidth||1);state.baseHeight=Math.max(1,canvas.height||canvas.clientHeight||1)}
+ const factor=Number(playerSettings.scale)||1;
+ const width=Math.max(1,Math.round(state.baseWidth*factor)),height=Math.max(1,Math.round(state.baseHeight*factor));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ state.lastWidth=width;state.lastHeight=height;
+ canvasStates.set(canvas,state);knownCanvases.add(canvas);
+}
+function applyReducedEffects(doc){
+ if(!doc?.documentElement)return;
+ let style=doc.getElementById('vg-reduced-effects-style');
+ if(!playerSettings.reduceEffects){style?.remove();return}
+ if(!style){style=doc.createElement('style');style.id='vg-reduced-effects-style';(doc.head||doc.documentElement).append(style)}
+ style.textContent='*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}';
+}
+function addCanvasNode(node){
+ if(!node||node.nodeType!==1)return;
+ if(node.tagName==='CANVAS')scaleCanvas(node);
+ node.querySelectorAll?.('canvas').forEach(scaleCanvas);
+}
+function observeGameDocument(doc){
+ if(!doc||observedDocuments.has(doc))return;
+ observedDocuments.add(doc);
+ doc.querySelectorAll('canvas').forEach(scaleCanvas);
+ applyReducedEffects(doc);
+ const Observer=doc.defaultView?.MutationObserver||MutationObserver;
+ const observer=new Observer(records=>{
+  for(const record of records){
+   if(record.type==='attributes'&&record.target.tagName==='CANVAS')scaleCanvas(record.target);
+   for(const node of record.addedNodes||[])addCanvasNode(node);
+  }
+ });
+ observer.observe(doc.documentElement||doc,{childList:true,subtree:true,attributes:true,attributeFilter:['width','height']});
+}
+function attachGameFrame(frame){
+ if(!frame||frame.dataset.vgSettingsHook==='1')return;
+ frame.dataset.vgSettingsHook='1';
+ const attach=()=>{try{const doc=frame.contentDocument;if(doc?.documentElement){observeGameDocument(doc);if(settingsNote)settingsNote.textContent='Escala aplicada ao canvas do jogo atual. As opções continuam salvas para os próximos jogos.'}else if(settingsNote)settingsNote.textContent='O navegador ainda está carregando o jogo. Abra as configurações novamente em instantes.'}catch(e){if(settingsNote)settingsNote.textContent='Este jogo bloqueia ajustes internos por estar em outro domínio. As opções serão aplicadas aos jogos compatíveis.'}};
+ frame.addEventListener('load',attach);attach();
+}
+const gameRoot=$('game');
+if(gameRoot){
+ applyReducedEffects(document);
+ const scanGameNode=node=>{
+  if(!node||node.nodeType!==1)return;
+  addCanvasNode(node);
+  if(node.matches?.('iframe'))attachGameFrame(node);
+  node.querySelectorAll?.('iframe').forEach(attachGameFrame);
+ };
+ gameRoot.querySelectorAll('iframe').forEach(attachGameFrame);
+ gameRoot.querySelectorAll('canvas').forEach(scaleCanvas);
+ const gameObserver=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='attributes'&&record.target.tagName==='CANVAS')scaleCanvas(record.target);
+   for(const node of record.addedNodes||[])scanGameNode(node);
+  }
+ });
+ gameObserver.observe(gameRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['width','height']});
+}
+function applyPlayerSettings(){
+ document.documentElement.style.setProperty('--vg-touch-pad-size',playerSettings.touchSize==='small'?'116px':playerSettings.touchSize==='large'?'174px':'150px');
+ document.documentElement.style.setProperty('--vg-touch-action-size',playerSettings.touchSize==='small'?'42px':playerSettings.touchSize==='large'?'62px':'54px');
+ for(const canvas of knownCanvases)scaleCanvas(canvas);
+ for(const doc of observedDocuments)applyReducedEffects(doc);
+ try{localStorage.setItem('vg-player-settings-v1',JSON.stringify(playerSettings))}catch(e){}
+}
+scaleSelect?.addEventListener('change',()=>{playerSettings.scale=Number(scaleSelect.value)||1;applyPlayerSettings()});
+effectsCheck?.addEventListener('change',()=>{playerSettings.reduceEffects=effectsCheck.checked;applyPlayerSettings()});
+touchSizeSelect?.addEventListener('change',()=>{playerSettings.touchSize=touchSizeSelect.value;applyPlayerSettings()});
+$('vg-settings-reset-player')?.addEventListener('click',()=>{playerSettings={...defaults};scaleSelect.value='1';effectsCheck.checked=false;touchSizeSelect.value='medium';applyPlayerSettings()});
+applyPlayerSettings();
 const vgProfile=document.createElement('section');
 vgProfile.id='vg-profile';
 vgProfile.innerHTML='<b>◈ Perfil e progresso</b><p class="muted">Perfil opcional salvo somente neste navegador. Não exige conta nem senha.</p><div class="vg-row"><input id="vg-profile-name" maxlength="24" placeholder="Seu apelido (opcional)" autocomplete="nickname"><button type="button" id="vg-profile-save">Salvar perfil</button><button type="button" id="vg-profile-exit">Sair</button></div><div id="vg-profile-status" class="muted">Nenhum perfil ativo.</div><div class="vg-row"><input id="vg-progress-percent" type="number" min="0" max="100" placeholder="Progresso %"><input id="vg-progress-note" maxlength="160" placeholder="Anotação: fase, missão, recorde..."><button type="button" id="vg-progress-save">Salvar progresso do jogo</button></div><div id="vg-progress-status" class="muted">Abra um jogo para registrar seu progresso.</div>';
@@ -45,33 +145,9 @@ const vgGameTitle=()=>($('playing')?.textContent||'').trim();
 const vgRenderProgress=()=>{const title=vgGameTitle(),entry=vgReadProgress()[title];$('vg-progress-status').textContent=entry?'Salvo para '+title+': '+(entry.percent===''?'sem percentual':entry.percent+'%')+(entry.note?' · '+entry.note:''):'Nenhum progresso anotado para '+(title||'este jogo')+'.'};
 $('vg-progress-save').onclick=()=>{const title=vgGameTitle();if(!title||title==='Jogo'){$('vg-progress-status').textContent='Abra primeiro um jogo.';return}const p=$('vg-progress-percent').value;const note=$('vg-progress-note').value.trim();if(p!==''&&(Number(p)<0||Number(p)>100)){$('vg-progress-status').textContent='O percentual deve ficar entre 0 e 100.';return}const all=vgReadProgress();all[title]={percent:p===''?'':Number(p),note:note,updated:new Date().toISOString()};localStorage.setItem(vgProgressKey,JSON.stringify(all));vgRenderProgress()};
 if($('playing'))new MutationObserver(vgRenderProgress).observe($('playing'),{childList:true,subtree:true,characterData:true});
-panels.insertAdjacentHTML('beforeend','<section class="vg-panel" id="vg-training"><h3>◷ Modo treino</h3><p class="muted">Sessão de prática com encerramento automático ao chegar a zero.</p><label for="vg-duration">Duração</label> <select id="vg-duration"><option value="60">1 minuto</option><option value="180" selected>3 minutos</option><option value="300">5 minutos</option><option value="600">10 minutos</option><option value="900">15 minutos</option><option value="1800">30 minutos</option></select><div id="vg-timer">03:00</div><label><input type="checkbox" id="vg-nocoin"> Modo No Coin — registrar desafio sem coletar moedas</label><div class="vg-row"><button type="button" id="vg-training-start">Iniciar</button><button type="button" id="vg-training-stop">Parar</button><button type="button" id="vg-training-reset">Reiniciar</button></div><div id="vg-training-status" aria-live="polite">Pronto para treinar.</div><p class="muted">O No Coin registra a tentativa e o tempo, mas jogos externos não permitem que o site bloqueie a coleta de moedas.</p></section>');
-const vgTrainButton=document.createElement('button');
-vgTrainButton.type='button';vgTrainButton.id='vg-training-btn';vgTrainButton.className='secondary';vgLabel(vgTrainButton,'train','Treino');if(tools)tools.insertBefore(vgTrainButton,$('close'));
-vgTrainButton.onclick=()=>{$('vg-training').classList.toggle('open');$('vg-control').classList.remove('open');$('vg-extras').classList.remove('open')};
-let vgRemaining=180,vgInterval=null,vgRunning=false,vgEnd=0;
-const vgDuration=$('vg-duration'),vgTimer=$('vg-timer'),vgTrainStatus=$('vg-training-status');
-const vgFormat=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
-const vgUpdateTimer=()=>vgTimer.textContent=vgFormat(vgRemaining);
-const vgFinish=(complete)=>{if(!vgRunning)return;vgRunning=false;clearInterval(vgInterval);vgInterval=null;const elapsed=Math.max(0,Number(vgDuration.value)-vgRemaining);let sessions=[];try{sessions=JSON.parse(localStorage.getItem('vg-training-sessions')||'[]')}catch(e){}sessions.unshift({date:new Date().toISOString(),seconds:elapsed,noCoin:$('vg-nocoin').checked,completed:!!complete,game:vgGameTitle()});localStorage.setItem('vg-training-sessions',JSON.stringify(sessions.slice(0,60)));const stats=$('vg-profile-stats');if(stats){const total=sessions.reduce((n,x)=>n+x.seconds,0);stats.textContent='Sessões: '+sessions.length+' · tempo de treino: '+Math.floor(total/60)+' min.'}vgTrainStatus.textContent=complete?'Treino concluído! Cronômetro encerrado automaticamente.':'Sessão encerrada. Tempo registrado.';if($('vg-nocoin').checked)vgTrainStatus.textContent+=' Desafio No Coin registrado.'};
-const vgTick=()=>{vgRemaining=Math.max(0,Math.ceil((vgEnd-Date.now())/1000));vgUpdateTimer();if(vgRemaining<=0)vgFinish(true)};
-$('vg-training-start').onclick=()=>{if(vgRunning)return;vgRemaining=Number(vgDuration.value);vgEnd=Date.now()+vgRemaining*1000;vgRunning=true;vgTrainStatus.textContent=$('vg-nocoin').checked?'Desafio No Coin em andamento…':'Treino em andamento…';vgUpdateTimer();vgInterval=setInterval(vgTick,200)};
-$('vg-training-stop').onclick=()=>vgFinish(false);
-$('vg-training-reset').onclick=()=>{if(vgRunning)vgFinish(false);vgRemaining=Number(vgDuration.value);vgUpdateTimer();vgTrainStatus.textContent='Cronômetro reiniciado.'};
-vgDuration.onchange=()=>{if(!vgRunning){vgRemaining=Number(vgDuration.value);vgUpdateTimer()}};
-document.addEventListener('visibilitychange',()=>{if(vgRunning&&!document.hidden)vgTick()});
-vgUpdateTimer();
 const vgUpdateProfileStats=()=>{let ss=[];try{ss=JSON.parse(localStorage.getItem('vg-training-sessions')||'[]')}catch(e){}const total=ss.reduce((n,x)=>n+x.seconds,0);const p=document.createElement('p');p.className='muted';p.id='vg-profile-stats';p.textContent='Sessões: '+ss.length+' · tempo de treino: '+Math.floor(total/60)+' min.';vgProfile.append(p)};
 vgUpdateProfileStats();
-const vgGameNode=$('game');
-if(vgGameNode){const vgEnsureHud=()=>{if(!$('vg-hud'))vgGameNode.append(hud);if(!$('vg-loading'))vgGameNode.append(load)};new MutationObserver(vgEnsureHud).observe(vgGameNode,{childList:true})}
-
-
-const vgSetHeading=(id,kind,label)=>{const el=document.querySelector('#'+id+' h3');if(el)el.innerHTML=vgIcon(kind)+'<span>'+label+'</span>'};
-vgSetHeading('vg-control','pad','Central de controles');
-vgSetHeading('vg-extras','star','Recursos extras');
-vgSetHeading('vg-training','train','Modo treino');
-const vgProfileHeading=vgProfile.querySelector('b');if(vgProfileHeading)vgProfileHeading.innerHTML=vgIcon('hacker')+'<span>Perfil e progresso</span>';
+const vgProfileHeading=vgProfile.querySelector('b');if(vgProfileHeading)vgProfileHeading.innerHTML=vgIcon('settings')+'<span>Perfil e progresso</span>';
 const vgLibraryHeading=lib.querySelector('b');if(vgLibraryHeading)vgLibraryHeading.innerHTML=vgIcon('star')+'<span>Minha biblioteca</span>';
 if(grid){const vgFavObserver=new MutationObserver(()=>grid.querySelectorAll('.vg-fav').forEach(btn=>{if(btn.textContent.trim()==='★'||btn.textContent.trim()==='☆')btn.innerHTML=vgIcon('star')}));vgFavObserver.observe(grid,{childList:true,subtree:true});grid.querySelectorAll('.vg-fav').forEach(btn=>{if(btn.textContent.trim()==='★'||btn.textContent.trim()==='☆')btn.innerHTML=vgIcon('star')})}
 
