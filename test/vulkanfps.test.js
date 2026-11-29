@@ -173,13 +173,22 @@ test("offline practice has articulated bots, hitscan, melee attacks and Cinder d
   assert.ok(bots.includes("callbacks.onDamage"));
 });
 
-test("right-hand scythe, numbered weapon slots and mouse-wheel switching are wired", () => {
-  assert.ok(scythes.includes("L Scythe Pivot"));
-  assert.ok(scythes.includes("R Scythe Pivot"));
+test("one procedural right-hand scythe, blue firearm and mouse-wheel weapon switching are wired", () => {
+  assert.ok(scythes.includes("left.visible = false"));
+  assert.ok(scythes.includes("right.position.set(0.39, -0.25, -0.68)"));
+  assert.ok(!scythes.includes("GLTFLoader"));
   assert.ok(scythes.includes("onAttack"));
+  assert.ok(firearms.includes("0x2258b4"));
+  assert.ok(firearms.includes("0x75c9f6"));
   assert.ok(input.includes("listen(documentRef, 'wheel'"));
   assert.ok(input.includes("weaponDelta"));
   assert.ok(client.includes("controls.weaponDelta"));
   assert.ok(html.includes("weapon-quickbar"));
   assert.ok(css.includes("weapon-quickbar"));
+});
+
+test("Caldera uses a readable daylight sky and stronger ambient lighting", () => {
+  assert.ok(world.includes("fog: 0x9abfd4"));
+  assert.ok(world.includes("0x83cff5"));
+  assert.ok(world.includes("theme === \"caldera\" ? 1.85 : 1.45"));
 });
