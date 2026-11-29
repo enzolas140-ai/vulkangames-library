@@ -173,7 +173,8 @@ test("offline practice has articulated bots, hitscan, melee attacks and Cinder d
 
 test("one procedural right-hand scythe, blue firearm and mouse-wheel weapon switching are wired", () => {
   assert.ok(scythes.includes("left.visible = false"));
-  assert.ok(scythes.includes("right.position.set(0.39, -0.25, -0.68)"));
+  assert.ok(scythes.includes("right.position.set(0.43, -0.34, -0.68)"));
+  assert.ok(scythes.includes("right.scale.setScalar(0.52)"));
   assert.ok(!scythes.includes("GLTFLoader"));
   assert.ok(scythes.includes("onAttack"));
   assert.ok(firearms.includes("0x2258b4"));
