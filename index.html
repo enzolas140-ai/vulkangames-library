@@ -36,9 +36,12 @@ button,.btn,select,input{font:inherit}button,.btn{display:inline-flex;align-item
 #game iframe.game-frame{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;border:0;background:#05070b}
 #game iframe.embedded-ps2{height:100%;min-height:0}
 #game canvas{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain;image-rendering:auto}
-#playerWrap:fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;background:#05070b}
-#playerWrap:fullscreen #game{width:100%;height:auto!important;min-height:0!important;flex:1 1 auto}
-#playerWrap:fullscreen #game iframe.game-frame{height:100%;min-height:0}
+#playerWrap:fullscreen,#playerWrap.fullscreen-active{position:fixed;inset:0;z-index:99990;width:100vw;height:100vh;height:100dvh;max-width:none;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;display:grid;grid-template-rows:54px minmax(0,1fr);gap:0;background:#05070b}
+#playerWrap:fullscreen #playerHead,#playerWrap.fullscreen-active #playerHead{height:54px;min-height:0;max-height:54px;padding:6px 10px;flex:none;flex-wrap:nowrap;overflow:hidden}
+#playerWrap:fullscreen #game,#playerWrap.fullscreen-active #game{position:relative;width:100%;height:100%!important;min-width:0;min-height:0!important;max-height:none;flex:none;overflow:hidden}
+#playerWrap:fullscreen #game iframe.game-frame,#playerWrap.fullscreen-active #game iframe.game-frame{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-height:none;border:0}
+#playerWrap:fullscreen #touchControls,#playerWrap.fullscreen-active #touchControls{inset:54px 0 0}
+#playerWrap.fullscreen-active:not(:fullscreen){box-shadow:none}
 #touchControls{display:none;position:absolute;z-index:12;inset:54px 0 0;pointer-events:none;user-select:none;-webkit-user-select:none}
 #touchControls.enabled{display:block}
 .touch-pad{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:150px;height:150px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;pointer-events:none}
@@ -370,27 +373,69 @@ $('touchLook').addEventListener('pointermove',event=>{
 });
 for(const name of ['pointerup','pointercancel','lostpointercapture'])$('touchLook').addEventListener(name,()=>{lookPointer=null});
 $('toggleTouchControls').addEventListener('click',()=>setTouchControls(!$('touchControls').classList.contains('enabled')));
-$('fullscreenGame').addEventListener('click',async()=>{
+async function togglePlayerFullscreen(){
+ const player=$('playerWrap'),button=$('fullscreenGame');
+ if(!player)return;
+ const active=document.fullscreenElement===player||player.classList.contains('fullscreen-fallback');
+ if(active){
+  try{if(document.fullscreenElement===player&&document.exitFullscreen)await document.exitFullscreen()}catch(error){console.warn('Saída da tela cheia',error)}
+  player.classList.remove('fullscreen-active','fullscreen-fallback');
+  if(button){button.title='Tela cheia';button.setAttribute('aria-label','Tela cheia');button.setAttribute('aria-pressed','false')}
+  return;
+ }
+ player.classList.add('fullscreen-active');
  try{
-  if(document.fullscreenElement){await document.exitFullscreen();return}
-  const player=$('playerWrap');if(!player.requestFullscreen)throw new Error('Tela cheia não é suportada neste navegador.');
-  await player.requestFullscreen({navigationUI:'hide'});
-  if(screen.orientation&&screen.orientation.lock){try{await screen.orientation.lock('landscape')}catch{}}
- }catch(error){$('status').textContent='Não foi possível abrir a tela cheia: '+error.message}
-});
-document.addEventListener('fullscreenchange',()=>{
- const button=$('fullscreenGame');if(button){const active=!!document.fullscreenElement;button.title=active?'Sair da tela cheia':'Tela cheia';button.setAttribute('aria-label',button.title)}
-});
+  if(player.requestFullscreen)await player.requestFullscreen({navigationUI:'hide'});
+  else if(player.webkitRequestFullscreen)player.webkitRequestFullscreen();
+  else if(player.msRequestFullscreen)player.msRequestFullscreen();
+  else player.classList.add('fullscreen-fallback');
+ }catch(error){
+  console.warn('API de tela cheia indisponível; usando modo expandido',error);
+  player.classList.add('fullscreen-fallback');
+ }
+ syncPlayerFullscreen();
+}
+$('fullscreenGame').addEventListener('click',togglePlayerFullscreen);
+function syncPlayerFullscreen(){
+ const player=$('playerWrap'),button=$('fullscreenGame');
+ if(!player)return;
+ const native=document.fullscreenElement===player;
+ const fallback=player.classList.contains('fullscreen-fallback');
+ if(!native&&!fallback)player.classList.remove('fullscreen-active');
+ const active=native||fallback;
+ if(button){button.title=active?'Sair da tela cheia':'Tela cheia';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(active))}
+}
+document.addEventListener('fullscreenchange',syncPlayerFullscreen);
+document.addEventListener('webkitfullscreenchange',syncPlayerFullscreen);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.fullscreenElement)$('playerWrap')?.classList.remove('fullscreen-active','fullscreen-fallback')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllTouchInputs()});
 function configureAndLoad(gameUrl,system,title){if(!CORE[system])throw Error('Sistema não suportado ou não identificado.');if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(e){console.warn('Falha ao encerrar emulador anterior',e)}}if(loaderScript){loaderScript.remove();loaderScript=null}$('game').replaceChildren();$('playerWrap').classList.add('is-open');$('playerWrap').style.display='flex';$('playing').textContent=title||'Jogo';configureTouchControls('emulator',title);$('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
 const titleExt=ext(title||'');const format=EXT[titleExt]?titleExt:ext(gameUrl);const selectedCore=system==='psx'&&format==='chd'?'mednafen_psx_hw':CORE[system];if(selectedCore==='mednafen_psx_hw'&&!document.createElement('canvas').getContext('webgl2'))throw Error('O núcleo CHD do PlayStation exige WebGL 2 neste pacote. Use CUE/BIN com o núcleo padrão ou outro navegador/dispositivo.');window.EJS_player='#game';window.EJS_core=selectedCore;window.EJS_threads=system==='psp';window.EJS_gameUrl=gameUrl;window.EJS_biosUrl=biosUrl;window.EJS_gameName=title||'VulkanGames';window.EJS_gameID=stableGameId(system,title);window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';window.EJS_volume=0.8;window.EJS_color='#ff6b35';window.EJS_startOnLoaded=true;window.EJS_fullscreenOnLoaded=false;window.EJS_askBeforeExit=true;window.EJS_browserMode=('ontouchstart' in window||navigator.maxTouchPoints>0||matchMedia('(max-width: 800px)').matches)?'mobile':'desktop';window.EJS_onExit=()=>{if(loaderScript){loaderScript.remove();loaderScript=null}};
 loaderScript=document.createElement('script');loaderScript.src=window.EJS_pathtodata+'loader.js';loaderScript.onload=()=>console.info('EmulatorJS loader carregado; aguarde a inicialização do núcleo.');loaderScript.onerror=()=>alert('Não foi possível carregar EmulatorJS. Confira a conexão e tente novamente.');document.body.append(loaderScript)}
+async function activateNoCoinWorker(){
+ if(!('serviceWorker'in navigator))throw new Error('Service Worker não disponível');
+ const scriptUrl=new URL('./html-games/training-worker.js?v=20261129-nocoin-player2',location.href);
+ const scopeUrl=new URL('./html-games/',location.href);
+ const registration=await navigator.serviceWorker.register(scriptUrl.href,{scope:scopeUrl.pathname,updateViaCache:'none'});
+ const worker=registration.installing||registration.waiting||registration.active;
+ if(worker&&worker.state!=='activated'){
+  await new Promise(resolve=>{
+   const timeout=setTimeout(resolve,12000);
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='activated'||worker.state==='redundant'){clearTimeout(timeout);resolve()}
+   });
+  });
+ }
+ if(!registration.active)throw new Error('O modo automático não foi ativado');
+ return registration;
+}
 function openEmbeddedFrame(url,title,kind){
  if(typeof window.EJS_terminate==='function'){try{window.EJS_terminate()}catch(error){console.warn(error)}}
  if(loaderScript){loaderScript.remove();loaderScript=null}
  $('game').replaceChildren();
  $('playerWrap').classList.add('is-open');
  $('playerWrap').style.display='flex';
+ $('playerWrap').classList.remove('fullscreen-active','fullscreen-fallback');
  $('playing').textContent=title||'Jogo';
  $('game').style.height=kind==='embedded-ps2'?'min(86vh,950px)':'min(80vh,850px)';
  $('game').style.minHeight=kind==='embedded-ps2'?'480px':'480px';
@@ -403,8 +448,23 @@ function openEmbeddedFrame(url,title,kind){
  frame.allow='fullscreen; autoplay; gamepad; pointer-lock';
  frame.setAttribute('allowfullscreen','');
  frame.loading='eager';
- frame.src=url;
- $('game').append(frame);
+ const subway=/subways*surfers/i.test(title||'')&&/subwaysurferssanfrancisco.html/i.test(url||'');
+ if(subway){
+  frame.dataset.vgNocoin='1';
+  frame.src='about:blank';
+  const target=new URL(url,location.href);
+  target.searchParams.set('vgTraining','1');
+  target.searchParams.set('vgNoCoin','1');
+  target.searchParams.set('vgVersion','6');
+  $('game').append(frame);
+  activateNoCoinWorker().then(()=>{if(frame.isConnected)frame.src=target.href}).catch(error=>{
+   console.warn('Ponte No Coin indisponível',error);
+   if(frame.isConnected)frame.src=target.href;
+  });
+ }else{
+  frame.src=url;
+  $('game').append(frame);
+ }
  $('playerWrap').scrollIntoView({behavior:'smooth',block:'start'});
  if(kind==='embedded-ps2'){
   frame.addEventListener('load',()=>{try{if(!frame.contentWindow.crossOriginIsolated)$('status').textContent='PS2 incorporado, mas o navegador não confirmou o isolamento de memória necessário. Confira se o navegador permite Service Workers e dados do site.'}catch(error){console.warn('Não foi possível verificar o isolamento do quadro PS2',error)}});
