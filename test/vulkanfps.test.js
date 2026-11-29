@@ -79,8 +79,11 @@ test("three original volcanic maps and PBR scenery are included", () => {
   assert.match(world, /boulder_01_1k\.gltf/);
 });
 
-test("3D operator previews include articulated finger bones and triangle counting", () => {
+test("3D operator previews include an animated head pivot, articulated fingers and triangle counting", () => {
   assert.match(world, /export function createOperatorPreview/);
+  assert.match(world, /root\.userData\.head = head/);
+  assert.match(bots, /head\.rotation\.y = Math\.sin/);
+  assert.match(bots, /head\.rotation\.x = Math\.sin/);
   assert.match(world, /new THREE\.Bone\(\)/);
   assert.match(world, /finger\.bones/);
   assert.match(world, /triangleCount/);
