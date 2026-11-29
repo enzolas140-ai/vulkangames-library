@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://enzolas140-ai.github.io/vulkangames-library/sitemap.xml
