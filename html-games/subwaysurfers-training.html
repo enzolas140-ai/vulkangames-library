@@ -49,7 +49,7 @@ function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function draw(){timer.textContent=fmt(elapsed+performance.now()-startedAt);raf=requestAnimationFrame(draw)}
 function saveAttempt(reason){if(!elapsed)return;let list=[];try{list=JSON.parse(localStorage.getItem(attemptsKey)||'[]')}catch(e){}list.unshift({date:new Date().toISOString(),milliseconds:Math.round(elapsed),reason});try{localStorage.setItem(attemptsKey,JSON.stringify(list.slice(0,100)))}catch(e){}}
 function beginRun(source){
- if(runState==='running'&&source!=='roundStart')return;
+ if(runState==='running')return;
  stopLoop();elapsed=0;startedAt=performance.now();runState='running';hud.classList.remove('failed');hud.classList.add('running');state.textContent='CORRIDA ATIVA';timer.textContent='00:00.00';raf=requestAnimationFrame(draw);
 }
 function stopRun(reason){
