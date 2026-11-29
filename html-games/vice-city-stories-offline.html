@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vice City Stories — Fanmade Offline</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07121d;font-family:Arial,Helvetica,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}
+#brand{position:absolute;top:20px;left:24px;font-weight:900;letter-spacing:2px;font-size:20px}#brand small{display:block;font-size:9px;letter-spacing:4px;color:#ffb46b;margin-top:3px}
+#help{position:absolute;left:24px;bottom:22px;background:#06101dcc;border:1px solid #ffffff30;border-radius:10px;padding:12px 15px;font-size:12px;line-height:1.7;max-width:320px}
+#stats{position:absolute;right:22px;top:20px;text-align:right;font-size:12px;background:#06101dcc;padding:11px 14px;border:1px solid #ffffff30;border-radius:10px;line-height:1.8}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#06101ddd;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .25s}
+#cross{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border:1px solid #ffffffaa;border-radius:50%;opacity:.6}
+#map{position:absolute;right:22px;bottom:22px;width:150px;height:150px;border-radius:50%;border:2px solid #ffffffaa;background:#091723cc}
+#start{position:fixed;inset:0;background:linear-gradient(120deg,#07121deF,#102e3bee),radial-gradient(circle at 75% 30%,#e88d5233,transparent 45%);display:grid;place-items:center;color:white;z-index:5}
+.panel{width:min(560px,92vw);padding:34px;border:1px solid #ffffff35;border-radius:18px;background:#07131de8;box-shadow:0 25px 90px #0009}
+.panel h1{font-size:clamp(32px,7vw,56px);line-height:.95;margin:0 0 12px;letter-spacing:-2px}.panel h1 span{color:#ffad70}.panel p{color:#c5d2da;line-height:1.5}.panel button{border:0;border-radius:9px;padding:14px 22px;background:#ff9c62;color:#20140f;font-weight:900;cursor:pointer;font-size:14px}.tag{display:inline-block;border:1px solid #ffffff30;padding:6px 9px;border-radius:20px;font-size:10px;letter-spacing:1px;margin:4px 5px 15px 0;color:#ffd2b4}
+#notice{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff77;z-index:6}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div id="brand">VICE CITY <small>OPEN WORLD • FANMADE OFFLINE</small></div>
+ <div id="stats">MODO: <b id="mode">A PÉ</b><br>VELOCIDADE: <b id="speed">0</b> km/h<br>HORÁRIO: <b id="clock">16:30</b><br>PROCURADO: <b id="wanted">☆☆☆☆☆</b></div>
+ <div id="help">WASD — mover / dirigir<br>Mouse — olhar ao redor (clique na tela)<br>SHIFT — correr • E — entrar/sair do carro<br>ESPAÇO — freio de mão • N — dia/noite<br>ESC — liberar o mouse</div>
+ <div id="toast"></div><div id="cross"></div><canvas id="map" width="150" height="150"></canvas>
+</div>
+<div id="start"><div class="panel"><div class="tag">PROTÓTIPO JOGÁVEL • BUILD 0.1</div><h1>VICE <span>CITY</span><br>STORIES</h1><p>Um fangame independente de mundo aberto, feito para navegador e preparado para funcionar offline. Explore a orla, caminhe pela cidade e dirija o esportivo.</p><p><b>PC • Teclado e mouse • 3D WebGL</b></p><button id="play">INICIAR JOGO</button></div></div>
+<div id="notice">Projeto de fã não oficial • Não afiliado à Rockstar Games ou Take-Two</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.querySelector('#game'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.querySelector('#start').innerHTML='<div class="panel"><h1>WebGL não disponível</h1><p>Ative a aceleração de hardware no navegador para jogar.</p></div>';return;}
+const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 vp;uniform mat4 model;varying vec3 col;varying float fog;uniform vec3 sun;void main(){vec4 w=model*vec4(p,1.);vec3 nn=normalize(mat3(model)*n);float d=max(dot(nn,normalize(sun)),0.);float light=.36+d*.72;col=c*light;vec4 clip=vp*w;gl_Position=clip;fog=clamp((length(w.xyz)-35.)/145.,0.,.78);}`;
+const fs=`precision mediump float;varying vec3 col;varying float fog;uniform vec3 sky;void main(){vec3 v=mix(col,sky,fog);gl_FragColor=vec4(v,1.);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
+let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),c:gl.getAttribLocation(prog,'c'),vp:gl.getUniformLocation(prog,'vp'),model:gl.getUniformLocation(prog,'model'),sun:gl.getUniformLocation(prog,'sun'),sky:gl.getUniformLocation(prog,'sky')};
+function cubeData(){let faces=[[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]],[[1,0,0],[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]]],[[-1,0,0],[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]]],[[0,1,0],[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]]];let a=[];for(let [n,v] of faces){for(let i of [0,1,2,0,2,3])a.push(...v[i],...n)}return new Float32Array(a)}
+const cube=cubeData(),buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,cube,gl.STATIC_DRAW);
+const stride=6*4;gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,stride,12);
+let cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cb);let colors=[];for(let i=0;i<36;i++)colors.push(1,1,1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc.c);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,0,0);
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mul(a,b){let o=new Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function model(x,y,z,sx,sy,sz,ry=0){let c=Math.cos(ry),s=Math.sin(ry);return [c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1]}
+function perspective(fov,aspect,near,far){let f=1/Math.tan(fov/2),nf=1/(near-far);return [f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0]}
+function look(eye,center,up=[0,1,0]){let z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mulv=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mulv(a,1/(Math.hypot(...a)||1));
+const objects=[];function box(x,y,z,sx,sy,sz,color,ry=0){objects.push({m:model(x,y,z,sx,sy,sz,ry),color});}
+function addBuilding(x,z,w,d,h,seed){let hue=seed%3;let wall=hue===0?[.72,.68,.55]:hue===1?[.76,.78,.74]:[.82,.72,.62];box(x,h/2,z,w,h,d,wall);box(x,h+.12,z,w+.25,.24,d+.25,[.27,.31,.34]);for(let yy=2;yy<h-1;yy+=2.2){for(let xx=-w/2+1;xx<w/2-.5;xx+=1.8){box(x+xx,yy,z-d/2-.015,.8,1.05,.04,[.13,.28,.34]);box(x+xx,yy,z+d/2+.015,.8,1.05,.04,[.12,.24,.3]);}}}
+ // Ground, road, sidewalks and ocean
+box(0,-.35,0,230,.5,230,[.22,.43,.31]);box(0,-.08,-82,220,.12,50,[.12,.42,.58]);box(0,-.02,0,13,.16,230,[.12,.13,.14]);box(-13,-.02,0,5,.22,230,[.63,.59,.5]);box(13,-.02,0,5,.22,230,[.63,.59,.5]);
+for(let z=-105;z<110;z+=12){box(0,.04,z, .18,.025,5,[.92,.83,.56]);}
+for(let z=-90;z<95;z+=24){addBuilding(-25,z,14,14,12+(Math.sin(z)*3+3),Math.abs(z));addBuilding(27,z,16,16,17+(Math.cos(z)*4+4),Math.abs(z+9));}
+for(let x=-70;x<=70;x+=22){addBuilding(x,38,13,15,10+(Math.abs(x)%20),Math.abs(x));}
+ // palm trees
+function palm(x,z){box(x,3,z,.45,6,.45,[.43,.27,.14]);for(let i=0;i<7;i++){let a=i*Math.PI*2/7;box(x+Math.cos(a)*1.5,6.05+Math.sin(a)*.25,z+Math.sin(a)*1.5,3,.16,.65,[.12,.39,.23],-a);}}
+for(let z=-95;z<100;z+=12){palm(-17,z);palm(17,z);}
+ // streetlights
+for(let z=-90;z<100;z+=30){box(-10,4,z,.18,8,.18,[.2,.22,.22]);box(-9,8,z,2,.16,.16,[.95,.78,.45]);}
+ // parked cars decorative
+for(let z=-75;z<90;z+=25){box(-7.5,.65,z,2.5,1.15,4,[.72,.16,.12]);box(-7.5,1.35,z,1.8,.55,2,[.13,.25,.31]);box(7.5,.65,z+10,2.5,1.15,4,[.12,.25,.68]);}
+const player={x:0,z:12,yaw:0},car={x:3,z:5,yaw:0,speed:0},keys={},state={drive:false,night:false,mouse:false,yaw:0,pitch:-.18,wanted:0};
+let last=performance.now(),clock=16.5,toastTimer=0;
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;toastTimer=2.3;}
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'){if(!state.drive&&Math.hypot(player.x-car.x,player.z-car.z)<4){state.drive=true;toast('Você entrou no veículo');}else if(state.drive){state.drive=false;player.x=car.x+2;player.z=car.z;toast('Você saiu do veículo');}}if(e.code==='KeyN'){state.night=!state.night;toast(state.night?'Modo noturno':'Modo diurno');}});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('click',()=>{if(!document.pointerLockElement)canvas.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>state.mouse=!!document.pointerLockElement);
+document.addEventListener('mousemove',e=>{if(state.mouse){state.yaw-=e.movementX*.0025;state.pitch=Math.max(-.65,Math.min(.3,state.pitch-e.movementY*.0018));}});
+document.querySelector('#play').onclick=()=>{document.querySelector('#start').style.display='none';canvas.requestPointerLock?.();last=performance.now();};
+function setColor(color){let a=[];for(let i=0;i<36;i++)a.push(...color);gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);}
+function render(now){let dt=Math.min(.04,(now-last)/1000);last=now;clock=(clock+dt*.015)%24;
+let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+if(state.drive){car.speed+=(forward*16*dt);if(!forward)car.speed*=Math.pow(.985,dt*60);if(keys.Space)car.speed*=Math.pow(.88,dt*60);car.speed=Math.max(-12,Math.min(42,car.speed));car.yaw+=side*dt*(car.speed>=0?1:-1)*Math.min(2.3,Math.abs(car.speed)*.09);car.x+=Math.sin(car.yaw)*car.speed*dt;car.z+=Math.cos(car.yaw)*car.speed*dt;}
+else{let sp=keys.ShiftLeft?9:5;player.yaw=state.yaw;player.x+=(Math.sin(state.yaw)*forward+Math.cos(state.yaw)*side)*sp*dt;player.z+=(Math.cos(state.yaw)*forward-Math.sin(state.yaw)*side)*sp*dt;}
+let px=state.drive?car.x:player.x,pz=state.drive?car.z:player.z;
+let eye,center;if(state.drive){eye=[car.x-Math.sin(car.yaw)*8,4.2,car.z-Math.cos(car.yaw)*8];center=[car.x,1,car.z];}else{let yaw=state.yaw,pitch=state.pitch;eye=[px-Math.sin(yaw)*8,3.3-pitch*4,pz-Math.cos(yaw)*8];center=[px,1.5,pz];}
+let day=!state.night,sky=day?[.48,.68,.79]:[.018,.035,.09],sun=day?[-.4,.9,.3]:[.2,.15,-.8];
+const ratio=Math.min(window.devicePixelRatio||1,2),width=Math.max(1,Math.floor(innerWidth*ratio)),height=Math.max(1,Math.floor(innerHeight*ratio));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.uniform3fv(loc.sky,sky);gl.uniform3fv(loc.sun,sun);let vp=mul(perspective(Math.PI/3,canvas.width/canvas.height,.1,300),look(eye,center));
+for(let o of objects){setColor(o.color);gl.uniformMatrix4fv(loc.model,false,new Float32Array(o.m));gl.uniformMatrix4fv(loc.vp,false,new Float32Array(vp));gl.drawArrays(gl.TRIANGLES,0,36);}
+function drawBox(x,y,z,sx,sy,sz,col,ry=0){setColor(col);gl.uniformMatrix4fv(loc.model,false,new Float32Array(model(x,y,z,sx,sy,sz,ry)));gl.uniformMatrix4fv(loc.vp,false,new Float32Array(vp));gl.drawArrays(gl.TRIANGLES,0,36);}
+ // player character
+if(!state.drive){drawBox(player.x,.9,player.z,.65,1.7,.4,[.13,.17,.23],player.yaw);drawBox(player.x,1.95,player.z,.48,.48,.45,[.65,.43,.3],player.yaw);}
+ // player vehicle
+drawBox(car.x,.65,car.z,2.2,.8,4,[.77,.12,.07],car.yaw);drawBox(car.x,1.2,car.z-.15,1.65,.62,2.15,[.12,.24,.29],car.yaw);
+for(let s of [-1,1])for(let z of [-1.25,1.25])drawBox(car.x+s*1.08,.36,car.z+z,.32,.55,.72,[.035,.04,.045],car.yaw);
+document.querySelector('#mode').textContent=state.drive?'DIRIGINDO':'A PÉ';document.querySelector('#speed').textContent=Math.round(Math.abs(car.speed)*3.6);document.querySelector('#clock').textContent=String(Math.floor(clock)).padStart(2,'0')+':'+String(Math.floor((clock%1)*60)).padStart(2,'0');document.querySelector('#wanted').textContent='★'.repeat(state.wanted)+'☆'.repeat(5-state.wanted);
+if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)document.querySelector('#toast').style.opacity=0;}
+let mc=document.querySelector('#map'),ctx=mc.getContext('2d');ctx.clearRect(0,0,150,150);ctx.fillStyle='#102b37';ctx.fillRect(0,0,150,150);ctx.fillStyle='#687d73';ctx.fillRect(48,0,55,150);ctx.fillStyle='#1d5267';ctx.fillRect(0,0,150,30);ctx.strokeStyle='#d6c7a0';ctx.lineWidth=2;for(let y=8;y<150;y+=16){ctx.beginPath();ctx.moveTo(73,y);ctx.lineTo(73,y+7);ctx.stroke();}ctx.fillStyle='#ff9c62';ctx.beginPath();ctx.arc(75+(px/2),75+(pz/2),4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+requestAnimationFrame(render);}
+requestAnimationFrame(render);
+})();
+</script>
+</body></html>

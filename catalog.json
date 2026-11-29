@@ -221,6 +221,14 @@
       "url": "./serverbuild/index.html",
       "description": "Port WebGL de ULTRAKILL, versão 1.7a.",
       "cover": "https://cdn.akamai.steamstatic.com/steam/apps/1229490/library_600x900.jpg"
+    },
+    {
+      "title": "Vice City Stories — Fanmade Offline",
+      "system": "html",
+      "type": "html",
+      "url": "./html-games/vice-city-stories-offline.html",
+      "description": "Protótipo independente 3D em WebGL: explore uma cidade costeira, caminhe, dirija, alterne dia e noite e acompanhe o mapa. Fan game não oficial, jogável offline.",
+      "cover": "./covers/vice-city-stories-fanmade.svg"
     }
   ]
 }
