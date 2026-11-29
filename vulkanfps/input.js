@@ -35,7 +35,7 @@ function createInputState(options = {}) {
       fire: false, aim: false, jump: false, slide: false, dash: false,
       reloadPressed: false, interactPressed: false, weaponSlot: null,
     },
-    pulses: { reload: false, interact: false, nextWeapon: false },
+    pulses: { reload: false, interact: false, nextWeapon: false, weaponDelta: 0 },
   };
 }
 
@@ -177,6 +177,7 @@ function sampleInput(state) {
     weaponSlot: keyboard.weaponSlot ?? state.gamepad.weaponSlot,
     lookX: state.mouse.lookX + state.look.deltaX + state.gamepad.lookX * 14,
     lookY: state.mouse.lookY + state.look.deltaY + state.gamepad.lookY * 14,
+    weaponDelta: state.pulses.weaponDelta,
   };
 
   state.previousActions = { jumpHeld, crouchHeld, dashHeld };
@@ -184,7 +185,7 @@ function sampleInput(state) {
   state.mouse.lookY = 0;
   state.look.deltaX = 0;
   state.look.deltaY = 0;
-  state.pulses = { reload: false, interact: false, nextWeapon: false };
+  state.pulses = { reload: false, interact: false, nextWeapon: false, weaponDelta: 0 };
   return output;
 }
 
@@ -196,7 +197,7 @@ function releaseAll(state) {
   state.look = { pointerId: null, lastX: 0, lastY: 0, deltaX: 0, deltaY: 0 };
   state.touchActions = { fire: false, jump: false, slide: false, dash: false, aim: false };
   state.gamepad = createInputState().gamepad;
-  state.pulses = { reload: false, interact: false, nextWeapon: false };
+  state.pulses = { reload: false, interact: false, nextWeapon: false, weaponDelta: 0 };
   state.previousActions = {};
   state.previousKeyboard = {};
 }
@@ -218,9 +219,21 @@ function bindInputControls(state, elements, documentRef = globalThis.document, n
   listen(documentRef, 'keydown', event => {
     if (!state.active || isTyping(event.target)) return;
     setKey(state, event.code, true);
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code)) event.preventDefault();
+    if ([
+      'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyR', 'KeyE',
+      'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+      'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab',
+    ].includes(event.code)) event.preventDefault();
   });
   listen(documentRef, 'keyup', event => setKey(state, event.code, false));
+  listen(documentRef, 'wheel', event => {
+    if (!state.active) return;
+    const overArena = documentRef.pointerLockElement === canvas ||
+      event.target === canvas || canvas.contains?.(event.target);
+    if (!overArena) return;
+    event.preventDefault();
+    state.pulses.weaponDelta = clamp(state.pulses.weaponDelta + Math.sign(event.deltaY || 0), -5, 5);
+  }, { passive: false });
   listen(documentRef, 'mousemove', event => {
     addMouseLook(state, event.movementX, event.movementY, documentRef.pointerLockElement === canvas);
   });
