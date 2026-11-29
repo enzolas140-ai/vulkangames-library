@@ -92,8 +92,9 @@ export class GameRoom extends DurableObject {
     const f = length > 1 ? forward / length : forward;
     const s = length > 1 ? strafe / length : strafe;
     const speed = input.sprint ? 11.5 : 8.3;
-    const dx = Math.sin(player.yaw) * f + Math.cos(player.yaw) * s;
-    const dz = -Math.cos(player.yaw) * f + Math.sin(player.yaw) * s;
+    // Keep server movement and camera-relative client movement in the same basis.
+    const dx = -Math.sin(player.yaw) * f + Math.cos(player.yaw) * s;
+    const dz = -Math.cos(player.yaw) * f - Math.sin(player.yaw) * s;
     player.x = clamp(player.x + dx * speed * dt, -45, 45);
     player.z = clamp(player.z + dz * speed * dt, -45, 45);
     player.weapon = clamp(Math.floor(Number(input.weapon) || 0), 0, WEAPONS.length - 1);
@@ -131,7 +132,7 @@ export class GameRoom extends DurableObject {
   }
 
   resolveShot(shooter, weapon) {
-    const dirX = Math.sin(shooter.yaw) * Math.cos(shooter.pitch);
+    const dirX = -Math.sin(shooter.yaw) * Math.cos(shooter.pitch);
     const dirY = Math.sin(shooter.pitch);
     const dirZ = -Math.cos(shooter.yaw) * Math.cos(shooter.pitch);
     let best = null;
