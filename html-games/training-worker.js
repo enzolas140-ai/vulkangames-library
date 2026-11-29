@@ -8,7 +8,16 @@ self.addEventListener('fetch',event=>{
   const response=await fetch(event.request,{cache:'no-store'});
   if(!response.ok)return response;
   const original=await response.text();
-  const bootstrap="(()=>{'use strict';\nconst send=(type,sourceName,detail)=>{try{window.parent.postMessage({source:'vg-nocoin',type,sourceName,detail:detail||null},location.origin)}catch(e){}};\nconst coinPattern=/(?:^|[^a-z])coins?(?:[_ .-]*(?:collected|collect|pickup|pickedup))|(?:collect|collected|pickup|pickedup)[_ .-]*coins?(?:$|[^a-z])/i;\nconst isCoinEvent=args=>{\n let raw='';try{raw=args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')}catch(e){raw=String(args)}\n if(/double[_ .-]?coins?|mystery[_ .-]?powerup/i.test(raw))return false;\n return coinPattern.test(raw);\n};\nconst wrapped=new WeakSet();\nfunction hookSdk(sdk){\n if(!sdk||typeof sdk!=='object'||wrapped.has(sdk))return;\n wrapped.add(sdk);\n const wrap=(name,handler)=>{\n  const original=sdk[name];if(typeof original!=='function')return;\n  try{sdk[name]=function(){handler(Array.from(arguments));return original.apply(this,arguments)}}catch(e){}\n };\n wrap('gameplayStart',()=>send('vg-nocoin-start','gameplayStart'));\n wrap('roundStart',()=>send('vg-nocoin-start','roundStart'));\n wrap('gameplayStop',()=>send('vg-nocoin-end','gameplayStop'));\n wrap('roundEnd',()=>send('vg-nocoin-end','roundEnd'));\n wrap('customEvent',args=>{if(isCoinEvent(args))send('vg-nocoin-coin','PokiSDK.customEvent',args.map(x=>String(x).slice(0,120)))});\n}\nlet sdk=window.PokiSDK;\ntry{Object.defineProperty(window,'PokiSDK',{configurable:true,enumerable:true,get(){return sdk},set(value){sdk=value;hookSdk(value)}})}catch(e){}\nhookSdk(sdk);\nlet polls=0;const poll=setInterval(()=>{hookSdk(window.PokiSDK);if(++polls>120)clearInterval(poll)},250);\nwindow.__VGNoCoinCoinCollected=details=>send('vg-nocoin-coin','Unity bridge',details);\nwindow.__VGNoCoinRunStarted=()=>send('vg-nocoin-start','Unity bridge');\nwindow.__VGNoCoinRunEnded=()=>send('vg-nocoin-end','Unity bridge');\n})();";
+  const bootstrap=[
+   '(function(){',
+   'var speed=1,realNow=performance.now.bind(performance),last=realNow(),virtual=last;',
+   'function scaledNow(){var current=realNow();virtual+=(current-last)*speed;last=current;return virtual;}',
+   'try{Object.defineProperty(performance,"now",{configurable:true,value:scaledNow});}catch(e){}',
+   'try{var nativeRaf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(callback){return nativeRaf(function(){callback(scaledNow());});};}catch(e){}',
+   'window.__VGTrainingClock={setScale:function(value){scaledNow();speed=Math.max(0,Math.min(1.5,Number(value)||0));last=realNow();},getScale:function(){return speed;}};',
+   'try{window.parent.postMessage({type:"vg-training-clock-ready"},location.origin);}catch(e){}',
+   '})();'
+  ].join('');
   const injected='<script>'+bootstrap+'<'+'/script>';
   const patched=original.replace(/<html([^>]*)>/i,match=>match+injected);
   const headers=new Headers(response.headers);
