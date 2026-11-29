@@ -1,111 +1,149 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
 
-const gameHtml = fs.readFileSync('vulkanfps/index.html', 'utf8');
-const gameJs = fs.readFileSync('vulkanfps/game.js', 'utf8');
-const worker = fs.readFileSync('vulkanfps/worker.js', 'utf8');
-const catalog = JSON.parse(fs.readFileSync('catalog.json', 'utf8'));
+const read = path => fs.readFileSync(path, "utf8");
+const html = read("vulkanfps/index.html");
+const css = read("vulkanfps/style.css");
+const client = read("vulkanfps/client.js");
+const input = read("vulkanfps/input.js");
+const movement = read("vulkanfps/movement.js");
+const world = read("vulkanfps/world.js");
+const scythes = read("vulkanfps/scythes.js");
+const firearms = read("vulkanfps/firearms.js");
+const audio = read("vulkanfps/audio.js");
+const catalog = JSON.parse(read("catalog.json"));
 
-test('VulkanFPS is listed as an original HTML game in the VulkanGames catalog', () => {
-  const entry = catalog.games.find(game => game.title === 'VulkanFPS: Arena de Lava');
-  assert.ok(entry);
-  assert.equal(entry.system, 'html');
-  assert.equal(entry.type, 'html');
-  assert.equal(entry.url, './vulkanfps/index.html');
-  assert.ok(fs.existsSync('vulkanfps/index.html'));
-  assert.ok(fs.existsSync('vulkanfps/cover.svg'));
+test("Vulkan: The Caldera Wars replaces the old VulkanFPS catalog entry", () => {
+  const entries = catalog.games.filter(game => /vulkanfps|caldera wars/i.test((game.title || "") + " " + (game.url || "")));
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].title, "VULKAN: THE CALDERA WARS");
+  assert.equal(entries[0].system, "html");
+  assert.equal(entries[0].type, "html");
+  assert.equal(entries[0].url, "./vulkanfps/index.html");
+  for (const path of [
+    "vulkanfps/index.html", "vulkanfps/style.css", "vulkanfps/client.js",
+    "vulkanfps/world.js", "vulkanfps/scythes.js", "vulkanfps/firearms.js",
+    "vulkanfps/assets/vulkan-lava-scythes.glb",
+    "vulkanfps/assets/models/boulder_01/boulder_01_1k.gltf",
+    "vulkanfps/assets/textures/volcanic_rock_tiles/volcanic_rock_tiles_diff_1k.jpg"
+  ]) assert.ok(fs.existsSync(path), path);
 });
 
-test('VulkanFPS spawns the player at the caldera center and turns training beasts toward the player', () => {
-  assert.match(gameJs, /const p = \{ x: 0, z: 0 \}/);
-  assert.match(gameJs, /bot\.mesh\.rotation\.y = Math\.atan2\(dx, -dz\)/);
-  assert.match(gameJs, /\{x:0,z:-12\},\{x:10,z:-18\}/);
+test("initial screen uses a local guest profile and never asks for a password", () => {
+  assert.match(html, /id="auth-username"/);
+  assert.match(html, /id="operator-select"/);
+  assert.match(html, /id="operator-preview"/);
+  assert.doesNotMatch(html, /id="auth-password"/);
+  assert.match(client, /function beginGuestSession\(\)/);
+  assert.match(client, /function loadGuestProfile\(\)/);
+  assert.match(client, /function saveGuestProfile\(\)/);
+  assert.match(client, /localStorage\.setItem\(PROFILE_KEY/);
+  assert.doesNotMatch(client, /async function authenticate\(/);
+  assert.doesNotMatch(client, /const API\s*=/);
 });
 
-test('VulkanFPS overlays basalt texture onto the caldera terraces and pitches the camera toward the battlefield', () => {
-  assert.match(gameJs, /state\.basaltTexture = texture/);
-  assert.match(gameJs, /map: state\.basaltTexture/);
-  assert.match(gameJs, /pitch: -0\.15/);
-  assert.match(gameJs, /mesh\.scale\.setScalar\(1\.72\)/);
+test("solo training starts without registering, fetching an account, or a network socket", () => {
+  assert.match(html, /id="practice-btn"/);
+  assert.match(client, /function startPractice\(\)/);
+  assert.match(client, /TREINO LOCAL · SEM LOGIN/);
+  assert.match(client, /startPractice\(\)/);
+  assert.match(client, /function startGame\(\)/);
 });
 
-test('VulkanFPS has visible irregular basalt floor slabs and closer low-poly beasts', () => {
-  assert.match(gameJs, /function addStonePavement/);
-  assert.match(gameJs, /new THREE\.ExtrudeGeometry\(shape/);
-  assert.match(gameJs, /const closeSpawns = \[/);
-  assert.match(gameJs, /mesh\.scale\.setScalar\(1\.72\)/);
-  assert.match(gameJs, /rig\.scale\.setScalar\(\(i===2\?0\.93:1\)\*0\.62\)/);
+test("online rooms support guests with a nickname and browser-generated UUID", () => {
+  assert.match(client, /function makeGuestId\(\)/);
+  assert.match(client, /function connectRoom\(code\)/);
+  assert.match(client, /guest=1&id=/);
+  assert.match(client, /encodeURIComponent\(state\.profile\.username\)/);
+  assert.match(client, /new WebSocket\(url\)/);
+  assert.match(client, /SERVIDOR INDISPONÍVEL/);
 });
 
-test('VulkanFPS uses the bright low-poly basalt arena and a stylized lava-beast enemy', () => {
-  assert.match(gameJs, /function createBasaltTexture/);
-  assert.match(gameJs, /addTerrace\(group, 43, 46/);
-  assert.match(gameJs, /function addRockPillar/);
-  assert.match(gameJs, /function addDeadTree/);
-  assert.match(gameJs, /function createMonster/);
-  assert.match(gameJs, /new THREE\.IcosahedronGeometry/);
-  assert.match(gameJs, /0x89d4f6/);
+test("guest progression saves nickname, XP, credits and unlockable operators locally", () => {
+  assert.match(client, /PROFILE_KEY = "vulkanfps-guest-profile-v1"/);
+  assert.match(client, /ashen-guard/);
+  assert.match(client, /obsidian-choir/);
+  assert.match(client, /state\.profile\.level >= 5/);
+  assert.match(client, /state\.profile\.level >= 10/);
+  assert.match(client, /state\.profile\.unlockedItems/);
 });
 
-test('VulkanFPS has a detailed blue first-person weapon and adjustable, damped look sensitivity', () => {
-  assert.match(gameJs, /function buildWeapon/);
-  assert.match(gameJs, /state\.weaponModels/);
-  assert.match(gameJs, /lookSensitivity/);
-  assert.match(gameJs, /deadZone = 0\.12/);
-  assert.match(gameHtml, /id="look-sensitivity"/);
-  assert.match(gameHtml, /width:154px;height:154px/);
+test("three original volcanic maps and PBR scenery are included", () => {
+  for (const name of ["CRATERA RUBRA", "FORNALHA 09", "CÂNION OBSIDIANA"]) assert.ok(world.includes(name));
+  assert.match(world, /createLavaMaterial/);
+  assert.match(world, /volcanic_rock_tiles_diff_1k\.jpg/);
+  assert.match(world, /volcanic_rock_tiles_nor_gl_1k\.jpg/);
+  assert.match(world, /boulder_01_1k\.gltf/);
 });
 
-test('VulkanFPS records lava hazard zones and selects map-specific safe spawn points', () => {
-  assert.match(gameJs, /const SPAWNS = \{/);
-  assert.match(gameJs, /lavaZones\.push\(\{ x, z, w: radius \* 2, d: radius \* 2 \}\)/);
-  assert.match(gameJs, /const inLava = state\.lavaZones\.some/);
-  assert.match(gameJs, /if \(!inLava && !collisionAt\(point\.x, point\.z, 0\.8\)\)/);
+test("3D operator previews include articulated finger bones and triangle counting", () => {
+  assert.match(world, /export function createOperatorPreview/);
+  assert.match(world, /new THREE\.Bone\(\)/);
+  assert.match(world, /finger\.bones/);
+  assert.match(world, /triangleCount/);
+  assert.match(world, /PYREBOUND/);
+  assert.match(world, /ASHEN GUARD/);
+  assert.match(world, /OBSIDIAN CHOIR/);
 });
 
-test('VulkanFPS tolerates pointer-capture fallback while preserving touch movement and look', () => {
-  assert.match(gameJs, /try \{ joy\.setPointerCapture\(event\.pointerId\); \} catch \{\} updateJoystick\(event\)/);
-  assert.match(gameJs, /try \{ look\.setPointerCapture\(event\.pointerId\); \} catch \{\}/);
-  assert.match(gameJs, /state\.fireHeld = true/);
-  assert.match(gameJs, /state\.jumpHeld = true/);
+test("lava scythes load the authored GLB and combat animation clips", () => {
+  assert.match(scythes, /vulkan-lava-scythes\.glb/);
+  assert.match(scythes, /LightCombo/);
+  assert.match(scythes, /HeavyCombo/);
+  assert.match(scythes, /DashStrike/);
+  assert.match(scythes, /GripFlex/);
+  assert.match(scythes, /createLavaScythes/);
 });
 
-test('VulkanFPS mobile HUD keeps labels apart and hides mouse-lock hint on touch devices', () => {
-  assert.match(gameHtml, /#player-name-label\{display:none!important\}/);
-  assert.match(gameHtml, /#score-toggle\{top:calc\(100px \+ env\(safe-area-inset-top\)\)!important/);
-  assert.match(gameHtml, /#lock-hint\{display:none!important\}/);
+test("firearms support ammo, reload animation, bolt movement and ejected casings", () => {
+  assert.match(firearms, /const capacities = \[0, 30, 8, 5, 12\]/);
+  assert.match(firearms, /function spawnCasing\(\)/);
+  assert.match(firearms, /function dropMagazine\(\)/);
+  assert.match(firearms, /function reload\(\)/);
+  assert.match(firearms, /bolt\.position\.z/);
+  assert.match(firearms, /getAmmo\(\)/);
+  assert.match(firearms, /new THREE\.Bone\(\)/);
+  assert.match(client, /hud-ammo/);
 });
 
-test('VulkanFPS includes three original volcanic arenas and three weapons', () => {
-  for (const name of ['CRATERA RUBRA', 'FORNALHA 09', 'CÂNION OBSIDIANA']) assert.ok(gameJs.includes(name));
-  for (const name of ['MAGMA-9', 'OBSIDIAN AR', 'FISSURE SG']) assert.ok(gameJs.includes(name));
-  assert.match(gameHtml, /id="game-canvas"/);
-  assert.match(gameHtml, /id="joystick"/);
-  assert.match(gameHtml, /id="fire-btn"/);
+test("desktop movement preserves WASD, bunny hop, C slide, Q dash and five weapon slots", () => {
+  for (const key of ["KeyW", "KeyA", "KeyS", "KeyD", "KeyC", "KeyQ", "Digit5"]) assert.ok(movement.includes(key) || input.includes(key), key);
+  assert.match(movement, /autoBhop: true/);
+  assert.match(movement, /slide-start/);
+  assert.match(movement, /dashCooldown/);
+  assert.match(input, /pointerlockchange/);
+  assert.match(input, /requestPointerLock/);
 });
 
-test('VulkanFPS HUD labels are separated and map lighting is boosted for visibility', () => {
-  assert.match(gameHtml, /id="map-label"/);
-  assert.match(gameHtml, /id="score-toggle"/);
-  assert.match(gameHtml, /#score-toggle[^}]*left:16px/);
-  assert.match(gameJs, /AmbientLight\(0xffffff, 0\.48\)/);
-  assert.match(gameJs, /toneMappingExposure = 1\.25/);
+test("touch controls provide independent movement, look, firing, jump, slide and dash", () => {
+  for (const id of ["joystick", "look-zone", "touch-fire", "touch-jump", "touch-slide", "touch-dash", "touch-aim", "touch-reload"]) {
+    assert.ok(html.includes('id="' + id + '"'), id);
+  }
+  assert.match(input, /setPointerCapture/);
+  assert.match(input, /pointercancel/);
 });
 
-test('VulkanFPS multiplayer has room-based WebSockets and eight-player capacity', () => {
-  assert.match(worker, /class GameRoom extends DurableObject/);
-  assert.match(worker, /acceptWebSocket/);
-  assert.match(worker, /webSocketMessage/);
-  assert.match(worker, /getByName\(roomCode\)/);
-  assert.match(worker, /MAX_PLAYERS = 8/);
-  assert.match(gameJs, /SERVER_URL/);
-  assert.match(gameJs, /new WebSocket/);
+test("map intro cinematic, three.js r187 and ammo HUD are present", () => {
+  assert.match(html, /intro-cinematic/);
+  assert.match(html, /cinematic-title/);
+  assert.match(html, /three@0\.187\.0/);
+  assert.match(html, /id="hud-weapon-name"/);
+  assert.match(html, /id="hud-ammo"/);
+  assert.match(client, /introDuration = 2700/);
+  assert.match(css, /cinematic-loading/);
 });
 
-test('VulkanFPS client contains keyboard, touch, and authoritative network input paths', () => {
-  assert.match(gameJs, /function movePlayer/);
-  assert.match(gameJs, /function updateJoystick/);
-  assert.match(gameJs, /function sendNetwork/);
-  assert.match(gameJs, /fire: state\.fireHeld \|\| key\.has\('Mouse0'\)/);
+test("music and original combat sounds remain wired into the game", () => {
+  assert.match(client, /audio\.playScythe/);
+  assert.match(client, /audio\.playDash/);
+  assert.match(firearms, /callbacks\.onFire/);
+  assert.match(firearms, /callbacks\.onReload/);
+  assert.match(audio, /playGun\(/);
+  assert.match(audio, /playReload\(/);
+});
+
+test("legacy worker and game source remain in place for existing build checks", () => {
+  assert.ok(fs.existsSync("vulkanfps/game.js"));
+  assert.ok(fs.existsSync("vulkanfps/worker.js"));
 });
