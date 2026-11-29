@@ -223,11 +223,11 @@
       "cover": "https://cdn.akamai.steamstatic.com/steam/apps/1229490/library_600x900.jpg"
     },
     {
-      "title": "VulkanFPS: Arena de Lava",
+      "title": "VULKAN: THE CALDERA WARS",
       "type": "html",
       "system": "html",
       "url": "./vulkanfps/index.html",
-      "description": "FPS 3D original com três arenas vulcânicas, armas e partidas online.",
+      "description": "FPS 3D vulcânico com operadores 3D desbloqueáveis, foices animadas, armas, três arenas, progressão local e partidas convidadas sem login.",
       "cover": "./vulkanfps/cover.svg"
     }
   ]

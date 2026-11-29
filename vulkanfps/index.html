@@ -1,136 +1,201 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#100e12">
-<title>VulkanFPS — Arena de Lava</title>
-<meta name="description" content="VulkanFPS: FPS de arena original com mapas vulcânicos, armas e salas multiplayer.">
-<style>
-:root{--bg:#100e12;--panel:#19171e;--red:#ff4b2a;--orange:#ff9a35;--cyan:#62d9ff;--text:#f5f0ed;--muted:#aaa2a5}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-button,input{font:inherit}button{border:1px solid #5a3432;background:linear-gradient(180deg,#a33327,#5e201e);color:#fff;padding:12px 16px;border-radius:7px;font-weight:900;letter-spacing:.08em;cursor:pointer;box-shadow:0 5px 18px #0007;touch-action:manipulation}
-button:hover{filter:brightness(1.2)}button:active{transform:translateY(1px)}input{width:100%;border:1px solid #51444a;background:#0f0e13;color:white;padding:12px;border-radius:6px;outline:none}
-#game-view{position:fixed;inset:0;display:none;background:#141117}#game-view.active{display:block}#game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
-.menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 40%,#56241f88 0%,#171219f2 52%,#09090d 100%)}
-.menu.hidden{display:none}.menu-card{width:min(920px,100%);max-height:95dvh;overflow:auto;border:1px solid #65372e;background:linear-gradient(145deg,#21191bfa,#111219fa);box-shadow:0 24px 90px #000c;border-radius:14px;padding:clamp(18px,4vw,36px)}
-.logo{display:flex;align-items:center;gap:12px}.logo-mark{width:48px;height:48px;border:2px solid var(--orange);transform:rotate(45deg);display:grid;place-items:center;background:#401b16;box-shadow:0 0 22px #ff4b2a55}.logo-mark span{transform:rotate(-45deg);font-size:25px}.brand{font-size:clamp(32px,6vw,62px);font-weight:1000;letter-spacing:.04em;line-height:.92;text-shadow:0 3px 0 #581c18,0 0 25px #ff4b2a55}.brand em{font-style:normal;color:var(--orange)}.tagline{margin:13px 0 22px;color:#c9b9b3;font-weight:700;letter-spacing:.22em;font-size:11px}
-.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.menu-section{border-top:1px solid #4a3434;padding-top:15px}.section-title{font-size:11px;font-weight:1000;letter-spacing:.2em;color:var(--orange);margin-bottom:12px}
-.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.map-card{min-height:96px;padding:10px;background:linear-gradient(145deg,#302328,#15151b);border:1px solid #554045;border-radius:7px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;cursor:pointer}
-.map-card:before{content:"";position:absolute;width:90px;height:90px;right:-5px;top:-30px;border-radius:50%;background:radial-gradient(circle,#ff5a2d88 0%,#b42b1970 32%,transparent 72%);filter:blur(5px)}
-.map-card strong,.map-card small{position:relative}.map-card strong{font-size:11px;letter-spacing:.05em}.map-card small{font-size:9px;line-height:1.35;color:#bcaba8;margin-top:5px}.map-card.selected{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange),0 0 18px #ff5a2d33}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.field label{display:block;font-size:10px;letter-spacing:.13em;color:#bcaeab;margin-bottom:6px}.button-stack{display:grid;gap:9px}.btn-hot{background:linear-gradient(180deg,#ff7540,#a92920);border-color:#ff8b54;padding:14px}.btn-cool{background:linear-gradient(180deg,#225878,#163349);border-color:#387a9d}
-.sensitivity{margin:12px 0 7px}.sensitivity label{display:flex;justify-content:space-between;color:#c6b3ae;font-size:10px;letter-spacing:.12em;margin-bottom:7px}.sensitivity b{color:#ffb06a}.sensitivity input{padding:0;accent-color:#ff7741}.menu-note{font-size:11px;color:#9e9395;line-height:1.55;margin-top:17px}.menu-note b{color:#f4c29a}.menu-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;border-top:1px solid #3b3035;padding-top:13px;color:#887d83;font-size:10px;letter-spacing:.1em}
-.help-panel{display:none;margin-top:14px;padding:12px;border:1px solid #544349;background:#110f14;color:#c9bec1;font-size:12px;line-height:1.55}.help-panel.visible{display:block}
-#game-ui{position:fixed;inset:0;z-index:5;pointer-events:none}#game-ui.hidden{display:none}
-.hud-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 16px 0;gap:12px;text-shadow:0 2px 5px #000}
-.hud-box{background:linear-gradient(110deg,#15141cdd,#17141ad1);border:1px solid #ffffff22;border-left:3px solid var(--red);padding:8px 11px;min-width:114px;backdrop-filter:blur(6px)}
-.hud-label{font-size:9px;letter-spacing:.18em;color:#c4b7b6;font-weight:900}.hud-value{font-size:18px;font-weight:1000;margin-top:3px}.hud-right{display:flex;gap:8px}.hud-right .hud-box{border-left-color:var(--orange);min-width:94px}
-#map-label{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:#dfc4bb;background:#110f12b8;padding:7px 11px;border:1px solid #ffffff1a}
-#connection-label{position:absolute;top:calc(42px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:9px;color:#83d9b2;letter-spacing:.12em}
-.hp-panel{position:absolute;left:16px;bottom:18px;width:190px;background:#121016cc;border:1px solid #ffffff25;padding:9px 11px;backdrop-filter:blur(5px)}
-.bar-row{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.12em;margin-bottom:5px}.bar{height:7px;background:#39343a;margin-bottom:8px;overflow:hidden}.bar:last-child{margin-bottom:0}.bar span{display:block;height:100%;background:linear-gradient(90deg,#a82d22,#ff7144)}#armor-fill{background:linear-gradient(90deg,#1a6990,#72d8ff)}
-.ammo-panel{position:absolute;right:16px;bottom:18px;text-align:right;background:#121016cc;border:1px solid #ffffff25;padding:10px 14px;min-width:130px}.weapon-name{font-size:10px;color:#c7b9b7;letter-spacing:.18em;font-weight:900}.ammo{font-size:27px;font-weight:1000}.ammo small{font-size:12px;color:#a99ea0}
-#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;opacity:0;transition:opacity .15s}
-#crosshair.active{opacity:.9}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #000}#crosshair:before{left:8px;top:0;width:2px;height:18px}#crosshair:after{top:8px;left:0;width:18px;height:2px}#crosshair.hit:before,#crosshair.hit:after{background:var(--orange);box-shadow:0 0 7px #ff6a32}
-#lock-hint{position:absolute;left:50%;top:60%;transform:translateX(-50%);color:#ffffffb0;font-size:10px;letter-spacing:.16em;background:#0008;padding:8px 11px;border-radius:4px}#lock-hint.hidden{display:none}
-.toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.2s;background:#151219e8;border:1px solid #6d3930;padding:10px 16px;font-size:11px;font-weight:900;letter-spacing:.13em;text-align:center;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.success{border-color:#c76a3a;color:#ffd4a2}
-#damage-overlay{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse,transparent 35%,#ef190055 100%);transition:opacity .12s}#damage-overlay.active{opacity:1}
-#score-toggle{position:absolute;top:calc(82px + env(safe-area-inset-top));left:16px;transform:none;pointer-events:auto;background:#17151bd9;border:1px solid #ffffff30;padding:6px 10px;font-size:9px}
-#scoreboard{display:none;pointer-events:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(390px,88vw);background:#111117ed;border:1px solid #724439;padding:16px;box-shadow:0 20px 70px #000a}#scoreboard.visible{display:block}.score-title{color:var(--orange);font-size:11px;letter-spacing:.2em;margin-bottom:10px;font-weight:1000}.score-row{display:grid;grid-template-columns:9px 1fr 36px 30px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ffffff15;font-size:12px}.score-row.self{color:#fff2bd}.score-row small{color:#9f9295;text-align:right}.team-dot{width:7px;height:7px;border-radius:50%;background:#ff6348}.team-dot.blue{background:#46c7ff}
-#pause-panel{display:none;pointer-events:auto;position:absolute;inset:0;background:#09090ddd;align-items:center;justify-content:center}.pause-card{width:min(320px,90vw);padding:22px;background:#1b171c;border:1px solid #6b4034;text-align:center}.pause-card h2{margin:0 0 18px;color:#ffb270}.pause-card button{width:100%;margin-top:8px}
-#pause-panel.visible{display:flex}
-#mobile-controls{display:none;position:absolute;inset:0;pointer-events:none}
-#mobile-controls.visible{display:block}
-#joystick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:154px;height:154px;border:1px solid #ffffff54;border-radius:50%;background:#1010165c;pointer-events:auto;touch-action:none;backdrop-filter:blur(4px)}
-#joystick:after{content:"";position:absolute;inset:36px;border:1px dashed #ffffff44;border-radius:50%}
-#joystick-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#e5e0e0cc;border:2px solid #fff;box-shadow:0 3px 12px #0008;pointer-events:none;z-index:1}
-#look-zone{position:absolute;right:0;top:18%;width:58%;height:48%;pointer-events:auto;touch-action:none;background:linear-gradient(90deg,transparent,#ffffff04)}
-#touch-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,68px);grid-template-rows:repeat(2,68px);gap:9px;pointer-events:none}
-.touch-action{pointer-events:auto;width:68px;height:68px;min-height:0;border-radius:50%;padding:5px;background:#1b2029d9;border:1px solid #ffffff77;font-size:9px;letter-spacing:.06em;touch-action:none}
-.touch-action.fire{background:#c33b26f0;border-color:#ffb18a;width:78px;height:78px;grid-column:2;grid-row:1}
-.touch-action.jump{grid-column:1;grid-row:1;background:#245775e8}.touch-action.reload{grid-column:1;grid-row:2}.touch-action.weapon{grid-column:2;grid-row:2}
-.mobile-hint{display:none!important}
-@media(pointer:fine){#mobile-controls{display:none!important}}
-@media(max-width:600px){.menu{padding:10px}.menu-card{padding:17px;border-radius:10px}.logo-mark{width:38px;height:38px}.brand{font-size:36px}.tagline{margin:9px 0 15px;font-size:9px}.menu-grid{grid-template-columns:1fr;gap:15px}.maps{gap:6px}.map-card{min-height:75px;padding:8px}.map-card strong{font-size:9px}.map-card small{font-size:8px}.field-row{margin:8px 0}.button-stack{grid-template-columns:1fr 1fr}.button-stack button{font-size:10px;padding:12px 7px}.button-stack #practice-btn{grid-column:span 2}.menu-foot{margin-top:13px}.hud-top{padding:calc(8px + env(safe-area-inset-top)) 8px 0}.hud-box{min-width:75px;padding:6px 7px}.hud-value{font-size:15px}.hud-right{gap:5px}.hud-right .hud-box{min-width:69px}#map-label{top:calc(12px + env(safe-area-inset-top));font-size:8px}#connection-label{top:calc(42px + env(safe-area-inset-top));font-size:8px}#score-toggle{top:calc(80px + env(safe-area-inset-top));left:8px}.hp-panel{left:8px;bottom:calc(190px + env(safe-area-inset-bottom));width:115px;padding:7px}.ammo-panel{right:8px;bottom:calc(190px + env(safe-area-inset-bottom));min-width:94px;padding:7px}.ammo{font-size:20px}.weapon-name{font-size:8px}.bar-row{font-size:8px}#score-toggle{top:calc(9px + env(safe-area-inset-top));font-size:8px}.mobile-hint{bottom:calc(162px + env(safe-area-inset-bottom))}}
-@media(max-width:600px){
- #player-name-label{display:none!important}
- #map-label{top:calc(52px + env(safe-area-inset-top))!important}
- #connection-label{top:calc(72px + env(safe-area-inset-top))!important}
- #mode-label{top:calc(90px + env(safe-area-inset-top))!important}
- #score-toggle{top:calc(100px + env(safe-area-inset-top))!important;left:8px!important;transform:none!important;font-size:8px}
-}
-@media(pointer:coarse){#lock-hint{display:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="description" content="VulkanFPS: The Caldera Wars — FPS multiplayer original no universo Vulkan.">
+  <title>VULKAN · THE CALDERA WARS</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-<div id="menu" class="menu">
-  <div class="menu-card">
-    <div class="logo"><div class="logo-mark"><span>▲</span></div><div><div class="brand">VULKAN<em>FPS</em></div><div class="tagline">COMBATE DE ARENA · SOBREVIVA À ERUPÇÃO</div></div></div>
-    <div class="menu-grid">
-      <section class="menu-section">
-        <div class="section-title">01 / ESCOLHA SUA ARENA</div>
-        <div class="maps">
-          <div class="map-card selected" data-map="crater"><strong>CRATERA RUBRA</strong><small>Anel de lava · Basalto</small></div>
-          <div class="map-card" data-map="foundry"><strong>FORNALHA 09</strong><small>Passarelas · Núcleo</small></div>
-          <div class="map-card" data-map="canyon"><strong>CÂNION OBSIDIANA</strong><small>Torres · Pontes</small></div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main id="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="VulkanFPS início">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span class="brand-word">VULKAN<span> ARENA</span><small>THE CALDERA WARS</small></span>
+      </a>
+      <div id="profile-strip" class="profile-strip hidden">
+        <div id="profile-avatar" class="profile-avatar">V</div>
+        <div class="profile-meta"><strong id="profile-name">PILOTO</strong><small>NV. <b id="profile-level">01</b> · <span id="profile-rank">EMBER</span></small></div>
+        <div class="currency"><span class="coin-icon">✦</span><b id="profile-credits">0</b><small>CINDER</small></div>
+        <button id="logout-btn" class="icon-button" title="Editar operador">✎</button>
+      </div>
+      <div id="server-status" class="server-status"><span></span> PERFIL LOCAL PRONTO</div>
+    </header>
+
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> VULKARA · ANO 2189</div>
+        <h1>A FORJA<br><em>VAI QUEBRAR.</em></h1>
+        <p>Três facções. Um planeta em erupção. Lute por Cinder Cores, conquiste seu lugar na arena e deixe sua marca na Caldeira.</p>
+        <div class="auth-facts">
+          <div><b>05</b><small>ARMAS DE COMBATE</small></div>
+          <div><b>08</b><small>PILOTOS POR SALA</small></div>
+          <div><b>06</b><small>DIVISÕES RANQUEADAS</small></div>
         </div>
-        <div class="field-row">
-          <div class="field"><label for="player-name">CODINOME</label><input id="player-name" maxlength="16" value="VULKAN PILOT"></div>
-          <div class="field"><label for="room-code">CÓDIGO DA SALA</label><input id="room-code" maxlength="8" placeholder="5 CARACTERES"></div>
+      </div>
+      <div class="auth-card guest-card">
+        <div class="auth-card-top"><span class="eyebrow">IDENTIDADE DO OPERADOR</span><span class="auth-chip">SEM LOGIN</span></div>
+        <h2>ESCOLHA SEU <em>OPERADOR.</em></h2>
+        <p>Seu perfil, nickname, desbloqueios e créditos ficam salvos neste navegador. Entre direto na arena.</p>
+        <label for="auth-username">NICKNAME</label>
+        <input id="auth-username" autocomplete="nickname" maxlength="16" placeholder="Seu nome na arena">
+        <label for="operator-select">FACÇÃO / PERSONAGEM</label>
+        <select id="operator-select" class="operator-select">
+          <option value="pyrebound">PYREBOUND · INICIAL</option>
+          <option value="ashen-guard">ASHEN GUARD · NÍVEL 5</option>
+          <option value="obsidian-choir">OBSIDIAN CHOIR · NÍVEL 10</option>
+        </select>
+        <div class="operator-preview-wrap">
+          <canvas id="operator-preview" aria-label="Prévia 3D do operador"></canvas>
+          <div class="operator-preview-caption"><b id="operator-preview-name">PYREBOUND</b><small id="operator-preview-faction">OS FORJADOS · RELÍQUIA DE MAGMA</small></div>
         </div>
-        <div class="sensitivity"><label for="look-sensitivity">SENSIBILIDADE DA MIRA <b id="sensitivity-value">85%</b></label><input id="look-sensitivity" type="range" min="40" max="160" step="5" value="85"></div>
-        <button id="random-room-btn" class="btn-cool" style="width:100%;font-size:10px">GERAR CÓDIGO DE SALA</button>
-      </section>
-      <section class="menu-section">
-        <div class="section-title">02 / MODO DE JOGO</div>
-        <div class="button-stack">
-          <button id="practice-btn" class="btn-hot">TREINO COM BOTS</button>
-          <button id="create-room-btn">CRIAR PARTIDA ONLINE</button>
-          <button id="join-room-btn" class="btn-cool">ENTRAR NA SALA</button>
-        </div>
-        <div class="menu-note"><b>ONLINE:</b> crie uma sala e compartilhe o código com seus amigos. Até 8 pilotos por arena. <b>TREINO:</b> pratique contra drones controlados pelo jogo.</div>
-      </section>
+        <button id="login-btn" class="primary-button full-button">ENTRAR NA CALDEIRA <span>↗</span></button>
+        <button id="register-btn" class="secondary-button full-button" style="display:none">JOGAR COMO CONVIDADO</button>
+        <p class="auth-message" id="auth-message">Sem cadastro, sem senha e sem barreira de entrada.</p>
+        <div class="auth-seal"><span>●</span> PERFIL LOCAL · PROGRESSO SALVO AUTOMATICAMENTE</div>
+      </div>
+  </section>
+
+    <section id="dashboard" class="dashboard hidden">
+      <aside class="side-nav">
+        <div class="side-label">COMANDO</div>
+        <button class="nav-item active" data-panel="play"><span>◈</span><b>ARENA</b><small>01</small></button>
+        <button class="nav-item" data-panel="arsenal"><span>⌁</span><b>ARSENAL</b><small>02</small></button>
+        <button class="nav-item" data-panel="ranking"><span>↟</span><b>RANKING</b><small>03</small></button>
+        <button class="nav-item" data-panel="lore"><span>◉</span><b>ARQUIVOS</b><small>04</small></button>
+        <div class="side-bottom"><div class="side-season">TEMPORADA 00<br><b>O DESPERTAR</b></div><div class="connection-dot"><i></i> GUEST MATCH / ONLINE</div></div>
+      </aside>
+
+      <div class="content-area">
+        <section id="panel-play" class="panel active">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ZONA DE COMBATE</div><h2>ESCOLHA SUA <em>CALDEIRA.</em></h2><p>Salas casuais privadas · Até oito pilotos · Sem matchmaking ranqueado nesta build</p></div>
+            <div class="heading-mark">V<span>01</span></div>
+          </div>
+          <div id="map-grid" class="map-grid">
+            <button class="map-card selected" data-map="caldera">
+              <span class="map-index">MAPA 01 / PVP</span><span class="map-art art-caldera"></span>
+              <strong>CRATERA RUBRA</strong><small>O anel de basalto sob a Forja Primordial</small><i>● DISPONÍVEL</i>
+            </button>
+            <button class="map-card" data-map="forge">
+              <span class="map-index">MAPA 02 / PVP</span><span class="map-art art-forge"></span>
+              <strong>FORNALHA 09</strong><small>Passarelas de mineração e um núcleo instável</small><i>● DISPONÍVEL</i>
+            </button>
+            <button class="map-card" data-map="obsidian">
+              <span class="map-index">MAPA 03 / PVP</span><span class="map-art art-obsidian"></span>
+              <strong>CÂNION OBSIDIANA</strong><small>Torres de vidro vulcânico sobre um abismo</small><i>● DISPONÍVEL</i>
+            </button>
+          </div>
+          <div class="match-panel">
+            <div class="match-copy"><span class="eyebrow">MODO DE JOGO</span><h3>CALDERA <em>CLASH</em></h3><p>Combate livre com respawn. Primeiro piloto a 25 eliminações encerra a partida; caso contrário, limite de dez minutos.</p><div class="match-tags"><span>FFA</span><span>8 PILOTOS</span><span>SERVER AUTHORITATIVE</span></div></div>
+            <div class="match-actions">
+              <button id="create-room-btn" class="primary-button">CRIAR SALA <span>↗</span></button>
+              <button id="practice-btn" class="secondary-button">TREINO SOLO · OFFLINE</button>
+              <div class="join-row"><input id="room-code" maxlength="6" placeholder="CÓDIGO DA SALA" autocomplete="off"><button id="join-room-btn" class="secondary-button">ENTRAR</button></div>
+              <div id="room-result" class="room-result hidden">CÓDIGO <b id="room-code-result"></b><button id="copy-room-btn" class="text-button">COPIAR</button></div>
+            </div>
+          </div>
+          <div class="match-foot"><span><i></i> PARTIDAS CASUAIS</span><span>O RANKING SÓ SERÁ ATIVADO COM FILA COMPETITIVA VALIDADA.</span></div>
+        </section>
+
+        <section id="panel-arsenal" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ARMARIA DA FORJA</div><h2>FORJE SUA <em>IDENTIDADE.</em></h2><p>Skins de preço fixo. Cada compra vira parte permanente do seu inventário.</p></div>
+            <div class="heading-mark">02<span>✦</span></div>
+          </div>
+          <div class="arsenal-toolbar"><div class="filter-tabs"><button class="filter active" data-filter="all">TODOS</button><button class="filter" data-filter="scythe_skin">FOICES</button><button class="filter" data-filter="character_skin">OPERADORES</button><button class="filter" data-filter="weapon_skin">ARMAS</button><button class="filter" data-filter="banner">OUTROS</button></div><div class="wallet-large"><span>✦</span><b id="arsenal-credits">0</b><small>CINDER CREDITS</small></div></div>
+          <div id="store-grid" class="store-grid"><div class="loading-state">CARREGANDO CATÁLOGO DA FORJA…</div></div>
+          <div class="inventory-section"><div class="section-title"><span>INVENTÁRIO PESSOAL</span><small>ITENS DESBLOQUEADOS</small></div><div id="inventory-grid" class="inventory-grid"></div></div>
+        </section>
+
+        <section id="panel-ranking" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> REGISTRO DA CALDEIRA</div><h2>OS MELHORES DA <em>FORJA.</em></h2><p>Classificação persistente por rating. O modo ranqueado fica fechado até o pareamento competitivo estar pronto.</p></div>
+            <div class="heading-mark">03<span>↟</span></div>
+          </div>
+          <div class="rank-hero"><div class="rank-emblem">✦</div><div><span>SEU RATING ATUAL</span><strong id="rank-rating">1000</strong><small id="rank-tier">EMBER DIVISION</small></div><div class="rank-note">RANKED<br><b>EM PREPARAÇÃO</b></div></div>
+          <div class="leaderboard">
+            <div class="leaderboard-head"><span>#</span><span>OPERADOR</span><span>DIVISÃO</span><span>VITÓRIAS</span><span>RATING</span></div>
+            <div id="leaderboard-rows"><div class="loading-state">SINCRONIZANDO PLACAR…</div></div>
+          </div>
+        </section>
+
+        <section id="panel-lore" class="panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ARQUIVO 00 · VULKARA</div><h2>O DESPERTAR DA <em>FORJA.</em></h2><p>Fragmentos da história do universo Vulkan.</p></div>
+            <div class="heading-mark">04<span>◉</span></div>
+          </div>
+          <article class="lore-card">
+            <div class="lore-art"></div><div class="lore-text"><span class="eyebrow">REGISTRO DE CAMPO · 2189</span><h3>UM PLANETA<br><em>PARTIDO AO MEIO.</em></h3><p>Vulkara nasceu em torno da Forja Primordial, um reator mineral enterrado no coração do planeta. Durante eras, o calor da Forja manteve as caldeiras estáveis. Então, uma expedição tentou extrair seu núcleo.</p><p>A Forja se partiu. Os Cinder Cores atravessaram a crosta como estrelas incandescentes. A gravidade falhou em três continentes, rios de magma passaram a correr contra a montanha e as antigas cidades foram engolidas por vidro vulcânico.</p><p>Agora, três facções disputam os fragmentos. Ninguém sabe se a Forja está morrendo — ou acordando.</p></div>
+          </article>
+          <div class="factions">
+            <div><span>01 / ASHEN GUARD</span><h3>OS GUARDIÕES.</h3><p>Antigos protetores da Forja. Disciplina, precisão e tecnologia defensiva.</p></div>
+            <div><span>02 / PYREBOUND</span><h3>OS FORJADOS.</h3><p>Catadores que aprenderam a prender lava viva ao metal. Acreditam que a Forja deve renascer.</p></div>
+            <div><span>03 / OBSIDIAN CHOIR</span><h3>OS EXILADOS.</h3><p>Sobreviventes que escutam vibrações no vidro vulcânico. Dizem que os Cores cantam.</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <footer id="footer" class="footer"><span>VULKANFPS // THE CALDERA WARS</span><span>BUILD REBUILD-DEV · CONTEÚDO ORIGINAL</span><span>FEITO PARA PC + TOUCH</span></footer>
+  </main>
+
+  <section id="game-screen" class="game-screen hidden">
+    <canvas id="arena-canvas" tabindex="0" aria-label="Arena 3D VulkanFPS"></canvas>
+    <div class="game-vignette"></div>
+    <div id="intro-cinematic" class="intro-cinematic" aria-hidden="true">
+      <div class="cinematic-grid"></div>
+      <div class="cinematic-copy">
+        <span class="cinematic-kicker">VULKARA 2189 // TEATRO DE OPERAÇÕES</span>
+        <h2 id="cinematic-title">CRATERA RUBRA</h2>
+        <p id="cinematic-subtitle">A FORJA ESTÁ DESPERTANDO.</p>
+        <div class="cinematic-rule"><i></i></div>
+        <small>OPERADOR <b id="cinematic-operator">PYREBOUND</b> · ENTRANDO NA CALDEIRA</small>
+      </div>
+      <span class="cinematic-coordinate">SECTOR 09 / LIVE FEED</span>
     </div>
-    <div class="menu-foot"><span>VULKANFPS // BUILD 0.1.0</span><button id="menu-help" class="btn-cool" style="padding:7px 11px;font-size:9px">CONTROLES</button><span>ORIGINAL ARENA SHOOTER</span></div>
-    <div id="help-panel" class="help-panel"><b>PC:</b> WASD mover · mouse mirar · clique esquerdo atirar · Shift correr · Espaço pular · R recarregar · 1/2/3 armas · Tab placar · Esc pausar.<br><b>Celular:</b> analógico esquerdo mover · arraste a metade direita mirar · botões atirar, pular, recarregar e trocar arma.</div>
-  </div>
-</div>
-<div id="game-view">
-  <canvas id="game-canvas"></canvas>
-  <div id="damage-overlay"></div>
-  <div id="game-ui" class="hidden">
-    <div class="hud-top">
-      <div class="hud-box"><div class="hud-label">ELIMINAÇÕES</div><div class="hud-value" id="kills-value">0</div></div>
-      <div class="hud-right">
-        <div class="hud-box"><div class="hud-label">MORTES</div><div class="hud-value" id="deaths-value">0</div></div>
-        <div class="hud-box"><div class="hud-label">PONTOS</div><div class="hud-value" id="score-value">0</div></div>
+    <div class="game-hud">
+      <div class="hud-topline">
+        <div class="hud-brand">VULKAN<span>FPS</span><small>CALDERA CLASH</small></div>
+        <div class="hud-center"><strong id="hud-map">CRATERA RUBRA</strong><small id="hud-connection">CONECTANDO À SALA</small></div>
+        <div class="hud-score"><div><small>ELIMS</small><b id="hud-kills">0</b></div><div><small>DEATHS</small><b id="hud-deaths">0</b></div><div><small>ROOM</small><b id="hud-room">------</b></div></div>
+      </div>
+      <div class="crosshair" id="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hud-bottom">
+        <div class="vital-panel"><div><span>VITALIDADE</span><b id="hud-hp">100</b></div><div class="meter"><i id="hp-meter"></i></div><div><span>ESCUDO</span><b id="hud-shield">50</b></div><div class="meter shield"><i id="shield-meter"></i></div></div>
+        <div class="energy-panel"><span>DASH / IMPULSO</span><div class="meter energy"><i id="energy-meter"></i></div><small id="energy-label">100%</small></div>
+        <div class="weapon-panel"><small>ARMA EQUIPADA</small><strong id="hud-weapon-name">LAVA SCYTHES</strong><em id="hud-ammo">∞</em><span>PYREBOUND · RELÍQUIA</span></div>
+      </div>
+      <div id="hud-toast" class="hud-toast hidden"></div>
+      <button id="exit-match-btn" class="exit-match">SAIR DA PARTIDA <span>ESC</span></button>
+      <div id="mobile-controls" class="mobile-controls">
+        <div id="joystick" class="joystick"><div id="joystick-knob"></div><small>MOVER</small></div>
+        <div id="look-zone" class="look-zone"></div>
+        <div id="touch-actions" class="touch-actions">
+          <button id="touch-fire" class="touch-action fire" aria-label="Atacar">GOLPE</button>
+          <button id="touch-jump" class="touch-action jump" aria-label="Pular">PULAR</button>
+          <button id="touch-slide" class="touch-action slide" aria-label="Deslizar">SLIDE</button>
+          <button id="touch-dash" class="touch-action dash" aria-label="Dash">DASH</button>
+          <button id="touch-aim" class="touch-action aim" aria-label="Mirar">MIRA</button>
+          <button id="touch-reload" class="touch-action reload" aria-label="Recarregar">R</button>
+        </div>
       </div>
     </div>
-    <div id="map-label">CRATERA RUBRA</div><div id="connection-label">TREINO</div><div id="mode-label" style="position:absolute;top:calc(67px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:8px;color:#d8b5a5;letter-spacing:.12em"></div><div id="player-name-label" style="position:absolute;top:calc(8px + env(safe-area-inset-top));left:135px;font-size:9px;color:#d0c1bd;letter-spacing:.1em"></div>
-    <button id="score-toggle">PLACAR / TAB</button>
-    <div id="crosshair"></div><div id="lock-hint">CLIQUE NA ARENA PARA CAPTURAR O MOUSE</div>
-    <div id="toast" class="toast"></div>
-    <div class="hp-panel">
-      <div class="bar-row"><span>VITALIDADE</span><b><span id="hp-value">100</span> / 100</b></div><div class="bar"><span id="hp-fill" style="width:100%"></span></div>
-      <div class="bar-row"><span>BLINDAGEM</span><b><span id="armor-value">50</span></b></div><div class="bar"><span><span id="armor-fill" style="width:50%"></span></span></div>
-    </div>
-    <div class="ammo-panel"><div class="weapon-name" id="weapon-label">MAGMA-9</div><div class="ammo" id="ammo-label">24 / <small>144</small></div></div>
-    <div id="scoreboard"><div class="score-title">PLACAR DA ARENA</div><div id="score-rows"></div></div>
-    <div id="pause-panel"><div class="pause-card"><h2>PAUSADO</h2><button id="pause-resume">VOLTAR À ARENA</button><button id="pause-exit" class="btn-cool">SAIR DA PARTIDA</button></div></div>
-    <div id="mobile-controls">
-      <div id="joystick"><div id="joystick-knob"></div></div>
-      <div id="look-zone"></div>
-      <div class="mobile-hint">ESQUERDA: MOVER · DIREITA: MIRAR</div>
-      <div id="touch-actions">
-        <button id="fire-btn" class="touch-action fire">ATIRAR</button>
-        <button id="jump-btn" class="touch-action jump">PULAR</button>
-        <button id="reload-btn" class="touch-action reload">RECARREGAR</button>
-        <button id="weapon-btn" class="touch-action weapon">ARMA</button>
-      </div>
-    </div>
-  </div>
-</div>
-<script type="module" src="./game.js"></script>
+    <div id="pause-overlay" class="pause-overlay hidden"><div class="pause-card"><span class="eyebrow">CALDERA CLASH</span><h2>PAUSADO</h2><p>O combate continua enquanto você estiver conectado.</p><button id="resume-btn" class="primary-button full-button">RETORNAR À ARENA</button><button id="pause-exit-btn" class="secondary-button full-button">SAIR DA PARTIDA</button></div></div>
+  </section>
+
+  <div id="toast" class="global-toast hidden"></div>
+  <script type="module" src="./client.js"></script>
 </body>
 </html>
