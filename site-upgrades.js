@@ -142,7 +142,7 @@ function enrich(card){
  body.append(actions);if(play)body.insertBefore(meta,actions);else body.append(meta);
 }
 const grid=$('games');
-function decorate(){if(!grid)return;grid.querySelectorAll('.game').forEach(enrich);updateStats()}
+function decorate(){if(!grid)return;let added=false;grid.querySelectorAll('.game').forEach(card=>{if(card.dataset.vgEnriched!=='1'){enrich(card);added=true}});if(added)updateStats()}
 if(grid){new MutationObserver(decorate).observe(grid,{childList:true,subtree:true});decorate()}
 const playing=$('playing'),tools=document.querySelector('.player-tools');
 if(playing&&tools&&!$('vg-open-training')){
