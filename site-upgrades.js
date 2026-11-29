@@ -126,7 +126,7 @@ $('vg-review-form').addEventListener('submit',e=>{
  openReview(activeReview.title,activeReview.description);updateStats();
 });
 function openTraining(){
- if(typeof window.openEmbeddedFrame==='function')window.openEmbeddedFrame('./html-games/subwaysurfers-training.html?v=20261129-nocoin1','Subway Surfers: San Francisco · Modo Treino','game-frame');
+ if(typeof window.openEmbeddedFrame==='function')window.openEmbeddedFrame('./html-games/subwaysurfers-training.html?v=20261129-nocoin3','Subway Surfers: San Francisco · Modo Treino','game-frame');
  const touch=$('touchControls');if(touch){touch.classList.remove('enabled');touch.setAttribute('aria-pressed','false')}
  const touchButton=$('toggleTouchControls');if(touchButton)touchButton.setAttribute('aria-pressed','false');
 }
