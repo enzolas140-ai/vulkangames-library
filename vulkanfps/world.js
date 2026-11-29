@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const TAU = Math.PI * 2;
 const MAPS = {
-  caldera: { title: "CRATERA RUBRA", fog: 0x1c0e0d, floor: 0x28242a, lava: 0xff4a16 },
+  caldera: { title: "CRATERA RUBRA", fog: 0x9abfd4, floor: 0x302b30, lava: 0xff4a16 },
   forge: { title: "FORNALHA 09", fog: 0x181018, floor: 0x26232d, lava: 0xff7c25 },
   obsidian: { title: "CÂNION OBSIDIANA", fog: 0x0b1420, floor: 0x20242c, lava: 0x3cbce5 },
 };
@@ -168,8 +168,8 @@ function createSky(scene, theme) {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     uniforms: {
-      uTop: { value: new THREE.Color(theme === "obsidian" ? 0x07131e : 0x09080e) },
-      uHorizon: { value: new THREE.Color(theme === "obsidian" ? 0x134253 : 0x4d1a12) },
+      uTop: { value: new THREE.Color(theme === "obsidian" ? 0x07131e : theme === "caldera" ? 0x83cff5 : 0x26171d) },
+      uHorizon: { value: new THREE.Color(theme === "obsidian" ? 0x134253 : theme === "caldera" ? 0xa6c9d9 : 0x70402f) },
     },
     vertexShader, fragmentShader,
   });
@@ -581,7 +581,7 @@ export function createWorld(canvas, mapId = "caldera") {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.2;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(cfg.fog);
@@ -596,8 +596,8 @@ export function createWorld(canvas, mapId = "caldera") {
   const glow = new THREE.MeshStandardMaterial({ color: cfg.lava, emissive: cfg.lava, emissiveIntensity: 2.2, metalness: 0.2, roughness: 0.25 });
   const lava = createLavaMaterial(cfg.lava);
 
-  scene.add(new THREE.HemisphereLight(0x8b9ab0, 0x160b0a, 1.28));
-  const key = new THREE.DirectionalLight(0xffc7a0, 3.0);
+  scene.add(new THREE.HemisphereLight(theme === "caldera" ? 0xb7e2f7 : 0x8b9ab0, 0x34251f, theme === "caldera" ? 1.85 : 1.45));
+  const key = new THREE.DirectionalLight(theme === "caldera" ? 0xffd8b2 : 0xffc7a0, theme === "caldera" ? 3.8 : 3.2);
   key.position.set(-23, 38, -12);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
