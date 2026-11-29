@@ -94,7 +94,7 @@ function finishSession(completed){
  $('pause').disabled=true;$('start').disabled=false;$('finish').disabled=true;
  saveSession(completed);
  $('finishTitle').textContent=completed?'Tempo encerrado!':'Treino encerrado';
- $('finishText').textContent='Tempo registrado: '+fmt(sessionLength-remaining)+(noCoin?' · Desafio No Coin selecionado.':'')+' · Velocidade: '+speed.toFixed(2).replace('.',',')+'×.';
+ const actualTime=$('mode').value==='practice'?elapsed:sessionLength-remaining;$('finishText').textContent='Tempo registrado: '+fmt(actualTime)+(noCoin?' · Desafio No Coin selecionado.':'')+' · Velocidade: '+speed.toFixed(2).replace('.',',')+'×.';
  $('finishOverlay').classList.add('show');
  setStatus(completed?'Cronômetro finalizado automaticamente. O jogo foi pausado.':'Sessão encerrada e jogo pausado.');
 }
@@ -132,7 +132,7 @@ window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==frame.contentWindow||!event.data||event.data.type!=='vg-training-clock-ready')return;
  try{clockApi=frame.contentWindow.__VGTrainingClock||null;clockReady=!!clockApi;if(clockApi)clockApi.setScale(started&&running?speed:1);setStatus(clockReady?'Subway Surfers carregado · ajuste de velocidade do treino ativo.':'Jogo carregado; controle de velocidade indisponível.')}catch(e){clockApi=null;setStatus('Jogo carregado; o navegador bloqueou o ajuste de velocidade.')}
 });
-frame.addEventListener('load',()=>{setStatus('Subway Surfers carregado. Clique em Iniciar treino para ativar o cronômetro e a velocidade escolhida.')});
+frame.addEventListener('load',()=>{setStatus(clockReady?'Subway Surfers carregado · ajuste de velocidade do treino ativo.':'Subway Surfers carregado. Clique em Iniciar treino para ativar o cronômetro e a velocidade escolhida.')});
 async function prepare(){
  if(!('serviceWorker'in navigator)){loadGame();setStatus('Este navegador não suporta o controle avançado de tempo. O cronômetro ainda pode ser usado.');return}
  try{
