@@ -139,7 +139,7 @@ function enrich(card){
  const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.className='vg-secondary';reviewButton.textContent='Resenhas';reviewButton.onclick=()=>openReview(title,description);actions.append(reviewButton);
  if(/subway surfers/i.test(title)){const train=document.createElement('button');train.type='button';train.className='vg-secondary';train.textContent='Treinar';train.title='Abrir a variante de treino do Subway Surfers';train.onclick=e=>{e.stopPropagation();openTraining()};actions.append(train)}
  const meta=document.createElement('div');meta.className='vg-card-meta';const rating=document.createElement('span'),count=document.createElement('span');rating.className='vg-rating';count.className='vg-count';meta.append(rating,count);
- if(play)body.insertBefore(meta,actions);else body.append(meta);body.append(actions);
+ body.append(actions);if(play)body.insertBefore(meta,actions);else body.append(meta);
 }
 const grid=$('games');
 function decorate(){if(!grid)return;grid.querySelectorAll('.game').forEach(enrich);updateStats()}
