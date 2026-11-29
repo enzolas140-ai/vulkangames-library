@@ -74,7 +74,8 @@ cyber:['#080819','#25215a','#15152a','#4641a1','#8c7cff','#f4f2ff','#bdb7e8'],
 purple:['#100916','#351c45','#1b1522','#68417b','#d47cff','#fff5ff','#c9b4d2'],
 gold:['#120f08','#493215','#201a10','#765526','#ffbf47','#fff8e8','#c7b892'],
 crimson:['#12070b','#4a1522','#201016','#7f263c','#ff456e','#fff3f5','#d6aab6'],
-crt:['#020906','#0b2d1c','#07140d','#1c5538','#52ff9a','#eafff1','#91c8a8']
+crt:['#020906','#0b2d1c','#07140d','#1c5538','#52ff9a','#eafff1','#91c8a8'],
+ocean:['#061116','#0e3540','#0d2026','#176071','#29d6bd','#eaffff','#9cc8c8']
 };
 try{const chosen=localStorage.getItem('vg-theme')||'volcano';const p=palettes[chosen]||palettes.volcano;['--bg','--glow','--panel','--line','--accent','--text','--muted'].forEach((k,i)=>document.documentElement.style.setProperty(k,p[i]))}catch(e){}
 const frame=$('game');let clockApi=null,clockReady=false,remaining=180,sessionLength=180,elapsed=0,started=false,running=false,interval=null,lastTick=0,speed=0.8,noCoin=false;
