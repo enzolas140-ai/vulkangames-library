@@ -89,7 +89,8 @@ test("3D operator previews include an animated head pivot, articulated fingers a
 test("lava scythe uses one procedural right-hand weapon with animated fingers and swings", () => {
   assert.doesNotMatch(scythes, /GLTFLoader|vulkan-lava-scythes\.glb/);
   assert.match(scythes, /left\.visible = false/);
-  assert.match(scythes, /right\.position\.set\(0\.39, -0\.25, -0\.68\)/);
+  assert.match(scythes, /right\.position\.set\(0\.43, -0\.34, -0\.68\)/);
+  assert.match(scythes, /right\.scale\.setScalar\(0\.52\)/);
   assert.match(scythes, /function attack\(\)/);
   assert.match(scythes, /attackCooldown/);
   assert.match(scythes, /hand\.userData\.fingers/);
